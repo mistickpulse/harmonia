@@ -300,9 +300,14 @@ window.HARMONIA_MONDE = {
     { nom: 'La Garnison', resume: 'La place d’armes et l’État-major.', faits: [
       ['Le groupe s’y est enregistré le 19/02 : ses papiers lui ouvrent la Cité Intérieure.', 'S2-03']
     ] },
+    { nom: 'La Place d’armes', resume: 'La cour de la Garnison, où s’entraînent les recrues.', faits: [['La sergente Kerna Poingdacier y a interpellé Anoer et l’a envoyé s’enregistrer à l’État-major.', 'S2-03']] },
+    { nom: 'L’État-major', resume: 'Les bureaux de la Garnison.', faits: [['La lieutenante Brenna Forgeclair y a enregistré le groupe et lui a remis ses papiers pour la Cité Intérieure.', 'S2-03'], ['Le commandant Thorgrim Hautécu y est passé prendre un document.', 'S2-03']] },
     { nom: 'La Cité Intérieure', resume: 'Le cœur de Gravathor, sous les Hautes Portes.', faits: [['Immense, et très bruyante.', 'S2-03']] },
+    { nom: 'Les Grandes Halles', resume: 'Le quartier marchand de la Cité Intérieure.', faits: [['Le groupe l’a traversé en descendant des Hautes Portes, jusqu’à la Maison de la Guilde.', 'S2-03']] },
     { nom: 'La Maison de la Guilde', resume: 'Le siège de la guilde des marchands, aux Grandes Halles.', faits: [['Le groupe y a livré le coffre le 19/02.', 'S2-03']] },
     { nom: 'Le Soufflet Percé', resume: 'Une taverne des Grandes Halles.', faits: [['On y parie, et on y note les cotes.', 'S2-03']] },
+    { nom: 'Les Terrasses des Clans', resume: 'Le quartier des grands clans nains, tout en haut de la Cité Intérieure.', faits: [['On y monte par la Porte des Terrasses, avec un laissez-passer.', 'S2-03']] },
+    { nom: 'La Porte des Terrasses', resume: 'L’entrée gardée des Terrasses des Clans.', faits: [['Anoer s’y est présenté comme prince du royaume elfe.', 'S2-03'], ['Le groupe a fait monter avec lui Messire Ulfric Pas-de-Clan, qui avait « oublié » son laissez-passer.', 'S2-03']] },
     { nom: 'Les Jardins Suspendus', resume: 'Aux Terrasses des Clans : fontaines, une grande scène, des tables de nobles, une longue-vue au bord du vide.', faits: [
       ['On n’y entre qu’avec un laissez-passer, ou parrainé.', 'S2-03'],
       ['Kagé y a caché une pêche entre deux buissons, près d’une fontaine à l’écart.', 'S2-03']
