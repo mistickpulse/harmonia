@@ -80,15 +80,5 @@ window.HarmoniaCoffre = (() => {
     return trouves;
   }
 
-  // Le calque des points d'accord ne se pose que sur les plans de quartier que le joueur a trouvés (le MJ les voit tous)
-  async function preparerCalque(racine, toutes) {
-    const a = racine.querySelector('.atelier-calque'); if (!a) return;
-    const ids = toutes ? null : new Set((await debloques()).map(h => h.id));
-    if (ids) a.querySelectorAll('[data-carte]').forEach(el => { if (!ids.has(el.dataset.carte)) el.remove(); });
-    const radios = [...a.querySelectorAll('input[type=radio]')];
-    if (!radios.length) { a.innerHTML = '<p class="indication">Il vous faut le plan d’un quartier de la ville pour y poser ce calque.</p>'; return; }
-    if (!radios.some(r => r.checked)) radios[0].checked = true;
-  }
-
-  return { ouvrirAvec, debloques, modeMJ, quitterMJ, preparerCalque, total: H.liste.length };
+  return { ouvrirAvec, debloques, modeMJ, quitterMJ, total: H.liste.length };
 })();

@@ -37,30 +37,37 @@
 .bandeau-mj { margin: 0 0 .8rem; font-style: italic; color: #8a1c1c; }
 .bandeau-mj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .onglets a.a-venir { text-decoration: line-through; opacity: .7; }
-/* Un document par ligne : les onglets de papier, étendus sur toute la ligne, rangés par catégorie */
+/* Un document par ligne, compact : les onglets de papier sur toute la ligne, rangés par catégorie (10 par page au moins) */
 .onglets.lignes { display: block; }
-.onglets.lignes li.categorie h3 { margin: 1.1rem 0 .4rem; font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: var(--laiton); }
+.onglets.lignes li.categorie h3 { margin: .7rem 0 .25rem; font-size: .9rem; letter-spacing: .12em; text-transform: uppercase; color: var(--laiton); }
 .onglets.lignes li.categorie:first-child h3 { margin-top: 0; }
-.onglets.lignes a { display: grid; gap: .1rem; margin: 0 0 .35rem; padding: .45rem .9rem .5rem .8rem; }
-.onglets.lignes .nom-doc { font-size: 1.02rem; font-weight: 700; }
-.onglets.lignes .donne-par { font-style: italic; font-size: .82rem; opacity: .85; }
-.onglets.lignes .resume { font-size: .88rem; line-height: 1.35; opacity: .92; }
-html.dans-carnet .onglets.lignes li.categorie h3 { font-family: var(--f-main); font-size: 1.45rem; letter-spacing: 0; text-transform: none; color: var(--encre); border-bottom: 1.5px solid rgba(47,33,20,.4); padding-bottom: .1rem; break-after: avoid; }
+.onglets.lignes li.categorie h3 button { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: .35rem; width: 100%; }
+.onglets.lignes li.categorie .fleche::before { content: "▸"; display: inline-block; width: .8em; transition: rotate .15s; }
+.onglets.lignes li.categorie.ouverte .fleche::before { rotate: 90deg; }
+.onglets.lignes li.categorie .nb { font-size: .8em; opacity: .7; }
+.onglets.lignes li.categorie h3 button:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; }
+
+.onglets.lignes a { display: grid; gap: 0; margin: 0 0 .2rem; padding: .18rem .6rem .22rem .6rem; line-height: 1.2; }
+.onglets.lignes .nom-doc { font-size: .95rem; font-weight: 700; }
+.onglets.lignes .donne-par, .onglets.lignes .resume { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.onglets.lignes .donne-par { font-style: italic; opacity: .85; }
+html.dans-carnet .onglets.lignes li.categorie h3 { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--encre); border-bottom: 1px solid rgba(47,33,20,.35); padding-bottom: 0; break-after: avoid; }
 html.dans-carnet .onglets.lignes a { break-inside: avoid; }
-html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.3rem; color: var(--encre-bleue); }
-html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; color: var(--encre-pale); }
-html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; color: var(--encre); }
+html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.12rem; color: var(--encre-bleue); }
+html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; font-size: .82rem; color: var(--encre-pale); }
+html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; font-size: .85rem; color: var(--encre); }
 .onglets.lignes li { margin: 0; position: relative; }
 .onglets.lignes li.a-venir .nom-doc { opacity: .6; }
-.onglets.lignes .donner { position: absolute; right: .5rem; top: .45rem; font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
-.onglets.lignes a { padding-right: 5.5rem !important; }
+.onglets.lignes li:hover .donner, .onglets.lignes .donner:focus-visible { opacity: 1; pointer-events: auto; }
+.onglets.lignes .donner { opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 2; position: absolute; right: .5rem; top: 50%; translate: 0 -50%; background: #f3e9d3 !important; box-shadow: 0 1px 4px rgba(0,0,0,.3); font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
 .onglets.lignes .don { display: grid; gap: .15rem; padding: .2rem .2rem .8rem .9rem; margin: -.3rem 0 .4rem; }
 .onglets.lignes .don .etiq { font-size: .8rem; opacity: .8; }
 .onglets.lignes .don .code { font-family: "Courier New", monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; user-select: all; }
 .onglets.lignes .don .lien { font-family: "Courier New", monospace; font-size: .75rem; word-break: break-all; user-select: all; }
 .onglets.lignes .don .copier { justify-self: start; font: inherit; cursor: pointer; margin-top: .3rem; }
-html.dans-carnet .onglets.lignes .donner, html.dans-carnet .onglets.lignes .don .copier { font-family: var(--f-main); font-size: 1.2rem; font-weight: 700; color: var(--encre-bleue); border: 1.5px solid var(--encre-bleue);
-  border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; background: none; padding: .05rem .8rem; }
+html.dans-carnet .onglets.lignes .donner { top: .7rem; }
+html.dans-carnet .onglets.lignes .donner, html.dans-carnet .onglets.lignes .don .copier { font-family: var(--f-main); font-size: 1rem; font-weight: 700; color: var(--encre-bleue); border: 1.2px solid var(--encre-bleue);
+  border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; background: none; padding: 0 .55rem; line-height: 1.3; }
 html.dans-carnet .onglets.lignes .don { break-inside: avoid; color: var(--encre); }
 html.dans-carnet .onglets.lignes .don .etiq, html.dans-carnet .onglets.lignes .don .ok { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
 .cherche { display: block; margin: 0 0 1rem; }
@@ -70,29 +77,55 @@ html.dans-carnet .cherche input { color: var(--encre-bleue); background: transpa
 html.dans-carnet .cherche input::placeholder { color: rgba(47,33,20,.4); }
 html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
 
-/* Le calque des points d'accord : une feuille transparente qu'on pose sur une carte de quartier.
-   Sur chaque carte, seuls les points de ce quartier tombent sur des lieux : il faut essayer plusieurs cartes. */
-.atelier-calque { margin: .6rem 0 1.2rem; }
-.atelier-calque input { position: absolute; opacity: 0; pointer-events: none; }
-.atelier-calque label { display: inline-block; margin: 0 .3rem .4rem 0; padding: .2rem .7rem; font-family: var(--f-ui); font-size: .82rem; cursor: pointer;
-  border: 1px solid rgba(60,40,20,.35); border-radius: 3px; background: rgba(255,250,235,.5); color: var(--encre); }
-.atelier-calque input[type=radio]:checked + label { background: #5a3519; color: #f3e9d3; border-color: #5a3519; }
-.atelier-calque input:focus-visible + label { outline: 2px solid #5a3519; outline-offset: 2px; }
-.atelier-calque .poser { font-weight: 700; border-style: dashed; }
-.atelier-calque #cc-poser:checked + .poser { background: #2a2a4a; color: #f3e9d3; border-style: solid; }
-.atelier-calque .cartes { position: relative; margin-top: .4rem; overflow: hidden; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
-.atelier-calque .carte { display: none; position: relative; margin: 0; }
-.doc-plan .plan-quartier { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; margin-top: .6rem; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
-.atelier-calque .carte img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; }
-#cc-halles:checked ~ .cartes .c-halles, #cc-forum:checked ~ .cartes .c-forum, #cc-savoir:checked ~ .cartes .c-savoir,
-#cc-vie:checked ~ .cartes .c-vie, #cc-clans:checked ~ .cartes .c-clans { display: block; }
-.atelier-calque .feuille { position: absolute; inset: 2% 1.5%; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(135deg, rgba(250,244,222,.34), rgba(236,226,196,.26)); box-shadow: 0 0 0 1px rgba(90,53,25,.35), 2px 3px 8px rgba(0,0,0,.35);
-  transform: translateX(108%) rotate(2deg); opacity: 0; transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .4s; }
-#cc-poser:checked ~ .cartes .feuille { transform: rotate(-.6deg); opacity: 1; }
-.atelier-calque .pt { position: absolute; width: 2.1em; height: 2.1em; margin: -1.05em 0 0 -1.05em; display: grid; place-items: center; border-radius: 50%;
-  font-family: var(--f-recit); font-weight: 700; font-size: clamp(.7rem, 1.6vw, 1rem); color: #5a3519; background: rgba(250,244,222,.55);
-  border: 2px solid rgba(90,53,25,.85); box-shadow: 0 0 0 3px rgba(250,244,222,.35); }
+/* Les calques d'assemblage : des feuilles de papier calque marquées de croix, et des plans de quartier.
+   N'importe quel calque se pose sur n'importe quel plan (même taille) ; les croix ne tombent juste que sur le bon. */
+.atelier { margin: .6rem 0 1rem; }
+.atelier > input { position: absolute; opacity: 0; pointer-events: none; }
+.atelier .bande-titre { margin: .8rem 0 .3rem; font-family: var(--f-ui); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--encre); }
+.atelier .bande { display: flex; gap: .6rem; overflow-x: auto; padding: .2rem .1rem .5rem; }
+.atelier .vignette { flex: 0 0 auto; width: 8.5rem; cursor: pointer; text-align: center; font-family: var(--f-ui); font-size: .78rem; color: var(--encre); }
+.atelier .vignette .apercu { display: block; position: relative; aspect-ratio: 1600 / 1066; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.35); outline: 2px solid transparent; outline-offset: 2px; }
+.atelier .v-plan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Sous un calque seul : un fond quadrillé, pour qu'on voie la transparence */
+.atelier .v-calque .apercu { background: repeating-conic-gradient(#d8cdb3 0 25%, #c8bb9d 0 50%) 0 0 / 12px 12px; }
+.atelier .vignette .nom { display: block; margin-top: .25rem; }
+#cq-i:checked ~ .bande [for=cq-i] .apercu, #cq-ii:checked ~ .bande [for=cq-ii] .apercu, #cq-iii:checked ~ .bande [for=cq-iii] .apercu, #cq-iv:checked ~ .bande [for=cq-iv] .apercu,
+#pl-halles:checked ~ .bande [for=pl-halles] .apercu, #pl-forum:checked ~ .bande [for=pl-forum] .apercu, #pl-savoir:checked ~ .bande [for=pl-savoir] .apercu,
+#pl-vie:checked ~ .bande [for=pl-vie] .apercu, #pl-clans:checked ~ .bande [for=pl-clans] .apercu { outline-color: #5a3519; }
+#cq-i:checked ~ .bande [for=cq-i] .nom, #cq-ii:checked ~ .bande [for=cq-ii] .nom, #cq-iii:checked ~ .bande [for=cq-iii] .nom, #cq-iv:checked ~ .bande [for=cq-iv] .nom,
+#pl-halles:checked ~ .bande [for=pl-halles] .nom, #pl-forum:checked ~ .bande [for=pl-forum] .nom, #pl-savoir:checked ~ .bande [for=pl-savoir] .nom,
+#pl-vie:checked ~ .bande [for=pl-vie] .nom, #pl-clans:checked ~ .bande [for=pl-clans] .nom { font-weight: 700; }
+.atelier .actions-calque { margin: .6rem 0 0; }
+.atelier .superposer, .atelier .ranger-calque { display: inline-block; cursor: pointer; font-family: var(--f-ui); font-weight: 700; font-size: .85rem; padding: .35rem .9rem; border-radius: 3px; background: #5a3519; color: #f3e9d3; }
+.atelier .ranger-calque { position: absolute; z-index: 3; top: 1rem; right: 1rem; background: rgba(243,233,211,.92); color: #2b2116; }
+/* La table : le plan en grand sur tout l'écran, le calque calé par-dessus */
+.atelier .table-lumineuse { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(12,8,5,.93); place-items: center; container-type: size; }
+#superposer:checked ~ .table-lumineuse { display: grid; }
+.atelier .pile { position: relative; width: min(96cqw, 88cqh * 1.5); aspect-ratio: 1600 / 1066; box-shadow: 0 10px 40px rgba(0,0,0,.7); border-radius: 2px; overflow: hidden; }
+.atelier .grand-plan { display: none; width: 100%; height: 100%; object-fit: cover; }
+.atelier .grand-calque { display: none; position: absolute; inset: 0; animation: poser-calque .8s cubic-bezier(.2,.7,.2,1) both; }
+#pl-halles:checked ~ .table-lumineuse .p-halles, #pl-forum:checked ~ .table-lumineuse .p-forum, #pl-savoir:checked ~ .table-lumineuse .p-savoir,
+#pl-vie:checked ~ .table-lumineuse .p-vie, #pl-clans:checked ~ .table-lumineuse .p-clans { display: block; }
+#cq-i:checked ~ .table-lumineuse .c-i, #cq-ii:checked ~ .table-lumineuse .c-ii, #cq-iii:checked ~ .table-lumineuse .c-iii, #cq-iv:checked ~ .table-lumineuse .c-iv { display: block; }
+@keyframes poser-calque { from { transform: translate(18%, -14%) rotate(6deg); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+/* La feuille de calque : un voile laiteux, fibreux, un pli, un coin corné, l'encre brune des croix */
+.feuille-calque { position: absolute; inset: 0; overflow: hidden; rotate: -.35deg;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .92  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    linear-gradient(97deg, transparent 61.6%, rgba(255,255,255,.35) 62%, rgba(120,100,70,.18) 62.3%, transparent 62.9%),
+    radial-gradient(ellipse at 30% 25%, rgba(255,253,245,.18), transparent 60%),
+    rgba(246,241,226,.46);
+  -webkit-backdrop-filter: blur(1.4px) saturate(.55) brightness(1.12); backdrop-filter: blur(1.4px) saturate(.55) brightness(1.12);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 40px rgba(255,255,255,.25), 0 3px 12px rgba(0,0,0,.45); }
+.feuille-calque::after { content: ""; position: absolute; right: 0; bottom: 0; width: 7%; aspect-ratio: 1;
+  background: linear-gradient(135deg, transparent 49%, rgba(250,246,234,.95) 50%, rgba(214,204,180,.95) 100%); box-shadow: -2px -2px 5px rgba(0,0,0,.25); }
+.feuille-calque .annot { position: absolute; left: 2.5%; top: 3%; font-family: var(--f-recit); font-style: italic; font-size: clamp(.55rem, 1.4vw, .95rem); color: rgba(74,42,18,.85); }
+.feuille-calque .croix { position: absolute; width: 4.2%; aspect-ratio: 1; translate: -50% -50%; }
+.feuille-calque .croix::before, .feuille-calque .croix::after { content: ""; position: absolute; left: 44%; top: -8%; width: 12%; height: 116%; border-radius: 2px;
+  background: rgba(74,36,14,.9); box-shadow: 0 0 1px rgba(74,36,14,.6); rotate: 45deg; }
+.feuille-calque .croix::after { rotate: -45deg; }
+.feuille-calque.petite { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.feuille-calque.petite .annot { display: none; }
 
 .mj-statut { color: #8a1c1c; }
 .mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
@@ -395,7 +428,6 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
     const echap = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const tete = h.mj ? `<p class="mj-porteur">Porté par <strong>${echap(h.porteur || '—')}</strong> · écrit par <strong>${echap(h.auteur || '—')}</strong> · code <code>${echap(h.code)}</code></p>` : '';
     $('feuillet').innerHTML = tete + `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
-    C.preparerCalque($('feuillet'), h.mj);
   }
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
@@ -408,17 +440,20 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
       const cat = h.categorie || 'Divers';
       if (cat !== courante) {
         courante = cat;
-        const tete = document.createElement('li'); tete.className = 'categorie';
-        const t3 = document.createElement('h3'); t3.textContent = cat; tete.appendChild(t3); $('onglets').appendChild(tete);
+        const tete = document.createElement('li'); tete.className = 'categorie'; tete.dataset.cat = cat;
+        const t3 = document.createElement('h3'); const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<span class="fleche" aria-hidden="true"></span><span class="titre-cat"></span> <span class="nb"></span>';
+        b.querySelector('.titre-cat').textContent = cat;
+        b.addEventListener('click', () => { ouvertes.has(cat) ? ouvertes.delete(cat) : ouvertes.add(cat); filtrer(); });
+        t3.appendChild(b); tete.appendChild(t3); $('onglets').appendChild(tete);
       }
       // Une ligne par document : son nom, qui l'a donné (ou, pour le MJ, qui le porte), et ce que c'est
       const li = document.createElement('li'); const a = document.createElement('a');
       a.href = '#' + h.id; a.dataset.id = h.id; a.style.setProperty('--c', h.couleur || '');
       const t = document.createElement('span'); t.className = 'nom-doc'; t.textContent = h.titre;
       const p = document.createElement('span'); p.className = 'donne-par';
-      if (h.mj) p.textContent = 'Porté par ' + (h.porteur || '—') + (h.seance === 'à venir' ? ' · pas encore donné' : ' · déjà donné');
-      // « Trouvé dans… », « Arraché à… » se lisent tels quels ; un nom devient « Donné par … »
-      else p.textContent = !h.donnePar ? (h.sousTitre || '') : /^\S+(é|ée|és|ées)(?=\s|$)/i.test(h.donnePar) ? h.donnePar : 'Donné par ' + h.donnePar;
+      // Pour le MJ, qui le porte ; pour les joueurs, qui le leur a donné (le statut se voit à la pâleur du titre)
+      p.textContent = (h.mj ? h.porteur : h.donnePar) || h.sousTitre || '';
       a.append(t, p);
       if (h.resume) { const r = document.createElement('span'); r.className = 'resume'; r.textContent = h.resume; a.appendChild(r); }
       if (h.mj && h.seance === 'à venir') li.classList.add('a-venir');
@@ -454,16 +489,25 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
 
   // Recherche : par nom du document et par personnage (porteur, auteur, donneur, résumé), sans tenir compte des accents
   const simple = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Les catégories sont repliées par défaut ; pendant une recherche, elles s'ouvrent sur les résultats
+  const ouvertes = new Set();
   function filtrer() {
-    const mots = simple($('recherche').value).split(/\s+/).filter(Boolean);
-    let tete = null, visibles = 0;
-    const fermer = () => { if (tete) tete.hidden = visibles === 0; };
+    const mots = simple($('recherche').value).split(/\s+/).filter(Boolean), cherche = mots.length > 0;
+    let tete = null, trouves = 0;
+    const fermer = () => {
+      if (!tete) return;
+      const ouverte = cherche || ouvertes.has(tete.dataset.cat);
+      tete.hidden = cherche && trouves === 0; tete.classList.toggle('ouverte', ouverte);
+      tete.querySelector('.nb').textContent = '(' + trouves + ')';
+      let li = tete.nextElementSibling;
+      while (li && !li.classList.contains('categorie')) { if (!ouverte) li.hidden = true; li = li.nextElementSibling; }
+    };
     [...$('onglets').children].forEach(li => {
-      if (li.classList.contains('categorie')) { fermer(); tete = li; visibles = 0; return; }
+      if (li.classList.contains('categorie')) { fermer(); tete = li; trouves = 0; return; }
       const h = liste.find(x => x.id === li.querySelector('a')?.dataset.id);
       const texte = simple([h?.titre, h?.porteur, h?.auteur, h?.donnePar, h?.resume, h?.sousTitre, h?.categorie].join(' '));
       li.hidden = !mots.every(m => texte.includes(m));
-      if (!li.hidden) visibles++;
+      if (!li.hidden) trouves++;
     });
     fermer();
   }

@@ -274,9 +274,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .glisse.sortie { visibility: hidden; }
 .voile-doc { position: fixed; inset: 0; z-index: 40; background: rgba(8,5,3,.45); opacity: 0; transition: opacity .35s ease; }
 .voile-doc.la { opacity: 1; }
-.volant { position: fixed; z-index: 41; overflow: auto; border-radius: 2px; background: var(--papier-doc, #efe3c6); box-shadow: 0 30px 70px rgba(0,0,0,.65); transform-origin: 0 0; overscroll-behavior: contain; }
+.volant { position: fixed; z-index: 42; overflow: auto; border-radius: 2px; background: var(--papier-doc, #efe3c6); box-shadow: 0 30px 70px rgba(0,0,0,.65); transform-origin: 0 0; overscroll-behavior: contain; }
 .volant .hote-doc { display: block; }
-.volant-legende { position: fixed; z-index: 42; flex-wrap: wrap; row-gap: .2rem; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
+.volant-legende { position: fixed; z-index: 41; flex-wrap: wrap; row-gap: .2rem; background: rgba(12,8,5,.82); padding: .35rem .8rem; border-radius: 3px; box-sizing: border-box; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
 .volant-legende.la { opacity: 1; }
 .volant-legende button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0; cursor: pointer; }
 .volant-legende .mj { color: #f0a090; }
@@ -867,7 +867,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       const montrerDoc = () => {
         racine.innerHTML = h.html;
         const d = racine.querySelector('.doc'); if (d) { d.style.margin = '0'; d.style.maxWidth = 'none'; d.style.boxShadow = 'none'; d.style.transform = 'none'; }
-        if (window.HarmoniaCoffre) window.HarmoniaCoffre.preparerCalque(racine, h.mj);
+        // La table des calques s'ouvre en plein écran : sa position « fixe » ne passe pas par styleDe (qui la rend « absolue »)
+        if (racine.querySelector('.table-lumineuse')) { const st = document.createElement('style'); st.textContent = '.atelier .table-lumineuse { position: fixed !important; }'; ombre.appendChild(st); }
       };
       montrerDoc();
       v.appendChild(hote);
@@ -880,16 +881,18 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       legende.style.left = X + 'px'; legende.style.width = W + 'px'; legende.style.top = (Y + H + 14) + 'px';
       document.body.appendChild(legende);
       const vers = { transform: `translate(${depart.left - X}px, ${depart.top - Y}px) scale(${depart.width / W}, ${depart.height / H}) rotate(${getComputedStyle(g).getPropertyValue('--r') || '0deg'})` };
-      const poser = [vers, { transform: 'translate(0,0) scale(1) rotate(-.8deg)', offset: .85 }, { transform: 'rotate(-.6deg)' }];
+      const poser = [vers, { transform: 'translate(0,0) scale(1) rotate(-.8deg)', offset: .85 }, { transform: 'none' }];
       requestAnimationFrame(() => voile.classList.add('la'));
       hote.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: 620 * vite, fill: 'forwards' });
-      v.animate(poser, { duration: 620 * vite, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }).finished.then(() => { legende.classList.add('la'); v.focus({ preventScroll: true }); });
+      const pose = v.animate(poser, { duration: 620 * vite, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+      // Une fois posé, plus de transformation sur la feuille : ce qu'elle contient peut alors s'agrandir en plein écran (calques)
+      pose.finished.then(() => { pose.cancel(); v.style.transform = 'none'; legende.classList.add('la'); v.focus({ preventScroll: true }); });
       volantOuvert = { h, g, v, voile, legende, ranger: null };
       const ranger = () => {
         if (!volantOuvert || volantOuvert.range) return; volantOuvert.range = true;
         legende.remove(); voile.classList.remove('la');
         hote.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 * vite, fill: 'forwards' });
-        v.animate([{ transform: 'rotate(-.6deg)' }, vers], { duration: 450 * vite, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished.then(() => {
+        v.animate([{ transform: 'none' }, vers], { duration: 450 * vite, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished.then(() => {
           v.remove(); voile.remove(); g.classList.remove('sortie');
           const fin = () => { if (g.dataset.temporaire) { g.remove(); delete glisses[h.id]; } volantOuvert = null; };
           if (visible) g.animate([{ translate: dehors }, { translate: dedans }],
