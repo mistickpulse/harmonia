@@ -72,8 +72,8 @@ window.HarmoniaCoffre = (() => {
     const trouves = [];
     if (t) {
       // Le MJ voit tout sans rien débloquer : ces codes ne sont pas retenus comme trouvés
-      const ouverts = await Promise.all(t.codes.map(([code, i]) => H.liste[i] ? essayer(H.liste[i], code) : null));
-      ouverts.forEach(h => { if (h) trouves.push({ ...h, mj: true }); });
+      const ouverts = await Promise.all(t.codes.map(([code, i, brut]) => H.liste[i] ? essayer(H.liste[i], code).then(h => h && { ...h, mj: true, code: brut || code }) : null));
+      ouverts.forEach(h => { if (h) trouves.push(h); });
       return trouves;
     }
     (await Promise.all(codesConnus().map(ouvrirCode))).forEach(h => { if (h) trouves.push(h); });

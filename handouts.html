@@ -38,6 +38,7 @@
 .bandeau-mj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .onglets a.a-venir { text-decoration: line-through; opacity: .7; }
 .mj-statut { color: #8a1c1c; }
+.mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
 
 /* Les documents */
 .doc { position: relative; color: #2b2116; background: linear-gradient(180deg, #f3e9d3, #e6d6b4); border-radius: 2px;
@@ -321,14 +322,21 @@
 
   // Dans le carnet, un document ne s'affiche pas dans la page : il sort d'entre les pages et se pose dessus (index.html)
   const enCarnet = document.documentElement.classList.contains('dans-carnet') && window.parent !== window;
-  const sortir = h => window.parent.postMessage({ harmonia: 'sortir', h }, location.origin);
+  // Le carnet n'écoute qu'une fois chargé (arrivée directe par un lien du MJ) : on attend qu'il soit prêt
+  const sortir = (h, n = 0) => {
+    let pret = false; try { pret = typeof window.parent.HarmoniaSortir === 'function'; } catch {}
+    if (pret) window.parent.postMessage({ harmonia: 'sortir', h }, location.origin);
+    else if (n < 60) setTimeout(() => sortir(h, n + 1), 300);
+  };
   function montrer(id) {
     const h = liste.find(x => x.id === id) || liste[liste.length - 1];
     $('onglets').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === (h && h.id)));
     if (!h) { $('feuillet').innerHTML = ''; return; }
     if (enCarnet) { $('feuillet').innerHTML = '<p class="provenance">Touchez un document : il sort du carnet. Ceux que vous avez déjà dépassent en bas du carnet.</p>'; return; }
     const mj = h.mj ? ` · <span class="mj-statut">${h.seance === 'à venir' ? 'pas encore donné' : 'déjà donné'}</span>` : '';
-    $('feuillet').innerHTML = `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
+    const echap = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const tete = h.mj ? `<p class="mj-porteur">Porté par <strong>${echap(h.porteur || '—')}</strong> · écrit par <strong>${echap(h.auteur || '—')}</strong> · code <code>${echap(h.code)}</code></p>` : '';
+    $('feuillet').innerHTML = tete + `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
   }
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
@@ -357,6 +365,20 @@
     const a = e.target.closest('a[data-id]'); if (!a || !enCarnet) return;
     e.preventDefault(); const h = liste.find(x => x.id === a.dataset.id); if (h) sortir(h);
   });
+
+  // Lien envoyé par le MJ (…#handouts/code=XXXX) : le document se débloque tout seul et sort du carnet
+  async function codeDansAdresse() {
+    const m = /^#?code=([A-Za-z0-9-]+)/.exec(location.hash); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const h = await C.ouvrirAvec(m[1]);
+    if (!h || h.mj) return;
+    if (!liste.some(x => x.id === h.id)) liste.push(h);
+    $('message').className = 'message oui'; $('message').textContent = `« ${h.titre} » rejoint le carnet.`;
+    afficherListe(h.id);
+    if (enCarnet) sortir(h);
+  }
+  addEventListener('hashchange', codeDansAdresse);
+  codeDansAdresse();
 
   $('serrure').addEventListener('submit', async e => {
     e.preventDefault();

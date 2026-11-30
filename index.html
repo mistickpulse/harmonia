@@ -276,7 +276,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .voile-doc.la { opacity: 1; }
 .volant { position: fixed; z-index: 41; overflow: auto; border-radius: 2px; background: var(--papier-doc, #efe3c6); box-shadow: 0 30px 70px rgba(0,0,0,.65); transform-origin: 0 0; overscroll-behavior: contain; }
 .volant .hote-doc { display: block; }
-.volant-legende { position: fixed; z-index: 42; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
+.volant-legende { position: fixed; z-index: 42; flex-wrap: wrap; row-gap: .2rem; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
 .volant-legende.la { opacity: 1; }
 .volant-legende button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0; cursor: pointer; }
 .volant-legende .mj { color: #f0a090; }
@@ -778,6 +778,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     const h = decodeURIComponent(location.hash.slice(1));
     const [nom, ...reste] = h.split('/');
     afficher(nom ? nom + '.html' : '', reste.length ? '#' + reste.join('/') : '');
+    // Un lien de handout envoyé par le MJ : le code ne reste pas dans l'adresse
+    if (/^code=/.test(reste.join('/'))) history.replaceState(null, '', '#' + nom);
   };
   addEventListener('hashchange', depuisAdresse);
   addEventListener('message', e => {
@@ -825,12 +827,60 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     if (temporaire) b.dataset.temporaire = '1';
     $('glisses').appendChild(b); glisses[h.id] = b; return b;
   }
+  // La fiche du MJ, posée avant le document : qui le porte, qui l'a écrit, et de quoi le donner aux joueurs
+  const FICHE_MJ_CSS = `
+    .fiche-mj { padding: 1.6rem 1.8rem 1.4rem; color: #2f2114; font-family: "IM Fell English", Georgia, serif; }
+    .fiche-mj .etiq { display: block; font-family: "Caveat", cursive; font-size: 1.15rem; color: #6a4f33; }
+    .fiche-mj .porteur { margin: 0 0 .9rem; font-family: "Caveat", cursive; font-size: 2.1rem; line-height: 1.05; font-weight: 700; color: #24425a; }
+    .fiche-mj .auteur { margin: 0 0 .9rem; font-size: 1.2rem; }
+    .fiche-mj .titre { margin: 0 0 .2rem; font-size: 1.05rem; font-style: italic; }
+    .fiche-mj .statut { margin: 0 0 1.1rem; font-family: "Caveat", cursive; font-size: 1.15rem; color: #8a1c1c; }
+    .fiche-mj .boutons { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
+    .fiche-mj button { font-family: "Caveat", cursive; font-size: 1.35rem; font-weight: 700; color: #24425a; background: none; cursor: pointer;
+      border: 1.5px solid #24425a; border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .2rem 1.1rem; }
+    .fiche-mj .don { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed rgba(47,33,20,.4); }
+    .fiche-mj .code { font-family: "Courier New", monospace; font-size: 1.7rem; font-weight: 700; letter-spacing: .12em; margin: .1rem 0 .7rem; user-select: all; }
+    .fiche-mj .lien { font-family: "Courier New", monospace; font-size: .8rem; word-break: break-all; color: #6a4f33; margin: .3rem 0 .6rem; user-select: all; }
+    .fiche-mj .copie { font-family: "Caveat", cursive; font-size: 1.1rem; color: #2e5a3a; min-height: 1.2em; margin: .3rem 0 0; }`;
+  function ficheMJ(h, lire, ajuster) {
+    const f = document.createElement('div'); f.className = 'fiche-mj';
+    const e = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+    const porteur = e('p', 'porteur'); porteur.append(e('span', 'etiq', 'Porté par'), document.createTextNode(h.porteur || '— (à renseigner)'));
+    const auteur = e('p', 'auteur'); auteur.append(e('span', 'etiq', 'Écrit par'), document.createTextNode(h.auteur || '— (à renseigner)'));
+    const donne = h.seance && h.seance !== 'à venir';
+    f.append(porteur, auteur, e('p', 'titre', `${h.titre} · ${h.sousTitre || ''}`),
+      e('p', 'statut', donne ? `Déjà donné (séance ${h.seance}, ${h.dateEnJeu})` : 'Pas encore donné aux joueurs'));
+    const boutons = e('div', 'boutons'), bLire = e('button', '', 'Lire le document ›'), bDonner = e('button', '', 'Donner aux joueurs');
+    bLire.type = bDonner.type = 'button'; boutons.append(bLire, bDonner); f.appendChild(boutons);
+    bLire.addEventListener('click', lire);
+    bDonner.addEventListener('click', () => {
+      if (f.querySelector('.don')) return;
+      const code = h.code || '', propre = code.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const lien = location.origin + location.pathname + '#handouts/code=' + propre;
+      const don = e('div', 'don');
+      don.append(e('span', 'etiq', 'Le code, à dire à la table'), e('p', 'code', code),
+        e('span', 'etiq', 'Ou ce lien, à envoyer sur WhatsApp : un clic le débloque et le document sort du carnet'), e('p', 'lien', lien));
+      const bCopier = e('button', '', 'Copier le lien'); bCopier.type = 'button';
+      const ok = e('p', 'copie', '');
+      bCopier.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(lien); ok.textContent = 'Lien copié.'; } catch { ok.textContent = 'Copie impossible : sélectionnez le lien à la main.'; }
+      });
+      don.append(bCopier, ok); f.appendChild(don); ajuster();
+    });
+    return f;
+  }
   const rect = el => el.getBoundingClientRect();
   let volantOuvert = null;
   function sortir(h) {
-    if (volantOuvert) return;
+    // Un document qu'un joueur vient de débloquer rejoint les feuilles du carnet, même si un autre est encore ouvert
+    if (!h.mj) { const g0 = glisses[h.id]; if (g0) delete g0.dataset.temporaire; else glisser(h); }
+    if (volantOuvert) { if (!h.mj) setTimeout(() => { if (!volantOuvert) sortir(h); }, 900); return; }
     const f = cadres['handouts.html'];
-    if (!f || !f.contentDocument) { location.hash = 'handouts/' + h.id; return; }
+    // Carnet encore en train de s'ouvrir ou de tourner ses pages : le document attend son tour
+    if (!f || !f.contentDocument || !f.contentDocument.querySelector('main.page') || occupe || document.body.classList.contains('premiere')) {
+      if ((h.essais = (h.essais || 0) + 1) < 40) setTimeout(() => sortir(h), 400);
+      return;
+    }
     const g = glisser(h, h.mj);
     const visible = g.offsetParent !== null;
     const vite = calme ? .01 : (window.harmoniaRalenti ? 4 : 1);
@@ -853,16 +903,30 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       const ombre = hote.attachShadow({ mode: 'open' }); ombre.adoptedStyleSheets = [styleDe(f)];
       const racine = document.createElement('div'); racine.className = 'racine ' + f.contentDocument.documentElement.className;
       racine.style.setProperty('--vw', W / 100 + 'px'); racine.style.setProperty('--vh', innerHeight / 100 + 'px');
-      racine.innerHTML = h.html; ombre.appendChild(racine);
-      const d = racine.querySelector('.doc'); if (d) { d.style.margin = '0'; d.style.maxWidth = 'none'; d.style.boxShadow = 'none'; d.style.transform = 'none'; }
+      ombre.appendChild(racine);
+      const montrerDoc = () => {
+        racine.innerHTML = h.html;
+        const d = racine.querySelector('.doc'); if (d) { d.style.margin = '0'; d.style.maxWidth = 'none'; d.style.boxShadow = 'none'; d.style.transform = 'none'; }
+      };
+      // Le MJ voit d'abord qui porte le document et qui l'a écrit, puis peut le lire ou le donner aux joueurs
+      if (h.mj) {
+        const st = document.createElement('style'); st.textContent = FICHE_MJ_CSS; ombre.appendChild(st);
+        racine.appendChild(ficheMJ(h, () => { montrerDoc(); ajuster(); }, ajuster));
+      } else montrerDoc();
       v.appendChild(hote);
       v.style.left = X + 'px'; v.style.width = W + 'px'; v.style.top = '0px'; v.style.visibility = 'hidden';
       document.body.append(voile, v);
       const H = Math.min(v.scrollHeight, innerHeight - 90), Y = Math.max(16, Math.min(l.top + 10, innerHeight - H - 60));
       v.style.top = Y + 'px'; v.style.height = H + 'px'; v.style.visibility = '';
+      // Quand le contenu change (fiche MJ → document) : la feuille prend la hauteur qu'il lui faut
+      function ajuster() {
+        v.style.height = 'auto'; const h2 = Math.min(v.scrollHeight, innerHeight - 90);
+        v.style.height = h2 + 'px'; v.style.top = Math.max(16, Math.min(Y, innerHeight - h2 - 60)) + 'px';
+        legende.style.top = (parseFloat(v.style.top) + h2 + 14) + 'px'; v.scrollTop = 0;
+      }
       const legende = document.createElement('div'); legende.className = 'volant-legende';
       legende.innerHTML = `<span>${h.titre} · ${h.sousTitre || ''}</span>${h.mj && h.seance === 'à venir' ? '<span class="mj">pas encore donné</span>' : ''}<button type="button">Le remettre dans le carnet</button>`;
-      legende.style.left = X + 'px'; legende.style.top = (Y + H + 14) + 'px';
+      legende.style.left = X + 'px'; legende.style.width = W + 'px'; legende.style.top = (Y + H + 14) + 'px';
       document.body.appendChild(legende);
       const vers = { transform: `translate(${depart.left - X}px, ${depart.top - Y}px) scale(${depart.width / W}, ${depart.height / H}) rotate(${getComputedStyle(g).getPropertyValue('--r') || '0deg'})` };
       const poser = [vers, { transform: 'translate(0,0) scale(1) rotate(-.8deg)', offset: .85 }, { transform: 'rotate(-.6deg)' }];
