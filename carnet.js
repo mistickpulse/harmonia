@@ -8,7 +8,8 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=16';
+  const VERSION = '17';   // la même pour carnet.css et les petits scripts du carnet (cache)
+  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=' + VERSION;
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
   police.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
@@ -25,6 +26,31 @@
     if (page === location.pathname.split('/').pop() && url.hash) return; // ancre dans la page
     e.preventDefault();
     window.parent.postMessage({ harmonia: 'ouvrir', page, ancre: url.hash }, location.origin);
+  });
+
+  // Les effets du carnet : ornements, traînée de paillettes, encre qui se réchauffe, figures tracées.
+  // Les scripts sont chargés dans l'ordre (async = false), puis branchés une fois la page lue.
+  const EFFETS = ['sceaux.js', 'sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'encre.js'];
+  const effetsCharges = Promise.all(EFFETS.map(f => new Promise(r => {
+    const s = document.createElement('script'); s.src = f + '?v=' + VERSION; s.async = false;
+    s.onload = r; s.onerror = () => { console.warn('Carnet : ' + f + ' introuvable'); r(); };
+    document.head.appendChild(s);
+  })));
+  const pageLue = new Promise(r => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r) : r());
+  Promise.all([effetsCharges, pageLue]).then(() => {
+    const rubrique = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+    const main = document.querySelector('main.page');
+    if (window.HarmoniaOrnements) HarmoniaOrnements.ornerDocument(document);
+    if (window.HarmoniaTraine) HarmoniaTraine.demarrer(document);
+    if (window.HarmoniaEncre) HarmoniaEncre.demarrer(document, main || document.body);
+    if (main && window.HarmoniaTrace && window.HarmoniaSceaux) {
+      let enCours = false;   // une seule tentative à la fois (PBKDF2 est lent exprès)
+      HarmoniaTrace.suivreTraces(main, async pts => {
+        if (enCours) return; enCours = true;
+        try { const code = await HarmoniaSceaux.tenter('trace:' + rubrique + ':' + pts.join('-')); if (code) HarmoniaSceaux.montrer(code, document); }
+        finally { enCours = false; }
+      });
+    }
   });
 
   // Les listes déroulantes du carnet : un bouton écrit à la main et une liste sur papier, synchronisés avec la vraie <select>

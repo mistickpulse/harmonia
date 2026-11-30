@@ -372,6 +372,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
+<script src="sceaux.js?v=17"></script>
+<script src="sceaux-lecteur.js?v=17"></script>
+<script src="ornements.js?v=17"></script>
+<script src="trace.js?v=17"></script>
+<script src="traine.js?v=17"></script>
+<script src="encre.js?v=17"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -432,9 +438,29 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       document.body.classList.replace('premiere', 'ouverture');
       try { sessionStorage.setItem('harmonia-carnet', 'ouvert'); } catch {}
     };
-    $('couverture').addEventListener('click', () => pret.then(ouvrir));
+    $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) pret.then(ouvrir); });
     $('passer').addEventListener('click', () => pret.then(ouvrir));
     pret.then(() => setTimeout(ouvrir, 250));
+  }
+
+  // Les effets : traînée de paillettes partout, encre sous la main sur la couverture,
+  // et sur la couverture FERMÉE, une figure tracée (rubrique « couverture »).
+  // Un tracé ou un appui long sur la couverture n'est pas un clic : il n'ouvre pas le carnet.
+  let geste = null;
+  $('couverture').addEventListener('pointerdown', e => { geste = { x: e.clientX, y: e.clientY, t: performance.now(), loin: false }; });
+  addEventListener('pointermove', e => { if (geste && Math.hypot(e.clientX - geste.x, e.clientY - geste.y) > 10) geste.loin = true; }, true);
+  function gesteSurCouverture() { const g = geste; geste = null; return !!g && (g.loin || performance.now() - g.t > 700); }
+  if (window.HarmoniaOrnements) HarmoniaOrnements.ornerDocument(document);
+  if (window.HarmoniaTraine) HarmoniaTraine.demarrer(document);
+  if (window.HarmoniaEncre) HarmoniaEncre.demarrer(document, $('couverture'));
+  if (window.HarmoniaTrace && window.HarmoniaSceaux) {
+    let enCours = false;
+    HarmoniaTrace.suivreTraces($('couverture'), async pts => {
+      if (enCours || !document.body.classList.contains('premiere')) return;
+      enCours = true;
+      try { const code = await HarmoniaSceaux.tenter('trace:couverture:' + pts.join('-')); if (code) HarmoniaSceaux.montrer(code, document); }
+      finally { enCours = false; }
+    });
   }
 
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
