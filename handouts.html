@@ -200,6 +200,85 @@
   background: linear-gradient(180deg, #fbf5e4, #efe1bd); outline: 2px solid #b8913f; outline-offset: -10px; }
 .doc-invitation .titre-doc { font-family: var(--f-titre); }
 .doc-invitation .orne { color: #b8913f; letter-spacing: .4em; }
+.doc-affiche strong, .doc-lettre strong, .doc-ardoise strong, .doc-invitation strong { color: inherit; }
+
+/* triangle renversé de l'avis de recherche des Douanes (affiche non « tract ») */
+.doc-affiche .triangle { display: block; margin: 0 auto .6rem; color: #3b2350; }
+
+/* Quartier du Savoir */
+/* Inventaire de Sigrun : sous-titre de section dans un registre relié */
+.doc-livre h3.tete { margin-top: 1.4rem; text-align: left; }
+/* Rapport officiel : l'état des pertes, d'une autre main */
+.doc-officiel .pertes { margin: 1.2rem 0 0; padding-top: .8rem; border-top: 1px solid rgba(31,79,85,.35); font-family: Georgia, "Times New Roman", serif; }
+/* Tampon de réception (greffe de la Commission) */
+.doc-officiel .tampon { display: table; margin: .8rem auto 0; padding: .25rem .7rem; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-4deg);
+  font-family: var(--f-ui); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+/* Feuillet des plans d'Aelys : cote d'archives, schéma, annotations de la main du carnet */
+.doc-carte.plan .cote { margin: 0; font-family: var(--f-ui); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; text-align: center; color: #6b5a45; }
+.doc-carte.plan .schema { max-width: 22rem; margin: .8rem auto; }
+.doc-carte.plan .schema svg { width: 100%; height: auto; display: block; }
+.doc-carte.plan ul.annotations { list-style: none; margin: .4rem 0 0; padding: 0; font-style: italic; transform: skewX(-6deg); }
+.doc-carte.plan ul.annotations li { margin: 0 0 .45rem; }
+/* Calque des points d'accord : papier calque, douze cercles numérotés */
+.doc-carte.calque { background: linear-gradient(180deg, rgba(236,232,218,.96), rgba(214,210,196,.96)); box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(90,80,60,.15); }
+.doc-carte.calque ol.points { list-style: none; margin: .6rem 0 0; padding: 0; columns: 2 15rem; column-gap: 1.5rem; }
+.doc-carte.calque ol.points li { break-inside: avoid; display: flex; align-items: center; gap: .55rem; margin: 0 0 .55rem; }
+.doc-carte.calque .rond { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 1.5px solid currentColor; border-radius: 50%; font-family: var(--f-ui); font-size: .78rem; }
+
+/* Forum des Forges : styles ajoutés pour les nouveaux handouts */
+
+/* Cires supplémentaires (même principe que .sceau-ocre) */
+.doc .sceau-bronze { --cire-claire: #d6b77a; --cire: #9a7434; --cire-sombre: #5e4318; }   /* Sénat des Forges (pacte de Xerathis) */
+.doc .sceau-fer { --cire-claire: #6d6f73; --cire: #3a3c41; --cire-sombre: #1c1d20; color: rgba(255,255,255,.35); } /* Citadelle : cire noire */
+
+/* Rature commune (lettre, pamphlet) */
+.doc .rature { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .75; }
+.doc .gratte { background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(255,255,255,.35); border-radius: 2px; }   /* chiffre gratté puis réécrit */
+.doc .blanc-ligne { display: inline-block; min-width: 10rem; border-bottom: 1px solid currentColor; }
+
+/* Pacte de prêt de Xerathis : parchemin chaud, runes de feu, annexe d'une autre encre */
+.doc-officiel.pacte { background: linear-gradient(180deg, #f2e1c8, #e2c49c); box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 0 50px rgba(190,70,20,.25); }
+.doc-officiel .runes-feu { margin: 0 0 .4rem; text-align: center; font-size: 1.3rem; letter-spacing: .35em; color: #b3360f; text-shadow: 0 0 4px rgba(255,140,40,.8), 0 0 12px rgba(255,90,20,.5); }
+.doc-officiel .bloc-signature .runes-feu { margin: 0; font-size: 2rem; letter-spacing: 0; }
+.doc-officiel .annexe { margin-top: 1.4rem; padding: .8rem 1rem; background: rgba(255,255,255,.35); border: 1px solid rgba(31,79,85,.35); }
+
+/* Affiches : emblème en tête, numéro d'affichage de Dagmar, tampons */
+.doc-affiche .embleme { color: #8a5a20; margin: .2rem 0 0; }
+.doc-affiche .numero-affiche { position: absolute; right: 1.4rem; bottom: .8rem; margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: .9rem; color: #4a4744; transform: rotate(-4deg); }
+.doc-affiche.epreuve { box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(20,18,16,.18); }
+.doc-affiche .rature { text-decoration-color: #b0201a; }
+.doc .tampon-refus, .doc .tampon-caisse { display: inline-flex; flex-direction: column; align-items: center; margin: 1rem auto 0; padding: .35rem .9rem; border: 3px double currentColor; border-radius: 4px;
+  font-family: var(--f-ui); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-8deg); opacity: .85; mix-blend-mode: multiply; }
+.doc .tampon-refus { color: #b0201a; }
+.doc .tampon-caisse { color: #5b2f7a; display: flex; width: fit-content; }
+.doc .tampon-refus span, .doc .tampon-caisse span { font-size: .7rem; font-weight: 400; letter-spacing: .06em; text-transform: none; }
+
+/* Feuille imprimée tachée de bouillon ; bon corné */
+.doc-officiel.tache-bouillon { background-image: radial-gradient(circle at 62% 46%, transparent 0 4.2rem, rgba(150,100,30,.28) 4.3rem, rgba(150,100,30,.12) 4.8rem, transparent 5rem), radial-gradient(ellipse at 30% 18%, rgba(160,110,40,.22), transparent 3.5rem); }
+.doc-officiel.corne { clip-path: polygon(0 0, calc(100% - 2.2rem) 0, 100% 2.2rem, 100% 100%, 0 100%); }
+
+/* Lettre d'une main lourde ; billet sur papier presque transparent */
+.doc-lettre.appuyee { font-weight: 700; letter-spacing: .02em; }
+.doc-billet.voile { background: linear-gradient(180deg, rgba(246,242,234,.92), rgba(226,222,214,.85)); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.doc-billet.voile p { font-size: clamp(1.1rem, 5vw, 1.4rem); font-style: italic; }
+
+/* styles complémentaires */
+
+/* Affiche : décret (bandeau collé par-dessus, mot gratté, date recouverte) */
+.doc-affiche .bandeau { display: inline-block; margin: .3rem auto .8rem; padding: .15rem .8rem; font-family: var(--f-titre); letter-spacing: .1em; text-transform: uppercase; color: #7a1a10; background: #f3ead2; border: 2px solid #7a1a10; transform: rotate(-2deg); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.doc-affiche .article { margin: 0 0 .6rem; text-align: left; }
+.doc-affiche .gratte { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(120,100,80,.7); opacity: .55; }
+.doc-affiche .recouvert { text-decoration: line-through; opacity: .45; }
+
+/* Ardoise runique (signes qui s'allument en bleu, lignes éteintes en pâle) */
+.doc-ardoise.runique li { color: #bfe3ef; text-shadow: 0 0 6px rgba(120,200,230,.55); }
+.doc-ardoise.runique li.efface, .doc-ardoise.runique li.barre { text-shadow: none; }
+.doc-ardoise .indication { color: #c9c6bb; }
+.doc-ardoise .bas-doc { color: #ecebe4; }
+
+/* Carton d'invitation : ligne à remplir, signature */
+.doc-invitation .blanc-invite { font-style: italic; letter-spacing: .05em; }
+.doc-invitation .signe { font-style: italic; font-size: 1.3rem; transform: skewX(-12deg); display: inline-block; }
 </style>
 </head>
 <body>
