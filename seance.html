@@ -21,6 +21,7 @@
 .choix-seance a[aria-current] { background: var(--laiton); color: var(--nuit); border-color: var(--laiton); }
 .badge-spin { display: inline-block; margin-left: .5rem; vertical-align: middle; font-family: var(--f-ui); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--nuit); background: var(--laiton); border-radius: 3px; padding: .2rem .5rem; }
 .meta { font-family: var(--f-ui); color: var(--cendre); font-size: .9rem; margin: -.4rem 0 0; }
+.choix-seance .meta-ligne { margin-left: .5rem; font-family: var(--f-ui); color: var(--cendre); font-size: .9rem; }
 .recap { margin-top: 1.8rem; }
 .recap section + section { margin-top: 1.4rem; }
 .recap h2 { border-bottom: 1px solid rgba(214,164,74,.35); padding-bottom: .3rem; }
@@ -108,11 +109,17 @@ h2.titre-notes { margin-top: 2.4rem; }
   const s = seances.find(x => x.id === demandee) || plusRecente || seances[0];
   const recap = RECAPS.find(r => r.id === s.id);
 
+  // Les détails de la séance affichée (date en jeu, scribes) : à côté de son nom dans la liste, ou seuls s'il n'y a pas de liste
+  const auteurs = [...new Set(s.notes.map(n => n.auteur).filter(Boolean))].map(a => a === 'Fee BD' ? 'la Fée BD' : a);
+  const details = [s.parent && 'spin-off, après la ' + nomSeance(s.parent).replace(/^Saison \d+ · /, '').toLowerCase(), recap && recap.dateEnJeu && 'en jeu : ' + recap.dateEnJeu, auteurs.length && 'scribe : ' + auteurs.join(', ')].filter(Boolean);
+
   if (seances.length > 1) {
     const nav = el('nav', 'choix-seance'); nav.setAttribute('aria-label', 'Choisir une séance');
     const lien = x => {
       const a = el('a', x.parent ? 'spin' : null, x.spinoff ? `${nomSeance(x.id)} · Spin-off` : nomSeance(x.id));
-      a.href = '?s=' + encodeURIComponent(x.id); if (x === s) a.setAttribute('aria-current', 'page'); return a;
+      a.href = '?s=' + encodeURIComponent(x.id); if (x === s) a.setAttribute('aria-current', 'page');
+      if (x !== s || !details.length) return a;
+      const f = document.createDocumentFragment(); f.appendChild(a); f.appendChild(el('span', 'meta-ligne', '· ' + details.join(' · '))); return f;
     };
     const ul = el('ul');
     seances.filter(x => !x.parent).forEach(x => {
@@ -127,8 +134,7 @@ h2.titre-notes { margin-top: 2.4rem; }
   const h1 = document.getElementById('titre'); h1.textContent = titre;
   if (s.spinoff) h1.appendChild(el('span', 'badge-spin', 'Spin-off'));
   document.title = 'Harmonia · ' + titre + (s.spinoff ? ' · Spin-off' : '');
-  const auteurs = [...new Set(s.notes.map(n => n.auteur).filter(Boolean))].map(a => a === 'Fee BD' ? 'la Fée BD' : a);
-  main.appendChild(el('p', 'meta', [nomSeance(s.id), s.parent && 'spin-off, après la ' + nomSeance(s.parent).replace(/^Saison \d+ · /, '').toLowerCase(), recap && recap.dateEnJeu && 'en jeu : ' + recap.dateEnJeu, auteurs.length && 'scribe : ' + auteurs.join(', ')].filter(Boolean).join(' · ')));
+  if (seances.length <= 1) main.appendChild(el('p', 'meta', [nomSeance(s.id), ...details].join(' · ')));
 
   // Le récap mis en ordre (validé par Fabian), s'il existe déjà
   if (recap && (recap.recap || []).length) {
