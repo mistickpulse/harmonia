@@ -68,6 +68,11 @@ window.HARMONIA_MONDE = {
       ['Il connaît la Branche Obsidienne : des voleurs d’artefacts, des pilleurs. Il n’a vu personne en violet.', 'S2-03'],
       ['Des inconnus l’ont passé à tabac devant les palissades, avec ses maçons, pour savoir qui était entré.', 'S2-03']
     ] },
+    { nom: 'Les hommes du chantier', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts', resume: 'Des inconnus qui gardent le chantier des remparts : trois hommes et deux transcendants aux bras violets.', faits: [
+      ['Ils ont passé à tabac Bodric et ses maçons pour savoir qui était entré.', 'S2-03'],
+      ['Ils ont poursuivi Kagé, Reilbas et Serah ; un tir a crevé une conduite, et la fumée a couvert la fuite.', 'S2-03'],
+      ['Ils ont vu Kagé, l’homme-tigre, Reilbas et Serah. Ils ont payé Anoer pour se taire, et ils connaissent son visage.', 'S2-03']
+    ] },
     { nom: 'Mère Guldrune', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts', resume: 'Vieille naine à barbe blanche, un chaudron de soupe sur roulettes.', faits: [
       ['Soupe aux champignons : 6 écus le bol. Reilbas l’a saoulée de questions sur l’origine de la viande.', 'S2-03'],
       ['Elle entend parfois du bruit au chantier vers 18h.', 'S2-03']
