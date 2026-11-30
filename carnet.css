@@ -152,7 +152,7 @@ html.dans-carnet .fiche li { color: var(--encre); }
 html.dans-carnet .vignette { transform: rotate(-1deg); box-shadow: 1px 3px 8px rgba(60,35,10,.4); }
 
 /* Encres trop claires sur le papier (chiffres en jaune des pages sombres) */
-html.dans-carnet .registre .val, html.dans-carnet .cumul .val { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre-rouge); white-space: nowrap; }
+html.dans-carnet .registre .val, html.dans-carnet .cumul .val { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre-rouge); white-space: nowrap; padding-right: .25em; }
 html.dans-carnet .chiffres b { color: var(--encre-rouge); text-shadow: none; font-family: var(--f-main); }
 html.dans-carnet .chiffres span { color: var(--encre-pale) !important; }
 html.dans-carnet { --encre-pale: #533c24; --cendre: #533c24; }
@@ -207,3 +207,28 @@ html.dans-carnet .case, html.dans-carnet details.plus summary { font-family: var
 html.dans-carnet .aide, html.dans-carnet .case small, html.dans-carnet .etat, html.dans-carnet .secours { font-family: "IM Fell English", Georgia, serif; color: var(--encre-pale); }
 html.dans-carnet .envoyer { font-family: var(--f-main); font-size: 1.4rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue); background: none; border: 1.5px solid var(--encre-bleue); border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .3rem 1.4rem; cursor: pointer; }
 html.dans-carnet .message { font-family: var(--f-main); font-size: 1.15rem; }
+
+/* Les champs restent à la main du carnet : pas de cadre d'interface, pas de contour qui déborde de la page */
+html.dans-carnet input:focus-visible, html.dans-carnet select:focus-visible, html.dans-carnet textarea:focus-visible,
+html.dans-carnet .carnet :focus-visible, html.dans-carnet .choix > button:focus-visible { outline: none; }
+html.dans-carnet input:not([type=checkbox]):focus-visible, html.dans-carnet .choix > button:focus-visible { border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
+html.dans-carnet textarea:focus-visible { border-color: var(--encre-bleue); }
+/* Case à cocher : un carré tracé à l'encre, coché d'un trait bleu */
+html.dans-carnet input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 1.15rem; height: 1.15rem; min-width: 1.15rem; padding: 0; margin: 0 .45rem 0 0; vertical-align: -.15em;
+  display: inline-grid; place-content: center; background: transparent; border: 1.5px solid var(--encre); border-radius: 3px 2px 4px 2px; transform: rotate(-2deg); cursor: pointer; box-shadow: none; }
+html.dans-carnet input[type=checkbox]::after { content: "✓"; font-family: var(--f-main); font-size: 1.45rem; font-weight: 700; line-height: 1; color: var(--encre-bleue); transform: translate(.12rem, -.18rem) scale(0); }
+html.dans-carnet input[type=checkbox]:checked::after { transform: translate(.12rem, -.18rem) scale(1); }
+html.dans-carnet input[type=checkbox]:focus-visible { border-color: var(--encre-bleue); box-shadow: 0 0 0 1px var(--encre-bleue); }
+/* Liste déroulante : la vraie liste est cachée, on écrit le choix à la main et la liste s'ouvre sur un bout de papier */
+html.dans-carnet .choix { position: relative; display: block; width: 100%; }
+html.dans-carnet .choix > select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+html.dans-carnet .choix > button { display: flex; align-items: baseline; gap: .5rem; width: 100%; text-align: left; cursor: pointer; background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0;
+  padding: .3rem .1rem; font-family: var(--f-main); font-size: 1.25rem; color: var(--encre); }
+html.dans-carnet .choix > button .vide { color: var(--encre-pale); }
+html.dans-carnet .choix > button::after { content: "▾"; margin-left: auto; font-size: 1rem; color: var(--encre-pale); }
+html.dans-carnet .choix-liste { position: fixed; z-index: 50; margin: 0; padding: .35rem 0; list-style: none; max-height: 16rem; overflow: auto;
+  background: #f3e7cc; border: 1px solid rgba(47,33,20,.35); border-radius: 2px 4px 3px 2px; box-shadow: 2px 3px 8px rgba(47,33,20,.25); transform: rotate(-.4deg); }
+html.dans-carnet .choix-liste li { padding: .2rem .9rem; font-family: var(--f-main); font-size: 1.25rem; color: var(--encre); cursor: pointer; }
+html.dans-carnet .choix-liste li[aria-selected="true"] { color: var(--encre-bleue); font-weight: 700; }
+html.dans-carnet .choix-liste li.actif { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; color: var(--encre-bleue); }
+html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale); cursor: default; }

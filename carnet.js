@@ -8,7 +8,7 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=13';
+  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=15';
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
   police.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
@@ -26,6 +26,86 @@
     e.preventDefault();
     window.parent.postMessage({ harmonia: 'ouvrir', page, ancre: url.hash }, location.origin);
   });
+
+  // Les listes déroulantes du carnet : un bouton écrit à la main et une liste sur papier, synchronisés avec la vraie <select>
+  const habiller = sel => {
+    if (sel.closest('.choix') || sel.multiple) return;
+    const boite = document.createElement('span'); boite.className = 'choix';
+    sel.before(boite); boite.appendChild(sel); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    const bouton = Object.assign(document.createElement('button'), { type: 'button' });
+    bouton.setAttribute('aria-haspopup', 'listbox'); bouton.setAttribute('aria-expanded', 'false');
+    const etiquette = sel.closest('label')?.querySelector('.etiquette')?.textContent || sel.getAttribute('aria-label') || '';
+    if (etiquette) bouton.setAttribute('aria-label', etiquette);
+    boite.appendChild(bouton);
+    let liste = null, actif = -1;
+    const peindre = () => {
+      const o = sel.selectedOptions[0];
+      bouton.innerHTML = '';
+      const t = document.createElement('span'); t.textContent = o ? o.textContent : '';
+      if (!o || !o.value) t.className = 'vide';
+      bouton.appendChild(t);
+    };
+    const fermer = (rendre = true) => {
+      if (!liste) return; liste.remove(); liste = null; bouton.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', dehors, true); if (rendre) bouton.focus();
+    };
+    const dehors = e => { if (!boite.contains(e.target) && !(liste && liste.contains(e.target))) fermer(false); };
+    const choisir = i => {
+      const o = sel.options[i]; if (!o || o.disabled) return;
+      if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      peindre(); fermer();
+    };
+    const marquer = i => {
+      actif = i; if (!liste) return;
+      [...liste.children].forEach((li, j) => li.classList.toggle('actif', j === i));
+      liste.children[i]?.scrollIntoView({ block: 'nearest' });
+    };
+    const ouvrir = () => {
+      if (liste) return fermer();
+      liste = document.createElement('ul'); liste.className = 'choix-liste'; liste.setAttribute('role', 'listbox');
+      [...sel.options].forEach((o, i) => {
+        const li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = o.textContent;
+        li.setAttribute('aria-selected', String(i === sel.selectedIndex));
+        if (o.disabled) li.setAttribute('aria-disabled', 'true');
+        li.addEventListener('click', () => choisir(i));
+        li.addEventListener('pointerenter', () => marquer(i));
+        liste.appendChild(li);
+      });
+      document.body.appendChild(liste);
+      const r = bouton.getBoundingClientRect(), h = liste.offsetHeight, bas = innerHeight - r.bottom;
+      liste.style.left = r.left + 'px'; liste.style.width = r.width + 'px';
+      liste.style.top = (bas < h + 8 && r.top > bas ? Math.max(4, r.top - h - 4) : r.bottom + 4) + 'px';
+      bouton.setAttribute('aria-expanded', 'true'); marquer(Math.max(0, sel.selectedIndex));
+      document.addEventListener('pointerdown', dehors, true);
+    };
+    bouton.addEventListener('click', ouvrir);
+    bouton.addEventListener('keydown', e => {
+      const n = sel.options.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!liste) return ouvrir();
+        marquer((actif + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+      } else if ((e.key === 'Enter' || e.key === ' ') && liste) { e.preventDefault(); choisir(actif); }
+      else if (e.key === 'Escape' && liste) { e.preventDefault(); fermer(); }
+      else if (e.key === 'Tab') fermer(false);
+    });
+    addEventListener('scroll', () => fermer(false), true); addEventListener('resize', () => fermer(false));
+    // Toute modification de la vraie liste (options ajoutées, brouillon, remise à zéro) se recopie
+    sel.addEventListener('change', peindre);
+    sel.form?.addEventListener('reset', () => setTimeout(peindre));
+    new MutationObserver(peindre).observe(sel, { childList: true, subtree: true, characterData: true });
+    const proto = HTMLSelectElement.prototype;
+    ['value', 'selectedIndex'].forEach(k => {
+      const d = Object.getOwnPropertyDescriptor(proto, k);
+      Object.defineProperty(sel, k, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); peindre(); } });
+    });
+    // Champ obligatoire et vide : la vraie liste est invisible, on ramène l'attention sur le bouton
+    sel.addEventListener('invalid', () => bouton.focus());
+    sel.focus = () => bouton.focus();
+    peindre();
+  };
+  const habillerTout = () => document.querySelectorAll('select').forEach(habiller);
+  document.addEventListener('DOMContentLoaded', habillerTout);
+  new MutationObserver(habillerTout).observe(document.documentElement, { childList: true, subtree: true });
 
   // Tourner les pages : une double page à la fois (flèches, clavier, molette horizontale native)
   document.addEventListener('DOMContentLoaded', () => {

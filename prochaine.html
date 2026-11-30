@@ -26,6 +26,7 @@
   border: 2px solid #8e2a1c; border-radius: 50% 44% 54% 47%; }
 .mois + .note-heure { margin: .9rem 0 0; font-style: italic; color: #4b3d2b; }
 .decompte { margin-top: 2rem; text-align: center; }
+html.dans-carnet main.page > section.decompte { break-inside: avoid-column; }
 .chiffres { display: flex; justify-content: center; gap: clamp(1rem, 5vw, 2.4rem); margin-top: .6rem; }
 .chiffres b { display: block; font-family: var(--f-titre); font-weight: 400; font-size: clamp(2rem, 8vw, 3.2rem); color: var(--laiton); line-height: 1; }
 .chiffres span { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cendre); }
