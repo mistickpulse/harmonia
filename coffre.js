@@ -12,11 +12,18 @@ window.HarmoniaCoffre = (() => {
     if (!c.includes(code)) { c.push(code); try { localStorage.setItem(CLE, JSON.stringify(c)); } catch {} }
   };
 
+  // La clé d'un code est calculée une seule fois (PBKDF2 est lent exprès), puis essayée sur chaque entrée
+  const cles = new Map();
+  const cleDe = (code, sel) => {
+    const k = code + '|' + sel;
+    if (!cles.has(k)) cles.set(k, crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey'])
+      .then(base => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(sel), iterations: H.iterations, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])));
+    return cles.get(k);
+  };
   async function essayer(entree, code) {
     try {
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
-      const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(entree.s), iterations: H.iterations, hash: 'SHA-256' },
-        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const cle = await cleDe(code, entree.s || H.sel);
       const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(entree.iv) }, cle, deB64(entree.d));
       return JSON.parse(new TextDecoder().decode(clair));
     } catch { return null; }

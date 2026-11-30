@@ -253,13 +253,24 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 
 /* Les handouts glissés entre la dernière page et la couverture : ils dépassent en bas du carnet.
    Un clic (ou un handout qu'on vient d'ouvrir) : le document sort d'entre les pages et se pose sur le carnet. */
-.glisses { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; pointer-events: none; }
-.glisse { position: absolute; bottom: 0; height: 55%; width: 30%; pointer-events: auto; cursor: pointer; border: 0; padding: 0; border-radius: 2px 3px 2px 2px;
-  background: var(--papier-doc, #efe3c6); box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -10px 18px -12px rgba(90,60,25,.35);
-  translate: 0 var(--sort, 34px); rotate: var(--r, 0deg); transition: translate .25s ease; }
-.glisse:hover, .glisse:focus-visible { translate: 0 calc(var(--sort, 34px) + 12px); outline: none; }
-.glisse .nom { position: absolute; left: 10px; right: 10px; bottom: 4px; font-family: var(--f-main); font-size: clamp(.8rem, 1.1vw, 1rem); color: var(--encre-doc, #2f2114);
+.glisses { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+/* --sx/--sy : vers où la feuille dépasse ; --p : de combien ; --plus : un peu plus au survol */
+.glisse { position: absolute; pointer-events: auto; cursor: pointer; border: 0; padding: 0; border-radius: 2px 3px 2px 2px;
+  background: var(--papier-doc, #efe3c6); box-shadow: 0 1px 4px rgba(0,0,0,.55), inset 0 0 14px -6px rgba(90,60,25,.4);
+  --plus: 0px; translate: calc(var(--sx) * (var(--p) + var(--plus))) calc(var(--sy) * (var(--p) + var(--plus))); rotate: var(--r, 0deg); transition: translate .25s ease; }
+.glisse:hover, .glisse:focus-visible { --plus: 12px; outline: none; }
+.glisse.bas, .glisse.haut { width: 21%; height: 40%; }
+.glisse.bas { bottom: 0; } .glisse.haut { top: 0; }
+.glisse.droite-b, .glisse.gauche-b { height: 17%; width: 38%; }
+.glisse.droite-b { right: 0; } .glisse.gauche-b { left: 0; }
+/* Le titre est écrit sur la partie qui dépasse */
+.glisse .nom { position: absolute; font-family: var(--f-main); font-size: clamp(.8rem, 1.05vw, .98rem); line-height: 1.1; color: var(--encre-doc, #2f2114);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.glisse.bas .nom { left: 9px; right: 9px; bottom: 5px; }
+.glisse.haut .nom { left: 9px; right: 9px; top: 5px; }
+.glisse.droite-b .nom, .glisse.gauche-b .nom { top: 8px; bottom: 8px; writing-mode: vertical-rl; }
+.glisse.droite-b .nom { right: 5px; }
+.glisse.gauche-b .nom { left: 5px; transform: rotate(180deg); }
 .glisse.sortie { visibility: hidden; }
 .voile-doc { position: fixed; inset: 0; z-index: 40; background: rgba(8,5,3,.45); opacity: 0; transition: opacity .35s ease; }
 .voile-doc.la { opacity: 1; }
@@ -787,17 +798,25 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     lettre: ['#f2e8d1'], billet: ['#f3ead6'], invitation: ['#f8f0dc'], officiel: ['#efe5cc'], carte: ['#e6d5ad'], livre: ['#eee3c8'], registre: ['#eee3c8'] };
   const papierDe = h => { const m = /class="doc doc-([\w-]+)/.exec(h.html || ''); return PAPIERS[m && m[1]] || ['#efe3c6']; };
   const glisses = {};
+  // Les emplacements, dans l'ordre où les feuilles arrivent : un peu partout autour du carnet,
+  // sans toucher au signet (milieu), ni aux marque-pages (haut du bord droit). [bord, position le long du bord en %]
+  const PLACES = [['bas', 62], ['droite-b', 70], ['haut', 57], ['bas', 14], ['gauche-b', 66], ['haut', 9], ['bas', 77], ['gauche-b', 24],
+    ['haut', 74], ['bas', 30], ['droite-b', 82], ['gauche-b', 46], ['haut', 26], ['bas', 54], ['haut', 64], ['bas', 6], ['gauche-b', 78], ['haut', 40]];
   function glisser(h, temporaire) {
     if (glisses[h.id]) return glisses[h.id];
     const n = Object.keys(glisses).length, b = document.createElement('button');
-    b.type = 'button'; b.className = 'glisse'; b.title = h.titre;
+    const [bord, pos] = PLACES[n % PLACES.length];
+    b.type = 'button'; b.className = 'glisse ' + bord; b.title = h.titre;
     const [fond, encre] = papierDe(h);
     b.style.setProperty('--papier-doc', fond); if (encre) b.style.setProperty('--encre-doc', encre);
-    // Chaque feuille dépasse un peu autrement : position, angle, longueur
+    // Chaque feuille dépasse un peu autrement : décalage, angle, longueur (tirés de son identifiant : toujours les mêmes)
     const graine = [...h.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
-    b.style.left = (4 + (n * 23 + graine % 9) % 66) + '%';
-    b.style.setProperty('--r', ((graine % 9) - 4) * .7 + 'deg');
-    b.style.setProperty('--sort', 30 + graine % 16 + 'px');
+    const decale = pos + (graine % 7) - 3 + Math.floor(n / PLACES.length) * 4;
+    if (bord === 'bas' || bord === 'haut') b.style.left = decale + '%'; else b.style.top = Math.min(83, decale) + '%';
+    const [sx, sy] = { bas: [0, 1], haut: [0, -1], 'droite-b': [1, 0], 'gauche-b': [-1, 0] }[bord];
+    b.style.setProperty('--sx', sx); b.style.setProperty('--sy', sy);
+    b.style.setProperty('--r', ((graine % 13) - 6) * .6 + 'deg');
+    b.style.setProperty('--p', 40 + graine % 14 + 'px');
     b.style.zIndex = String(n);
     const nom = document.createElement('span'); nom.className = 'nom';
     const court = h.titre.replace(/^(La|Le|Les) /, '').replace(/^L’/, ''); nom.textContent = court.charAt(0).toUpperCase() + court.slice(1);
@@ -816,7 +835,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     const visible = g.offsetParent !== null;
     const vite = calme ? .01 : (window.harmoniaRalenti ? 4 : 1);
     // 1. Le document glisse hors du carnet, par le bas
-    const tirer = visible ? g.animate([{ translate: `0 ${getComputedStyle(g).getPropertyValue('--sort')}` }, { translate: '0 calc(55% + 60px)' }],
+    const cs = getComputedStyle(g), sx = +cs.getPropertyValue('--sx'), sy = +cs.getPropertyValue('--sy'), p = parseFloat(cs.getPropertyValue('--p'));
+    const loin = (sx ? g.offsetWidth : g.offsetHeight) * .8 + 50;
+    const dedans = `${sx * p}px ${sy * p}px`, dehors = `${sx * loin}px ${sy * loin}px`;
+    const tirer = visible ? g.animate([{ translate: dedans }, { translate: dehors }],
       { duration: 380 * vite, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished : Promise.resolve();
     tirer.then(() => {
       const depart = visible ? rect(g) : (() => { const l = rect($('livre')); return { left: l.left + l.width * .35, top: l.bottom, width: l.width * .3, height: 40 }; })();
@@ -855,7 +877,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
         v.animate([{ transform: 'rotate(-.6deg)' }, vers], { duration: 450 * vite, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished.then(() => {
           v.remove(); voile.remove(); g.classList.remove('sortie');
           const fin = () => { if (g.dataset.temporaire) { g.remove(); delete glisses[h.id]; } volantOuvert = null; };
-          if (visible) g.animate([{ translate: '0 calc(55% + 60px)' }, { translate: `0 ${getComputedStyle(g).getPropertyValue('--sort')}` }],
+          if (visible) g.animate([{ translate: dehors }, { translate: dedans }],
             { duration: 320 * vite, easing: 'cubic-bezier(.3,.6,.4,1)' }).finished.then(fin); else fin();
           g.getAnimations().forEach(a => { if (a.playState === 'finished') a.cancel(); });
         });
