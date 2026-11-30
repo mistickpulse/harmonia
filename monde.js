@@ -80,7 +80,8 @@ window.HARMONIA_MONDE = {
     { nom: 'Sergent Durek Brisevent', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chemin de Ronde', resume: 'Garde des remparts, balafré et brûlé, épuisé.', faits: [
       ['Il se plaint que le commandant ne monte jamais sur les remparts.', 'S2-03'],
       ['Selon lui, les créatures s’acharnent sur une seule partie de la muraille : exactement en face de la maison du chantier, a compris Varynor.', 'S2-03'],
-      ['Varynor a pris son tour de garde six heures, avec son arbalète et son insigne de garde. Il s’est endormi aussitôt.', 'S2-03']
+      ['Varynor a pris son tour de garde six heures, avec son arbalète et son insigne de garde. Il s’est endormi aussitôt.', 'S2-03'],
+      ['Depuis, c’est un allié : il doit une fière chandelle à Varynor.', 'S2-03']
     ] },
     { nom: 'Sanne Frimaille', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chemin de Ronde', resume: 'Garde naine, frigorifiée et épuisée.', faits: [
       ['Elle a refusé le câlin de Kagé : elle ne fricote pas avec les civils. Elle a indiqué où trouver Mirka.', 'S2-03']
