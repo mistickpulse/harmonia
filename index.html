@@ -163,6 +163,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .onglets-bas .onglet { border-left: 0; border-top: 5px solid var(--c, #7a2e2e); border-radius: 0 0 4px 4px; font-size: clamp(.85rem, 1.3vw, 1rem); min-width: 0; }
 .onglets-bas .onglet:hover { transform: translateY(3px); }
 
+/* La rune gravée de chaque marque-page : un motif discret, toujours visible */
+.onglet .rune-onglet { width: 11px; height: 14px; margin-right: .35rem; vertical-align: -2px; color: var(--c, #7a2e2e); opacity: .8; flex: none; }
+.onglets .onglet .rune-onglet { position: absolute; left: 4.05rem; top: 50%; transform: translateY(-50%); margin: 0; }
+.onglets .onglet:has(.rune-onglet) { padding-left: 5.2rem; }
 /* Les onglets de papier glissés dans la tranche */
 .onglets { position: absolute; right: -18px; top: 7%; display: flex; flex-direction: column; gap: 5px; transform: translateX(calc(100% - 3.2rem)); }
 .onglets .onglet { width: 13.8rem; max-width: none; padding: .34rem .9rem .34rem 4rem; border-left: 0; border-right: 0; border-radius: 0 6px 6px 0; position: relative;
@@ -189,6 +193,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .onglets { position: absolute; right: auto; left: 0; top: -18px; transform: translateY(-100%); flex-direction: row; flex-wrap: wrap; gap: 4px; max-width: 100%; }
   .onglets .onglet { width: auto; border-left: 0; border-right: 0; border-top: 0; border-bottom: 4px solid var(--c, #7a2e2e); border-radius: 4px 4px 0 0; min-width: 0; padding: .25rem .5rem; font-size: 1rem; box-shadow: 0 -2px 5px rgba(0,0,0,.4); }
   .onglet.actif { transform: translateY(-4px); }
+  .onglets .onglet .rune-onglet { position: static; transform: none; margin-right: .3rem; }
+  .onglets .onglet:has(.rune-onglet) { padding-left: .5rem; }
   .table { padding-top: 130px; }
   .livre { width: min(100%, 68rem, calc((100vh - 170px) * 1.46)); margin-right: 0; }
 }
@@ -245,6 +251,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .onglets .onglet::before { display: none; }
   .onglet.actif { transform: translateX(5px); }
   .onglet .court { display: inline; } .onglet .long { display: none; }
+  .onglets .onglet .rune-onglet { position: absolute; left: 3px; top: 5px; margin: 0; width: 8px; height: 11px; transform: rotate(-90deg); }
+  .onglets .onglet:has(.rune-onglet) .court { display: inline-block; transform: translateX(3px); }
+  .onglets .onglet:has(.rune-onglet) { padding: .3rem 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
@@ -378,6 +387,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 <script src="trace.js?v=17"></script>
 <script src="traine.js?v=17"></script>
 <script src="encre.js?v=17"></script>
+<script src="reliure.js?v=17"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -472,10 +482,30 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     const COURTS = { 'Dernière séance': 'Dernière', 'Fil d’Ariane': 'Fil', 'Prochaine séance': 'Prochaine', 'Le monde': 'Monde', 'L’histoire jusqu’ici': 'Histoire', 'Financement': 'Finances', 'Vidéothèque': 'Vidéos', 'Progression': 'Progrès', 'La prière': 'Prière' };
     a.innerHTML = '<span class="long"></span><span class="court"></span>'; a.title = texte;
     a.querySelector('.long').textContent = texte; a.querySelector('.court').textContent = COURTS[texte] || texte; a.style.setProperty('--c', c); a.dataset.page = cible || '';
+    // La rune gravée de la rubrique (aucune pour le Sommaire)
+    const id = (cible || '').replace(/\.html$/, '');
+    if (window.HarmoniaReliure && HarmoniaReliure.RUNES[id]) a.insertAdjacentHTML('afterbegin', HarmoniaReliure.RUNES[id].replace('class="rune"', 'class="rune rune-onglet"'));
     $('onglets').appendChild(a); return a;
   };
   marque('Sommaire', '', '#a2742b').classList.add('principal');
   rubriques.filter(d => !d.sansOnglet).forEach((d, k) => marque(d.destination, d.page, COULEURS[k % COULEURS.length]));
+
+  // Les marque-pages touchés : après une pause, la suite peut ouvrir un sceau. Une tentative vide l'historique.
+  if (window.HarmoniaReliure && window.HarmoniaSceaux) {
+    let touches = [], attente = 0;
+    $('onglets').addEventListener('click', e => {
+      const a = e.target.closest('.onglet'); if (!a || !a.dataset.page) return;
+      touches.push({ rubrique: a.dataset.page.replace(/\.html$/, ''), t: performance.now() });
+      if (touches.length > 32) touches = touches.slice(-HarmoniaReliure.GARDE);
+      clearTimeout(attente);
+      attente = setTimeout(async () => {
+        const s = HarmoniaReliure.suite(touches, performance.now());
+        if (!s) return;
+        touches = [];
+        const code = await HarmoniaSceaux.tenter(s); if (code) HarmoniaSceaux.montrer(code, document);
+      }, HarmoniaReliure.PAUSE + 20);
+    });
+  }
 
   // Le sommaire ouvre aussi les rubriques dans le carnet
   $('sommaire').querySelectorAll('a').forEach(a => a.setAttribute('href', '#' + a.getAttribute('href').replace(/\.html$/, '')));
