@@ -37,13 +37,24 @@
 .bandeau-mj { margin: 0 0 .8rem; font-style: italic; color: #8a1c1c; }
 .bandeau-mj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .onglets a.a-venir { text-decoration: line-through; opacity: .7; }
-/* Vue des joueurs : un document par ligne */
+/* Un document par ligne : les onglets de papier, étendus sur toute la ligne, rangés par catégorie */
 .onglets.lignes { display: block; }
+.onglets.lignes li.categorie h3 { margin: 1.1rem 0 .4rem; font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: var(--laiton); }
+.onglets.lignes li.categorie:first-child h3 { margin-top: 0; }
+.onglets.lignes a { display: grid; gap: .1rem; margin: 0 0 .35rem; padding: .45rem .9rem .5rem .8rem; }
+.onglets.lignes .nom-doc { font-size: 1.02rem; font-weight: 700; }
+.onglets.lignes .donne-par { font-style: italic; font-size: .82rem; opacity: .85; }
+.onglets.lignes .resume { font-size: .88rem; line-height: 1.35; opacity: .92; }
+html.dans-carnet .onglets.lignes li.categorie h3 { font-family: var(--f-main); font-size: 1.45rem; letter-spacing: 0; text-transform: none; color: var(--encre); border-bottom: 1.5px solid rgba(47,33,20,.4); padding-bottom: .1rem; break-after: avoid; }
+html.dans-carnet .onglets.lignes a { break-inside: avoid; }
+html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.3rem; color: var(--encre-bleue); }
+html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; color: var(--encre-pale); }
+html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; color: var(--encre); }
 .onglets.lignes li { margin: 0; position: relative; }
 .onglets.lignes li.a-venir .nom-doc { opacity: .6; }
-.onglets.lignes .donner { position: absolute; right: .2rem; top: .55rem; font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
+.onglets.lignes .donner { position: absolute; right: .5rem; top: .45rem; font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
 .onglets.lignes a { padding-right: 5.5rem !important; }
-.onglets.lignes .don { display: grid; gap: .15rem; padding: .3rem .2rem .7rem .8rem; }
+.onglets.lignes .don { display: grid; gap: .15rem; padding: .2rem .2rem .8rem .9rem; margin: -.3rem 0 .4rem; }
 .onglets.lignes .don .etiq { font-size: .8rem; opacity: .8; }
 .onglets.lignes .don .code { font-family: "Courier New", monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; user-select: all; }
 .onglets.lignes .don .lien { font-family: "Courier New", monospace; font-size: .75rem; word-break: break-all; user-select: all; }
@@ -52,16 +63,12 @@ html.dans-carnet .onglets.lignes .donner, html.dans-carnet .onglets.lignes .don 
   border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; background: none; padding: .05rem .8rem; }
 html.dans-carnet .onglets.lignes .don { break-inside: avoid; color: var(--encre); }
 html.dans-carnet .onglets.lignes .don .etiq, html.dans-carnet .onglets.lignes .don .ok { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
-.onglets.lignes a { display: grid; gap: .1rem; padding: .55rem .2rem .6rem .8rem; border-left-width: 4px; background: none; border-radius: 0;
-  border-bottom: 1px dashed rgba(214,164,74,.25); }
-.onglets.lignes .nom-doc { font-family: var(--f-titre); font-size: 1.1rem; }
-.onglets.lignes .donne-par { font-style: italic; font-size: .85rem; opacity: .85; }
-.onglets.lignes .resume { font-family: var(--f-recit); font-size: .92rem; line-height: 1.35; opacity: .9; }
-html.dans-carnet .onglets.lignes a { background: none; border-bottom: 1px dashed rgba(47,33,20,.3); color: var(--encre); break-inside: avoid; }
-html.dans-carnet .onglets.lignes a[aria-current] { background: none; }
-html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.45rem; font-weight: 700; color: var(--encre-bleue); }
-html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; font-size: .95rem; color: var(--encre-pale); }
-html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; font-size: 1rem; color: var(--encre); }
+.cherche { display: block; margin: 0 0 1rem; }
+.lisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cherche input { width: 100%; font: inherit; padding: .5rem .7rem; color: var(--parchemin); background: rgba(255,255,255,.04); border: 1px solid rgba(214,164,74,.45); border-radius: 3px; }
+html.dans-carnet .cherche input { color: var(--encre-bleue); background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0; font-family: var(--f-main); font-size: 1.35rem; padding: .2rem .1rem; }
+html.dans-carnet .cherche input::placeholder { color: rgba(47,33,20,.4); }
+html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
 
 .mj-statut { color: #8a1c1c; }
 .mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
@@ -327,6 +334,7 @@ html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georg
   </form>
 
   <p class="bandeau-mj" id="bandeauMJ" hidden>Mode MJ · <span id="nbMJ"></span> · <button type="button" id="quitterMJ">quitter</button></p>
+  <label class="cherche" id="cherche" hidden><span class="lisible">Chercher un document</span><input type="search" id="recherche" placeholder="Chercher un document, un personnage…" autocomplete="off"></label>
   <ul class="onglets" id="onglets" aria-label="Documents débloqués"></ul>
   <p class="vide" id="vide" hidden>Aucun document pour l’instant. Le MJ vous donnera un code quand vous en trouverez un.</p>
   <section class="feuillet-ouvert" id="feuillet" aria-live="polite"></section>
@@ -366,7 +374,18 @@ html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georg
   }
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
-    liste.forEach(h => {
+    // Rangés par catégorie (champ « categorie » du manifeste), chaque catégorie sous son titre
+    const ORDRE = ['Lettres et billets', 'Rapports', 'Ordres et actes officiels', 'Affiches et proclamations', 'Registres', 'Carnets et cahiers',
+      'Pages arrachées et copies', 'Comptes et ardoises', 'Cartes et plans'];
+    const rang = c => { const i = ORDRE.indexOf(c); return i < 0 ? ORDRE.length : i; };
+    let courante = null;
+    [...liste].sort((a, b) => rang(a.categorie) - rang(b.categorie) || (a.categorie || '').localeCompare(b.categorie || '')).forEach(h => {
+      const cat = h.categorie || 'Divers';
+      if (cat !== courante) {
+        courante = cat;
+        const tete = document.createElement('li'); tete.className = 'categorie';
+        const t3 = document.createElement('h3'); t3.textContent = cat; tete.appendChild(t3); $('onglets').appendChild(tete);
+      }
       // Une ligne par document : son nom, qui l'a donné (ou, pour le MJ, qui le porte), et ce que c'est
       const li = document.createElement('li'); const a = document.createElement('a');
       a.href = '#' + h.id; a.dataset.id = h.id; a.style.setProperty('--c', h.couleur || '');
@@ -402,9 +421,28 @@ html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georg
       $('onglets').appendChild(li);
     });
     $('onglets').classList.add('lignes');
+    $('cherche').hidden = liste.length < 2;
+    filtrer();
     $('vide').hidden = liste.length > 0;
     montrer(choix || location.hash.slice(1));
   }
+
+  // Recherche : par nom du document et par personnage (porteur, auteur, donneur, résumé), sans tenir compte des accents
+  const simple = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function filtrer() {
+    const mots = simple($('recherche').value).split(/\s+/).filter(Boolean);
+    let tete = null, visibles = 0;
+    const fermer = () => { if (tete) tete.hidden = visibles === 0; };
+    [...$('onglets').children].forEach(li => {
+      if (li.classList.contains('categorie')) { fermer(); tete = li; visibles = 0; return; }
+      const h = liste.find(x => x.id === li.querySelector('a')?.dataset.id);
+      const texte = simple([h?.titre, h?.porteur, h?.auteur, h?.donnePar, h?.resume, h?.sousTitre, h?.categorie].join(' '));
+      li.hidden = !mots.every(m => texte.includes(m));
+      if (!li.hidden) visibles++;
+    });
+    fermer();
+  }
+  $('recherche').addEventListener('input', filtrer);
 
   // Mode MJ : le code MJ ouvre tous les handouts, même ceux qui ne sont pas encore donnés
   const majMJ = async () => {
