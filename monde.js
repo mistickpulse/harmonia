@@ -12,7 +12,16 @@ window.HARMONIA_MONDE = {
     'Gravathor › Les Hautes Portes › Le Caravansérail › Les Entrepôts de la Guilde',
     'Gravathor › Les Hautes Portes › Le Caravansérail › L’Auberge du Dernier Relais',
     'Gravathor › Les Hautes Portes › La Grande Porte › Les Douanes',
+    'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts',
+    'Gravathor › Les Hautes Portes › Les Bastions › Le Chemin de Ronde',
+    'Gravathor › Les Hautes Portes › Les Bastions › La Batterie des Balistes',
+    'Gravathor › Les Hautes Portes › La Garnison › La Place d’armes',
+    'Gravathor › Les Hautes Portes › La Garnison › L’État-major',
     'Gravathor › La Cité Intérieure',
+    'Gravathor › La Cité Intérieure › Les Grandes Halles › La Maison de la Guilde',
+    'Gravathor › La Cité Intérieure › Les Grandes Halles › Le Soufflet Percé',
+    'Gravathor › La Cité Intérieure › Les Terrasses des Clans › La Porte des Terrasses',
+    'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus',
     'Le Train Frelon › L’équipage et la gare',
     'Le Train Frelon › La Branche Obsidienne',
     'Valperce',
@@ -32,17 +41,114 @@ window.HARMONIA_MONDE = {
       ['Sa formation finie, il a rendu sa montre à gousset à son maître, Reilbas.', 'S2-02'],
       ['Il a été tué le soir du 18/02 au camp des bloqués, une morsure de vampire au cou.', 'S2-02']
     ] },
-    { nom: 'Reilbas', lieu: 'Le groupe', resume: 'Humain, le maître de Larian.', faits: [
+    { nom: 'Reilbas', lieu: 'Le groupe', resume: 'Humain, le maître de Larian. Membre du Cercle des Veilleurs, sous le nom d’« Harbour ».', faits: [
+      ['Membre du Cercle des Veilleurs : son nom au Cercle est « Harbour ».', 'S2-03'],
       ['Retrouvé à l’auberge. Il marche désormais avec le groupe.', 'S2-02'],
-      ['Météore lui a demandé que personne ne parle du vampire.', 'S2-02']
+      ['Météore lui a demandé que personne ne parle du vampire.', 'S2-02'],
+      ['Il sent la magie : deux sortes au chantier des remparts, dont une sur la porte de la maison.', 'S2-03'],
+      ['Il peut remonter le temps de quelques secondes : il a ainsi empêché Serah de tomber. Sa montre à gousset lui donne des visions du futur.', 'S2-03'],
+      ['Aux Jardins Suspendus, il a sauté dans le vide pour rattraper la bourse des jumeaux Pariedor, en volant grâce à son aiguille.', 'S2-03']
+    ] },
+    { nom: 'Ravoka', lieu: 'Le groupe', resume: 'Ravok, devenu une femme grâce à une potion : Ravoka est son nom de fille.', faits: [
+      ['À la Maison de la Guilde, elle n’a pas passé le détecteur de mensonge. Veldra a compris qu’elle avait ouvert le coffre.', 'S2-03'],
+      ['Restée seule avec Agrel Thondrun, elle est ressortie une demi-heure plus tard complètement amorphe, et elle est tombée dans l’escalier. Une magie est à l’œuvre : laquelle ?', 'S2-03'],
+      ['Agrel garde son couteau à beurre en attendant.', 'S2-03'],
+      ['Dame Yrsa Orfilée doit la mettre aux enchères le 21/02.', 'S2-03']
     ] },
     { nom: 'La Fée BD', lieu: 'Le groupe', resume: 'Ancienne compagne du groupe.', faits: [
       ['Elle est morte dans l’artefact du Train Frelon.', 'S1'],
       ['Elle connaissait une alliée naine, Mina Frappeforte.', 'S1']
     ] },
-    { nom: 'Sorra', lieu: 'Gravathor › La Cité Intérieure', resume: 'Contact à la guilde des marchands de la capitale naine.', faits: [
+    { nom: 'Hanne Mortelier', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts', resume: 'Maçonne naine en bleu de travail, couverte de poussière.', faits: [
+      ['Elle joue aux osselets : plus de travail depuis que la Commission a pris le chantier.', 'S2-03'],
+      ['Le chantier ne fait du bruit que la nuit. Elle n’a jamais croisé un seul de ses ouvriers.', 'S2-03']
+    ] },
+    { nom: 'Maître Bodric Pierrelourde', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts', resume: 'Maître maçon, chassé de son chantier.', faits: [
+      ['« En trois semaines, pas une pierre de réparation n’est sortie de ce chantier. »', 'S2-03'],
+      ['Il connaît la Branche Obsidienne : des voleurs d’artefacts, des pilleurs. Il n’a vu personne en violet.', 'S2-03'],
+      ['Des inconnus l’ont passé à tabac devant les palissades, avec ses maçons, pour savoir qui était entré.', 'S2-03']
+    ] },
+    { nom: 'Mère Guldrune', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chantier des Remparts', resume: 'Vieille naine à barbe blanche, un chaudron de soupe sur roulettes.', faits: [
+      ['Soupe aux champignons : 6 écus le bol. Reilbas l’a saoulée de questions sur l’origine de la viande.', 'S2-03'],
+      ['Elle entend parfois du bruit au chantier vers 18h.', 'S2-03']
+    ] },
+    { nom: 'Sergent Durek Brisevent', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chemin de Ronde', resume: 'Garde des remparts, balafré et brûlé, épuisé.', faits: [
+      ['Il se plaint que le commandant ne monte jamais sur les remparts.', 'S2-03'],
+      ['Selon lui, les créatures s’acharnent sur une seule partie de la muraille : exactement en face de la maison du chantier, a compris Varynor.', 'S2-03'],
+      ['Varynor a pris son tour de garde six heures, avec son arbalète et son insigne de garde. Il s’est endormi aussitôt.', 'S2-03']
+    ] },
+    { nom: 'Sanne Frimaille', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › Le Chemin de Ronde', resume: 'Garde naine, frigorifiée et épuisée.', faits: [
+      ['Elle a refusé le câlin de Kagé : elle ne fricote pas avec les civils. Elle a indiqué où trouver Mirka.', 'S2-03']
+    ] },
+    { nom: 'Mirka Tirelong', lieu: 'Gravathor › Les Hautes Portes › Les Bastions › La Batterie des Balistes', resume: 'Maîtresse artilleuse de la batterie.', faits: [
+      ['Les créatures attaquent en hordes de 20 à 30, et meurent sous les armes ordinaires.', 'S2-03'],
+      ['Les balistes technomagiques sont désarmées : au lieu de viser les créatures, elles se tournent vers l’intérieur de la cité. L’une a bougé vers Serah.', 'S2-03'],
+      ['La nuit du 18 au 19/02, un tir de baliste a percé la palissade du chantier.', 'S2-03'],
+      ['Elle a demandé au groupe de découvrir pourquoi les balistes visent le chantier, pour pouvoir les réarmer.', 'S2-03']
+    ] },
+    { nom: 'Sergente Kerna Poingdacier', lieu: 'Gravathor › Les Hautes Portes › La Garnison › La Place d’armes', resume: 'Instructrice des recrues.', faits: [
+      ['Elle a interpellé Anoer et l’a envoyé s’enregistrer à l’État-major.', 'S2-03']
+    ] },
+    { nom: 'Recrue Bertil Pied-Gauche', lieu: 'Gravathor › Les Hautes Portes › La Garnison › La Place d’armes', resume: 'Jeune recrue de Kerna.', faits: [] },
+    { nom: 'Lieutenante Brenna Forgeclair', lieu: 'Gravathor › Les Hautes Portes › La Garnison › L’État-major', resume: 'Officier de la Garnison. C’est elle, l’officier d’escorte venue chercher l’artefact du train.', faits: [
+      ['L’officier d’escorte du train : elle connaît Briké. Furieuse devant le wagon vide, elle a bouclé le quai et interrogé chaque passager.', 'S2-01'],
+      ['Le groupe l’a reconnue à l’État-major.', 'S2-03'],
+      ['Elle a enregistré le groupe et lui a donné ses papiers pour descendre en Cité Intérieure.', 'S2-03'],
+      ['Elle demande au groupe de retrouver Ysolde Marrin, une passagère du train qui refuse de témoigner.', 'S2-03']
+    ] },
+    { nom: 'Commandant Thorgrim Hautécu', lieu: 'Gravathor › Les Hautes Portes › La Garnison › L’État-major', resume: 'Le commandant de la Garnison.', faits: [
+      ['Il affecte les gardes à la Grande Porte.', 'S2-03'],
+      ['Il est passé à l’État-major prendre un document pendant l’enregistrement du groupe.', 'S2-03']
+    ] },
+    { nom: 'Agrel Thondrun', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › La Maison de la Guilde', resume: 'Le maître de la guilde des marchands.', faits: [
+      ['Le coffre contenait un laissez-passer à sa signature et à son sceau. Il n’a jamais rien signé : colère.', 'S2-03'],
+      ['Il paie le groupe pour trouver qui a fabriqué ce faux, comment et pourquoi : 500 PO par personne, une faveur et un objet de sa collection.', 'S2-03'],
+      ['Son tatouage de transcendant commence à l’arrière du bras, pas sur la main. Sa Transcendance le rend presque impossible à contrôler mentalement.', 'S2-03'],
+      ['Il est sûr à 95 % que le sceau du faux est le sien. Il donnera sa réponse le 20/02 ; son insigne permet de lui demander audience.', 'S2-03'],
+      ['Il ne traite que des objets vrais, pour garder sa réputation.', 'S2-03']
+    ] },
+    { nom: 'Veldra Pierrecompte (Sorra)', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › La Maison de la Guilde', resume: 'Intendante d’Agrel à la Maison de la Guilde. Au Cercle des Veilleurs, son nom est Sorra : c’est à elle qu’il fallait livrer le coffre.', faits: [
       ['C’est à Sorra qu’il faut livrer le Coffre de Mnémarèse.', 'S1'],
-      ['La guilde des marchands a son siège en Cité Intérieure.', 'S2-01']
+      ['La guilde des marchands a son siège en Cité Intérieure.', 'S2-01'],
+      ['Sorra, c’est elle : Veldra a reçu le groupe et le coffre.', 'S2-03'],
+      ['Elle a mené le groupe à Agrel et tenu le détecteur de mensonge : elle a couvert le groupe, mais pas Ravoka.', 'S2-03'],
+      ['Elle a révélé le sort du coffre : faire croire à Agrel qu’il avait signé le laissez-passer.', 'S2-03'],
+      ['Elle a accepté le plan d’Anoer : faire accuser le sénateur Kolbjorn Marteaugris, avec l’aide de Fjalar Neufsceau.', 'S2-03']
+    ] },
+    { nom: 'Orm Clavedoux', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › La Maison de la Guilde', resume: 'Huissier du vestibule de la Guilde.', faits: [
+      ['C’est Ulf Plumeraide qui écarte les faux avant qu’Agrel ne les voie.', 'S2-03'],
+      ['Eirik Ambremont est un habitué des soirées de Dame Yrsa.', 'S2-03']
+    ] },
+    { nom: 'Ulf Plumeraide', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › La Maison de la Guilde', resume: 'Pas encore rencontré.', faits: [
+      ['À la Guilde, c’est lui qui vérifie les objets et écarte les faux.', 'S2-03']
+    ] },
+    { nom: 'Jeune Sénateur Fjalar Neufsceau', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › Le Soufflet Percé', resume: 'Sénateur, le contact donné par Veldra.', faits: [
+      ['Il « dormait » dans un coin du Soufflet Percé.', 'S2-03'],
+      ['Il a donné au groupe un laissez-passer pour les Jardins Suspendus, et une page du carnet de cotes de Marteaugris.', 'S2-03']
+    ] },
+    { nom: 'Sénateur Kolbjorn Marteaugris', lieu: 'Gravathor › La Cité Intérieure › Les Grandes Halles › Le Soufflet Percé', resume: 'Sénateur. Pas encore rencontré.', faits: [
+      ['Chaque soir, il note les cotes des paris à la taverne.', 'S2-03'],
+      ['Son écriture penche à droite, ses R ressemblent à de petites haches, et il note les heures au 3/4.', 'S2-03'],
+      ['Le Cercle veut l’écarter : le groupe doit lui faire porter le faux.', 'S2-03']
+    ] },
+    { nom: 'Messire Ulfric Pas-de-Clan', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › La Porte des Terrasses', resume: 'Jeune nain bien habillé, sans sceau de clan.', faits: [
+      ['Il avait « oublié » son laissez-passer : le groupe l’a fait monter avec lui.', 'S2-03']
+    ] },
+    { nom: 'Dame Yrsa Orfilée', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus', resume: 'La maîtresse des soirées des Terrasses.', faits: [
+      ['Kagé a tenté de lui vendre Ravoka : refusé.', 'S2-03'],
+      ['Anoer s’est excusé et a obtenu un marché : le 21/02, il ramène Ravoka apprêtée et instruite des manières nobles ; elle est mise aux enchères, et le groupe touche 30 %.', 'S2-03']
+    ] },
+    { nom: 'Le valet Tjodolf', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus', resume: 'Valet en livrée, gants noirs.', faits: [
+      ['Accueil froid. Il a voulu faire sortir Anoer et ses « hommes de main ».', 'S2-03']
+    ] },
+    { nom: 'Saldis Fontebleue', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus', resume: 'Fontainière, elle règle les fontaines.', faits: [
+      ['Pour la distraire, Reilbas s’est coincé le bras dans les rouages.', 'S2-03']
+    ] },
+    { nom: 'Maître Isolf Rimeplume', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus', resume: 'Poète mondain.', faits: [
+      ['Kagé a tenté de lui vendre Ravoka : refusé.', 'S2-03']
+    ] },
+    { nom: 'Herdis et Lorin Pariedor', lieu: 'Gravathor › La Cité Intérieure › Les Terrasses des Clans › Les Jardins Suspendus', resume: 'Jumeaux, jeunes nobles nains.', faits: [
+      ['Ils se disputaient près de la longue-vue et ont laissé tomber une bourse dans le vide. Reilbas l’a rattrapée ; ils l’ont lâchée, dégoûtés.', 'S2-03']
     ] },
     { nom: 'Lord Xavier Valcaris', lieu: 'Valperce', resume: 'Hôte d’un dîner décisif.', faits: [
       ['Lors de son banquet, des bagues sont offertes sur un plateau : elles mordent le doigt et ne s’enlèvent plus.', 'S1']
@@ -72,9 +178,6 @@ window.HARMONIA_MONDE = {
       ['À l’arrivée, il sait qu’il devra répondre de l’échec devant le Cercle : « Je crois que c’est la merde. »', 'S2-01'],
       ['L’officier d’escorte l’a sermonné devant tout le quai, puis lui a ordonné de mener le groupe jusqu’à la cité.', 'S2-01']
     ] },
-    { nom: 'L’officier d’escorte', lieu: 'Le Train Frelon › L’équipage et la gare', resume: 'Commande les soldats venus chercher l’artefact du train.', faits: [
-      ['Il connaît Briké. Furieux devant le wagon vide, il a bouclé le quai et interrogé chaque passager.', 'S2-01']
-    ] },
     { nom: 'Le greffier à la broche', lieu: 'Le Train Frelon › L’équipage et la gare', resume: 'Il prenait des notes derrière l’officier.', faits: [
       ['Une broche de bronze en forme de clé de voûte. Ni bague ni tatouage.', 'S2-01'],
       ['Après les témoignages, il a déchiré sa feuille.', 'S2-01']
@@ -102,7 +205,8 @@ window.HARMONIA_MONDE = {
     ] },
     { nom: 'Ysolde Marrin', lieu: 'Gravathor › Les Hautes Portes › Le Caravansérail › Le camp des bloqués', resume: 'Couturière, humaine d’âge mûr.', faits: [
       ['Effrayée, sa bourse est tout ce qui lui reste. Kagé lui a donné 10 PO (10 écus).', 'S2-01'],
-      ['Elle doit coudre un pull rose pour Kagé.', 'S2-01']
+      ['Elle doit coudre un pull rose pour Kagé.', 'S2-01'],
+      ['Passagère du train, elle refuse de témoigner. La lieutenante Brenna Forgeclair veut la retrouver.', 'S2-03']
     ] },
     { nom: 'Dagny Troquebien', lieu: 'Gravathor › Les Hautes Portes › Le Caravansérail › Le camp des bloqués', resume: 'Troqueuse naine : elle ne vend rien, elle échange.', faits: [
       ['Elle a cédé à Kagé une boussole et une gourde contre une statuette, et l’a envoyé servir de commis à l’auberge.', 'S2-01']
@@ -136,7 +240,9 @@ window.HARMONIA_MONDE = {
       ['Au camp des bloqués, il passe pour un chef d’escorte de caravanes et rassure les réfugiés.', 'S2-01'],
       ['À 20h, il a pris Larian à part et lui a montré sa bague du Cercle : il est Météore. Il offre au groupe une tente et un lit à l’auberge.', 'S2-01'],
       ['Sur les lieux de la mort de Larian, il a renvoyé le groupe et menacé Anoer de conséquences s’il désobéissait encore.', 'S2-02'],
-      ['Il a calmé l’émeute du camp, le matin du 19/02.', 'S2-02']
+      ['Il a calmé l’émeute du camp, le matin du 19/02.', 'S2-02'],
+      ['Nerveux, il a emmené Reilbas par un escalier secret jusqu’au bord du ravin, à la Poterne, pour s’assurer qu’aucune oreille ne traînait.', 'S2-03'],
+      ['Il a exigé les tenues violettes trouvées au chantier, et le silence. Kagé a voulu en garder ; Météore l’a percé à jour, et les dix ont été rendues.', 'S2-03']
     ] },
     { nom: 'Mina Frappeforte', lieu: 'Gravathor › Les Hautes Portes › Le Caravansérail › Les Entrepôts de la Guilde', resume: 'Naine musclée, les bras brûlés.', faits: [
       ['La Fée BD la connaissait.', 'S1'],
@@ -176,7 +282,31 @@ window.HARMONIA_MONDE = {
       ['Larian y a été tué le 18/02. Le lendemain, la copie de la page du grain y a déclenché une courte émeute : trois civils blessés.', 'S2-02']
     ] },
     { nom: 'L’Auberge du Dernier Relais', resume: 'Au Caravansérail, pleine à craquer.', faits: [['Kagé et Larian y ont travaillé le soir du 18/02.', 'S2-02']] },
-    { nom: 'Les Bastions', resume: 'Les remparts de Gravathor.', faits: [['Le groupe y arrive le matin du 19/02.', 'S2-02']] },
+    { nom: 'Les Bastions', resume: 'Les remparts de Gravathor.', faits: [
+      ['Le groupe y arrive le matin du 19/02.', 'S2-02'],
+      ['Gravés de rois nains qui terrassent des dragons. Si peu de gardes : un tous les cent pas, parfois moins.', 'S2-03']
+    ] },
+    { nom: 'Le Chantier des Remparts', resume: 'Un chantier de la Commission, derrière des palissades, contre la muraille.', faits: [
+      ['Silencieux le jour, bruyant la nuit. Personne n’en connaît les ouvriers.', 'S2-03'],
+      ['Une bannière à la clé de voûte y est accrochée.', 'S2-03'],
+      ['La porte de la maison est piégée de runes : l’explosion a fait 14 dégâts à Kagé, Reilbas et Serah.', 'S2-03'],
+      ['Dans la maison : un registre des travaux de la Cité Intérieure, des tenues violettes de la Branche Obsidienne, de l’or, une lampe et un étui de cuivre.', 'S2-03'],
+      ['Au fond, une carrière intérieure : un bloc à la lueur bleutée, sous une bâche.', 'S2-03'],
+      ['Gardé par des inconnus, dont deux transcendants aux bras violets. Ils ont vu Kagé, Reilbas et Serah, et le visage d’Anoer.', 'S2-03']
+    ] },
+    { nom: 'Le Chemin de Ronde', resume: 'Le haut des remparts, dans le vent.', faits: [['Varynor y a monté la garde six heures, le 19/02.', 'S2-03']] },
+    { nom: 'La Batterie des Balistes', resume: 'Les balistes technomagiques des remparts.', faits: [['Désarmées : elles se tournent vers l’intérieur de la cité, vers le chantier.', 'S2-03']] },
+    { nom: 'La Poterne', resume: 'Une porte basse des remparts, ouverte sur le ravin.', faits: [['Météore y a mené Reilbas par un escalier secret, et assommé le garde.', 'S2-03']] },
+    { nom: 'La Garnison', resume: 'La place d’armes et l’État-major.', faits: [
+      ['Le groupe s’y est enregistré le 19/02 : ses papiers lui ouvrent la Cité Intérieure.', 'S2-03']
+    ] },
+    { nom: 'La Cité Intérieure', resume: 'Le cœur de Gravathor, sous les Hautes Portes.', faits: [['Immense, et très bruyante.', 'S2-03']] },
+    { nom: 'La Maison de la Guilde', resume: 'Le siège de la guilde des marchands, aux Grandes Halles.', faits: [['Le groupe y a livré le coffre le 19/02.', 'S2-03']] },
+    { nom: 'Le Soufflet Percé', resume: 'Une taverne des Grandes Halles.', faits: [['On y parie, et on y note les cotes.', 'S2-03']] },
+    { nom: 'Les Jardins Suspendus', resume: 'Aux Terrasses des Clans : fontaines, une grande scène, des tables de nobles, une longue-vue au bord du vide.', faits: [
+      ['On n’y entre qu’avec un laissez-passer, ou parrainé.', 'S2-03'],
+      ['Kagé y a caché une pêche entre deux buissons, près d’une fontaine à l’écart.', 'S2-03']
+    ] },
     { nom: 'Le Marché des Caravanes', resume: 'Le marché du Caravansérail.', faits: [] },
     { nom: 'Les entrepôts de la Guilde', resume: 'Où la guilde des marchands garde ses stocks.', faits: [
       ['Ottilie veut une copie du registre des stocks.', 'S2-01'],
@@ -208,10 +338,29 @@ window.HARMONIA_MONDE = {
     { nom: 'Le 5e Royaume', resume: 'Là où vivrait la famille de Koma.', faits: [['Le groupe a promis d’y aider Koma.', 'S1']] }
   ],
   objets: [
-    { nom: 'Le Coffre de Mnémarèse', resume: 'La mission du Cercle des Veilleurs.', faits: [
+    { nom: 'Le Coffre de Mnémarèse', resume: 'La mission du Cercle des Veilleurs, livrée.', faits: [
       ['À livrer à Sorra, à la guilde des marchands de la capitale naine.', 'S1'],
-      ['Varynor le porte désormais. Le diapason des gardes a vibré près de lui à l’entrée.', 'S2-01']
+      ['Varynor le portait. Le diapason des gardes a vibré près de lui à l’entrée.', 'S2-01'],
+      ['Livré le 19/02 à la Maison de la Guilde, devant Agrel Thondrun. Il contenait une pierre semblable à une opale et un laissez-passer.', 'S2-03'],
+      ['Son sort devait faire croire à Agrel qu’il avait signé ce laissez-passer (Veldra).', 'S2-03']
     ] },
+    { nom: 'Le faux laissez-passer', resume: 'Trouvé dans le coffre, barré « C’est un Faux ».', faits: [
+      ['Un laissez-passer permanent pour les marchandises de la Commission, à la signature et au sceau d’Agrel Thondrun.', 'S2-03'],
+      ['Agrel l’a barré d’une croix, y a écrit « C’est un Faux » et l’a frappé de son vrai sceau à côté, puis l’a remis au groupe.', 'S2-03'],
+      ['Agrel est sûr à 95 % que le sceau est le sien. Réponse le 20/02.', 'S2-03']
+    ] },
+    { nom: 'La pierre du coffre', resume: 'Une pierre semblable à une opale.', faits: [['Rendue au groupe par Agrel : « sans valeur ».', 'S2-03']] },
+    { nom: 'La lampe du chantier', resume: 'Une petite lampe technomagique.', faits: [
+      ['Trouvée dans le bureau du chantier, avec une note : « À utiliser pour révéler ».', 'S2-03'],
+      ['Elle révèle ce qu’on ne voit pas, comme une lumière noire.', 'S2-03']
+    ] },
+    { nom: 'L’étui de cuivre', resume: 'Trouvé dans le bureau du chantier.', faits: [['Dedans, une tige de métal terminée par un poinçon en forme de marteau.', 'S2-03']] },
+    { nom: 'La page du registre des travaux', resume: 'Arrachée au registre du chantier des remparts.', faits: [['« Points d’accord, feuillet 7 », à l’encre bleu-vert, sous la clé de voûte de la Commission des Anciens Ouvrages.', 'S2-03'], ['Trois emplacements « réservés », un bloc chacun : la voûte du vieux réservoir, au-dessus du quai (Halls de Vie) ; une galerie basse à restaurer (Profondeurs) ; un puits de ventilation, hors Grande Porte (Profondeurs).', 'S2-03'], ['En marge : « Sortie des blocs : nuit seulement, par la Grande Descente. Laissez-passer R.P. Vérifié à la lampe. S. C. » En bas : « Aucun chantier aux Terrasses. Ordre du président. »', 'S2-03']] },
+    { nom: 'Les tenues violettes', resume: 'Celles de la Branche Obsidienne.', faits: [['Dix, prises au chantier par Kagé, puis rendues à Météore.', 'S2-03']] },
+    { nom: 'L’insigne d’Agrel', resume: 'Pour demander audience au maître de la Guilde.', faits: [['À présenter le 20/02.', 'S2-03']] },
+    { nom: 'Le couteau à beurre de Ravoka', resume: 'Gardé par Agrel.', faits: [['Il le rendra quand le groupe aura trouvé le faussaire.', 'S2-03']] },
+    { nom: 'La page du carnet de Marteaugris', resume: 'Donnée par Fjalar Neufsceau.', faits: [['Elle montre son écriture : penchée à droite, R en petites haches, heures notées au 3/4.', 'S2-03']] },
+    { nom: 'Le laissez-passer des Jardins', resume: 'Donné par Fjalar Neufsceau.', faits: [['Il ouvre les Jardins Suspendus.', 'S2-03']] },
     { nom: 'Les bagues du Cercle', resume: 'Offertes au dîner de Lord Xavier Valcaris.', faits: [
       ['Elles mordent le doigt, ne s’enlèvent plus, et un pseudonyme se grave à l’intérieur. Lyria n’en porte pas.', 'S1'],
       ['Larian a rejoint le Cercle dans le Train Frelon.', 'S1']
@@ -239,15 +388,26 @@ window.HARMONIA_MONDE = {
   factions: [
     { nom: 'Le Cercle des Veilleurs', resume: 'Ceux qui ont confié le Coffre de Mnémarèse au groupe.', faits: [
       ['Le commandant du Train Frelon en fait partie.', 'S1'],
-      ['Météore, Nariz Bavel, en est le contact à Gravathor.', 'S2-01']
+      ['Météore, Nariz Bavel, en est le contact à Gravathor.', 'S2-01'],
+      ['Veldra Pierrecompte, à la Maison de la Guilde, est le contact du groupe. Le Cercle veut écarter le sénateur Marteaugris.', 'S2-03']
     ] },
     { nom: 'La Branche Obsidienne', resume: 'Quatre transcendants : Kael, Mirel, Dregar, Syris.', faits: [
       ['Ils refusent que les Veilleurs mettent la main sur le Chant.', 'S1'],
-      ['Silhouettes en violet dans le Train Frelon.', 'S1']
+      ['Silhouettes en violet dans le Train Frelon.', 'S1'],
+      ['Dix de leurs tenues violettes étaient rangées dans la maison du chantier des remparts.', 'S2-03']
     ] },
     { nom: 'La guilde des marchands', resume: 'Celle à qui le coffre doit être livré.', faits: [
       ['Ottilie Grainfort l’accuse de retenir le grain pendant que les prix flambent.', 'S2-01'],
-      ['Son registre le confirme : l’entrepôt A garde une dizaine de chariots de grain.', 'S2-02']
+      ['Son registre le confirme : l’entrepôt A garde une dizaine de chariots de grain.', 'S2-02'],
+      ['Son maître est Agrel Thondrun. Ulf Plumeraide y écarte les faux : Agrel ne traite que du vrai.', 'S2-03']
+    ] },
+    { nom: 'La Commission', resume: 'Elle a pris le chantier des remparts.', faits: [
+      ['Depuis, les maçons de Bodric n’ont plus de travail.', 'S2-03'],
+      ['Le faux laissez-passer du coffre était pour ses marchandises.', 'S2-03']
+    ] },
+    { nom: 'Les transcendants', resume: 'Ceux qui portent une Transcendance, tatouée sur le corps.', faits: [
+      ['Le tatouage ne commence pas toujours sur la main : celui d’Agrel Thondrun part de l’arrière du bras.', 'S2-03'],
+      ['Au chantier des remparts, deux transcendants aux bras violets ont poursuivi le groupe.', 'S2-03']
     ] },
     { nom: 'Les Arches du Renouveau', resume: 'Un culte de Valperce.', faits: [['Tombé, son chef vaincu.', 'S1']] },
     { nom: 'Les Lueurs Vaines', resume: 'Ennemis vaincus au sud de Valperce.', faits: [['Pulvérisées dans leur caverne.', 'S1']] },
@@ -259,10 +419,14 @@ window.HARMONIA_MONDE = {
     { nom: 'Pourquoi les portes de Gravathor ont-elles fermé ?', resume: 'Les crieurs parlent des créatures.', faits: [
       ['La fermeture a été avancée au jour même à cause du vol de l’artefact du train.', 'S2-01']
     ] },
-    { nom: 'Pourquoi le greffier a-t-il déchiré ses notes ?', resume: 'L’homme à la broche en clé de voûte.', faits: [] },
+    { nom: 'Pourquoi le greffier a-t-il déchiré ses notes ?', resume: 'L’homme à la broche en clé de voûte.', faits: [['Une bannière à la clé de voûte est accrochée au chantier des remparts.', 'S2-03']] },
     { nom: 'Comment la Branche a-t-elle pu frapper les Douanes ?', resume: 'L’attaque date d’il y a 12 heures, le train n’est arrivé que depuis une heure.', faits: [['L’attaque a échoué.', 'S2-02']] },
     { nom: 'Qui est le vampire de Gravathor ?', resume: 'Une forme humanoïde tombée de la muraille.', faits: [['Il a tué Larian. Météore veut qu’on n’en parle pas.', 'S2-02']] },
     { nom: 'Où est Dric ?', resume: 'Le commis de l’auberge reste introuvable.', faits: [] },
-    { nom: 'Pourquoi des gens disparaissent-ils tous les quinze jours ?', resume: 'Selon Mina Frappeforte.', faits: [] }
+    { nom: 'Pourquoi des gens disparaissent-ils tous les quinze jours ?', resume: 'Selon Mina Frappeforte.', faits: [] },
+    { nom: 'Pourquoi les balistes visent-elles le chantier ?', resume: 'La question de Mirka Tirelong.', faits: [['Les créatures, elles, s’acharnent en face de la maison du chantier.', 'S2-03']] },
+    { nom: 'Que cache le chantier des remparts ?', resume: 'Pas une pierre de réparation n’en est sortie en trois semaines.', faits: [['Un bloc à la lueur bleutée, dans une carrière intérieure.', 'S2-03']] },
+    { nom: 'Qui a fabriqué le faux laissez-passer ?', resume: 'Comment, et pourquoi : la question d’Agrel.', faits: [['Le groupe a pensé à un transcendant qui aurait contrôlé Agrel. Agrel dit que c’est presque impossible.', 'S2-03']] },
+    { nom: 'Quelle magie a vidé Ravoka ?', resume: 'Après une demi-heure seule avec Agrel.', faits: [] }
   ]
 };

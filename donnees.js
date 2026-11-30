@@ -2,7 +2,7 @@
    Tout ce qui est ici est PUBLIC : uniquement ce que les joueurs savent. */
 window.HARMONIA = {
   // Date en jeu (format du monde : JJ/MM/876)
-  dateEnJeu: '19/02/876',
+  dateEnJeu: '19/02/876, le soir',
   saison: 'Crépuscule Froid',
 
   // La prière dite au début de chaque séance, affichée sur l'accueil (même texte que dans les Sept Sceaux, harmonia-jeux)
@@ -16,7 +16,7 @@ window.HARMONIA = {
   // Lien du formulaire Google (vide = le bouton « Prendre des notes » reste caché). Sert aussi de secours si le carnet du scribe ne marche pas.
   formulaireNotes: 'https://forms.gle/nHYskgtPsZEtWc5q9',
   // La séance en cours, préremplie dans le carnet du scribe (à avancer après chaque séance)
-  seanceEnCours: 'S2-03',
+  seanceEnCours: 'S2-04',
 
   /* Le carnet du scribe envoie ses notes directement au formulaire Google (sans l'afficher).
      Si les questions du formulaire changent, les identifiants « entry.… » changent aussi : les relire dans la page du formulaire.
@@ -32,14 +32,14 @@ window.HARMONIA = {
     auteurs: ['Varynor', 'Anoer', 'Larian', 'Kagé', 'Telissandre', 'Serah'], // « Larian » s'affiche « Reilbas » dans le carnet, tant que le formulaire n'a pas de choix Reilbas ; « Fee BD » existe encore dans le formulaire, mais la Fée BD ne joue plus
   },
 
-  prochaineSeance: { debut: '2026-11-29T14:00:00+01:00', libelle: 'Dimanche 29/11', heure: '14h', quoi: 'Saison 2 · Séance 3' },
+  prochaineSeance: { debut: '2027-01-03T13:30:00+01:00', libelle: 'Dimanche 03/01', heure: '13h30', quoi: 'Saison 2 · Séance 4' },
 
   /* Calendrier : l'horaire de la semaine en jeu (dates écrites à la main : le calendrier d'Harmonia n'est pas calculé).
      jours : les 7 jours affichés ; evenements : date ('JJ/MM'), heure facultative, titre, detail.
      Un événement sans date va dans « Bientôt ». Seulement ce que les joueurs savent. */
   semaine: {
     mois: 'Mois 2 sur 3 du Crépuscule Froid',
-    jours: ['15/02', '16/02', '17/02', '18/02', '19/02', '20/02', '21/02'],
+    jours: ['19/02', '20/02', '21/02', '22/02', '23/02', '24/02', '25/02'],
     evenements: [
       { date: '18/02', titre: 'Arrivée en gare des Contreforts', detail: 'Le wagon blindé est vide : quai bouclé, tous les passagers interrogés.' },
       { date: '18/02', titre: 'Les portes de Gravathor se ferment', detail: 'Avancée au jour même à cause du vol de l’artefact. Le groupe entre quelques minutes avant.' },
@@ -47,9 +47,16 @@ window.HARMONIA = {
       { date: '18/02', heure: 'le soir', titre: 'Kagé, commis à l’auberge', detail: 'Le service promis à Dagny Troquebien.' },
       { date: '18/02', heure: 'la nuit', titre: 'Larian est tué', detail: 'Au camp des bloqués, par un vampire tombé de la muraille.' },
       { date: '19/02', heure: 'le matin', titre: 'Courte émeute au camp', detail: 'La copie de la page du grain, montrée au crieur par Ottilie. Trois civils blessés.' },
-      { date: '19/02', titre: 'Le groupe arrive aux Bastions', detail: '' },
-      { date: '19/02', titre: 'Déposition à la Garnison', detail: 'À faire. Témoignage sur l’attaque du train. Obligatoire avant de pouvoir descendre en Cité Intérieure.' },
-      { date: '19/02', titre: 'Le pull rose de Kagé', detail: 'Ysolde Marrin doit le lui remettre.' }
+      { date: '19/02', heure: '9h', titre: 'Le groupe arrive aux Bastions', detail: 'Le chantier des remparts, le chemin de ronde, la batterie des balistes.' },
+      { date: '19/02', heure: '10h', titre: 'Le chantier des remparts', detail: 'Kagé, Reilbas et Serah s’y introduisent, puis fuient. Varynor monte la garde jusqu’à 16h.' },
+      { date: '19/02', heure: '16h', titre: 'Météore à la Poterne', detail: 'Il exige les tenues violettes, et le silence.' },
+      { date: '19/02', titre: 'Enregistrement à l’État-major', detail: 'Papiers obtenus : le groupe peut descendre en Cité Intérieure.' },
+      { date: '19/02', titre: 'Le coffre est livré', detail: 'À la Maison de la Guilde, devant Agrel Thondrun.' },
+      { date: '19/02', heure: '17h', titre: 'Le plan avec Veldra', detail: 'Faire accuser le sénateur Marteaugris.' },
+      { date: '19/02', heure: 'le soir', titre: 'Le Soufflet Percé, puis les Jardins Suspendus', detail: 'Fjalar Neufsceau, puis Dame Yrsa Orfilée.' },
+      { date: '20/02', titre: 'Repasser voir Agrel', detail: 'Sa réponse sur le sceau du faux laissez-passer. Son insigne permet de demander audience.' },
+      { date: '21/02', titre: 'Enchère de Ravoka chez Dame Yrsa', detail: 'Aux Jardins Suspendus. La ramener apprêtée, instruite des manières nobles : 30 % de la vente pour le groupe.' },
+      { titre: 'Le pull rose de Kagé', detail: 'Ysolde Marrin doit le lui remettre. Brenna Forgeclair veut aussi la retrouver.' }
     ]
   },
 
@@ -62,8 +69,10 @@ window.HARMONIA = {
       ['Récupérer le Coffre de Mnémarèse', 'repris aux Lueurs Vaines, dans une caverne au sud de Valperce.', 'fait'],
       ['Prendre le train pour Gravathor', 'billets obtenus au Bastion de Fomane, pour avoir sauvé la foule du marché.', 'fait'],
       ['Entrer dans Gravathor avant la fermeture', 'passé quelques minutes avant que la Porte ne se referme.', 'fait'],
-      ['Faire sa déposition à la Garnison', 'à faire : sans elle, impossible de descendre en Cité Intérieure.'],
-      ['Livrer le Coffre de Mnémarèse', 'à Sorra, à la guilde des marchands, en Cité Intérieure. Varynor porte le coffre. La mission confiée par le Cercle des Veilleurs.']
+      ['Faire sa déposition à la Garnison', 'enregistré à l’État-major par la lieutenante Brenna Forgeclair : la Cité Intérieure est ouverte.', 'fait'],
+      ['Livrer le Coffre de Mnémarèse', 'livré le 19/02 à la Maison de la Guilde, devant Agrel Thondrun. Il contenait un faux laissez-passer à son nom.', 'fait'],
+      ['Trouver qui a fabriqué le faux laissez-passer', 'pour Agrel Thondrun : qui, comment et pourquoi. 500 PO par personne, une faveur, un objet de sa collection, et le couteau à beurre de Ravoka. Réponse sur le sceau le 20/02.'],
+      ['Faire porter le chapeau au sénateur Kolbjorn Marteaugris', 'pour Veldra, avec l’aide de Fjalar Neufsceau : son écriture penche à droite, R en petites haches, heures au 3/4.']
     ] },
     { titre: 'Ce que le groupe a promis', points: [
       ['Retrouver le symbole de la famille de Koma', 'Varynor l’a dessiné : celui de sa famille, au clan des Dragons.', 'fait'],
@@ -72,7 +81,10 @@ window.HARMONIA = {
       ['Copier le registre des stocks de la Guilde', 'la copie de la page du grain, remise à Ottilie. Elle a déclenché une courte émeute au camp.', 'fait'],
       ['Trouver qui vole le foin', 'pour Ebbo Plombeclair. Larian a découvert que c’est Mina Frappeforte : la dénoncer, ou la couvrir ?'],
       ['Faire passer un message à la famille de Joren Vasque, et faire entrer sa femme', 'promis par Larian, mort depuis. Sa femme et ses deux enfants sont restés dehors ; elle est habillée en rouge vif.'],
-      ['Le pull rose de Kagé', 'Ysolde Marrin doit le lui remettre.']
+      ['Le pull rose de Kagé', 'Ysolde Marrin doit le lui remettre.'],
+      ['Découvrir pourquoi les balistes visent le chantier', 'pour Mirka Tirelong, qui veut les réarmer.'],
+      ['Retrouver Ysolde Marrin', 'pour la lieutenante Brenna Forgeclair : passagère du train, elle refuse de témoigner.'],
+      ['Ramener Ravoka à Dame Yrsa le 21/02', 'apprêtée, instruite des manières nobles. Elle sera mise aux enchères : 30 % pour le groupe.']
     ] },
     { titre: 'Quêtes personnelles', points: [
       ['Varynor veut guérir de la sève noire', 'il lui faut du sang de vampire, qui dépérit en quelques heures (Maëlle), et de l’Éphéméride de Sangrun (Mère Ysaure).'],
@@ -85,7 +97,9 @@ window.HARMONIA = {
       ['Protéger la cargaison du Train Frelon', 'la Branche Obsidienne s’est enfuie avec l’orbe.', 'echec'],
       ['Le parchemin d’invocation planaire', '3 fragments sur 7.'],
       ['Un point vert sur la carte', 'une ancienne civilisation runique, des lieux défendus par des runes.'],
-      ['La Branche Obsidienne', 'Kael, Mirel, Dregar et Syris courent toujours, avec l’orbe. Avis de recherche aux Douanes.']
+      ['La Branche Obsidienne', 'Kael, Mirel, Dregar et Syris courent toujours, avec l’orbe. Avis de recherche aux Douanes.'],
+      ['Le chantier des remparts', 'un bloc à la lueur bleutée, une lampe qui révèle, un poinçon au marteau. Ses gardiens connaissent Kagé, Reilbas, Serah et le visage d’Anoer.'],
+      ['Se faire parrainer par Eirik Ambremont', 'un habitué des soirées de Dame Yrsa, pour entrer aux Jardins Suspendus.']
     ] },
     { titre: 'Contacts dans le royaume des Nains', points: [
       ['Retrouver Météore', 'Nariz Bavel, retrouvé au camp des bloqués : le contact du Cercle des Veilleurs.', 'fait'],
@@ -132,7 +146,9 @@ window.HARMONIA = {
     { quand: 'S2-02', stat: 'Dés de dégâts', valeur: '+2 faces', pour: ['Serah', 'Varynor', 'Anoer', 'Kagé'], detail: 'Montée de niveau : 1D6 devient 1D8' },
     { quand: 'S2-02', stat: 'Transcendance MAX', valeur: '×2 (28)', pour: ['Serah'], detail: 'Récompense des Sept Sceaux' },
     { quand: 'S2-02', stat: 'Transcendance MAX', valeur: '+10', pour: ['Kagé'], detail: 'Récompense des Sept Sceaux : a aidé Serah' },
-    { quand: 'S2-02', stat: 'Transcendance MAX', valeur: '+5', pour: ['Varynor'], detail: 'Récompense des Sept Sceaux : demi-bonus' }
+    { quand: 'S2-02', stat: 'Transcendance MAX', valeur: '+5', pour: ['Varynor'], detail: 'Récompense des Sept Sceaux : demi-bonus' },
+    { quand: 'S2-03', stat: 'Points d’avancement', valeur: '+3', pour: ['Telissandre'], detail: 'Montée de niveau (PV max et Mana max encore à faire)' },
+    { quand: 'S2-03', stat: 'Dés de dégâts', valeur: '+2 faces', pour: ['Telissandre'], detail: 'Montée de niveau : 1D6 devient 1D8' }
   ],
 
   /* Financement : les outils qui servent à préparer le jeu, partagés à parts égales entre les participants.

@@ -44,5 +44,30 @@ window.HARMONIA_SEANCES = [
       'Mina : la dénoncer à Ebbo, ou la couvrir ?',
       'La promesse de Larian à Joren Vasque : qui la reprend ?'
     ]]
+  ] },
+  { id: 'S2-03', titre: 'Un faux au nom d’Agrel', date: '29/11/2026', dateEnJeu: '19/02/876', recap: [
+    ['Le récit', [
+      'Aux Bastions, le chantier des remparts ne fait du bruit que la nuit. Durek Brisevent, épuisé, laisse son tour de garde à Varynor, qui voit que les créatures s’acharnent pile en face de la maison du chantier. Mirka Tirelong explique que les balistes, désarmées, se tournent vers l’intérieur de la cité : l’une a percé la palissade du chantier.',
+      'Kagé, Reilbas et Serah entrent par le trou. La porte de la maison, piégée de runes, explose (14 dégâts chacun). Dedans : un registre des travaux de la Cité Intérieure, dont ils arrachent une page, dix tenues violettes de la Branche Obsidienne, 300 PO, une lampe et un étui de cuivre, avec la note « À utiliser pour révéler ». Au fond, une carrière et un bloc à la lueur bleutée.',
+      'Repérés, ils fuient devant trois hommes et deux transcendants aux bras violets, qui tabassaient les maçons ; une conduite crevée les couvre de fumée. Anoer, interrogé, fait mine de ne pas les connaître. Au bord du ravin de la Poterne, Reilbas voit en vision Météore lui reprocher d’avoir mis la mission en péril ; Météore exige les tenues et le silence, et Kagé finit par rendre les dix.',
+      'Enregistré à l’État-major par la lieutenante Brenna Forgeclair, le groupe descend en Cité Intérieure et livre le coffre à la Maison de la Guilde. Veldra Pierrecompte le mène à Agrel Thondrun. Dans le coffre : une pierre semblable à une opale et un laissez-passer pour les marchandises de la Commission, à la signature et au sceau d’Agrel, qui n’a jamais rien signé. Au détecteur de mensonge, Ravoka ne passe pas : elle ressort de chez Agrel une demi-heure plus tard, amorphe.',
+      'Agrel engage le groupe pour trouver le faussaire. Veldra révèle ce que devait faire le sort du coffre et accepte le plan d’Anoer : faire accuser le sénateur Kolbjorn Marteaugris. Au Soufflet Percé, Fjalar Neufsceau donne l’écriture de Marteaugris et l’entrée des Jardins Suspendus, où Dame Yrsa Orfilée accepte de mettre Ravoka aux enchères le 21/02.'
+    ]],
+    ['Ce qu’on a appris', [
+      'En trois semaines, pas une pierre de réparation n’est sortie du chantier des remparts (Bodric). Une bannière à la clé de voûte y est accrochée.',
+      'Les créatures attaquent en hordes de 20 à 30, et meurent sous les armes ordinaires (Mirka).',
+      'La lampe du chantier révèle ce qu’on ne voit pas, comme une lumière noire ; l’étui de cuivre contient un poinçon en forme de marteau.',
+      'Le sort du coffre devait faire croire à Agrel qu’il avait signé le laissez-passer (Veldra).',
+      'Un tatouage de transcendant ne commence pas toujours sur la main : celui d’Agrel part de l’arrière du bras. Sa Transcendance le rend presque impossible à contrôler mentalement.',
+      'À la Guilde, c’est Ulf Plumeraide qui écarte les faux ; Agrel ne traite que du vrai (Orm).',
+      'L’écriture de Marteaugris penche à droite, ses R ressemblent à de petites haches, et il note les heures au 3/4 (Fjalar).'
+    ]],
+    ['Ce qui reste à faire', [
+      'Le 20/02, repasser voir Agrel : il saura si le sceau est bien le sien.',
+      'Le 21/02, ramener Ravoka apprêtée aux Jardins Suspendus : 30 % de la vente pour le groupe.',
+      'Trouver qui a fabriqué le faux, comment et pourquoi (Agrel), et faire accuser Marteaugris (Veldra).',
+      'Découvrir pourquoi les balistes visent le chantier (Mirka). Retrouver Ysolde Marrin (Brenna).',
+      'Les hommes du chantier connaissent Kagé, Reilbas, Serah, et le visage d’Anoer.'
+    ]]
   ] }
 ];
