@@ -70,6 +70,30 @@ html.dans-carnet .cherche input { color: var(--encre-bleue); background: transpa
 html.dans-carnet .cherche input::placeholder { color: rgba(47,33,20,.4); }
 html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
 
+/* Le calque des points d'accord : une feuille transparente qu'on pose sur une carte de quartier.
+   Sur chaque carte, seuls les points de ce quartier tombent sur des lieux : il faut essayer plusieurs cartes. */
+.atelier-calque { margin: .6rem 0 1.2rem; }
+.atelier-calque input { position: absolute; opacity: 0; pointer-events: none; }
+.atelier-calque label { display: inline-block; margin: 0 .3rem .4rem 0; padding: .2rem .7rem; font-family: var(--f-ui); font-size: .82rem; cursor: pointer;
+  border: 1px solid rgba(60,40,20,.35); border-radius: 3px; background: rgba(255,250,235,.5); color: var(--encre); }
+.atelier-calque input[type=radio]:checked + label { background: #5a3519; color: #f3e9d3; border-color: #5a3519; }
+.atelier-calque input:focus-visible + label { outline: 2px solid #5a3519; outline-offset: 2px; }
+.atelier-calque .poser { font-weight: 700; border-style: dashed; }
+.atelier-calque #cc-poser:checked + .poser { background: #2a2a4a; color: #f3e9d3; border-style: solid; }
+.atelier-calque .cartes { position: relative; margin-top: .4rem; overflow: hidden; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.atelier-calque .carte { display: none; position: relative; margin: 0; }
+.doc-plan .plan-quartier { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; margin-top: .6rem; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.atelier-calque .carte img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; }
+#cc-halles:checked ~ .cartes .c-halles, #cc-forum:checked ~ .cartes .c-forum, #cc-savoir:checked ~ .cartes .c-savoir,
+#cc-vie:checked ~ .cartes .c-vie, #cc-clans:checked ~ .cartes .c-clans { display: block; }
+.atelier-calque .feuille { position: absolute; inset: 2% 1.5%; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(250,244,222,.34), rgba(236,226,196,.26)); box-shadow: 0 0 0 1px rgba(90,53,25,.35), 2px 3px 8px rgba(0,0,0,.35);
+  transform: translateX(108%) rotate(2deg); opacity: 0; transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .4s; }
+#cc-poser:checked ~ .cartes .feuille { transform: rotate(-.6deg); opacity: 1; }
+.atelier-calque .pt { position: absolute; width: 2.1em; height: 2.1em; margin: -1.05em 0 0 -1.05em; display: grid; place-items: center; border-radius: 50%;
+  font-family: var(--f-recit); font-weight: 700; font-size: clamp(.7rem, 1.6vw, 1rem); color: #5a3519; background: rgba(250,244,222,.55);
+  border: 2px solid rgba(90,53,25,.85); box-shadow: 0 0 0 3px rgba(250,244,222,.35); }
+
 .mj-statut { color: #8a1c1c; }
 .mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
 
@@ -371,6 +395,7 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
     const echap = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const tete = h.mj ? `<p class="mj-porteur">Porté par <strong>${echap(h.porteur || '—')}</strong> · écrit par <strong>${echap(h.auteur || '—')}</strong> · code <code>${echap(h.code)}</code></p>` : '';
     $('feuillet').innerHTML = tete + `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
+    C.preparerCalque($('feuillet'), h.mj);
   }
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
