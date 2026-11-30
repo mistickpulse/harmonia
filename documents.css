@@ -34,6 +34,9 @@
 .feuille-calque .reperes * { fill: none; stroke: rgba(70,60,52,.62); stroke-width: 1.3px; vector-effect: non-scaling-stroke; stroke-dasharray: 7 4; stroke-linecap: round; stroke-linejoin: round; }
 .feuille-calque.petite .reperes * { stroke-width: .8px; stroke-dasharray: 3 2; }
 .feuille-calque.petite .annot { display: none; }
+/* Quelques numéros au crayon près des croix : les mêmes que sur la page du registre des chantiers (points d'accord n° 3, 5, 6) */
+.feuille-calque .num { position: absolute; translate: 0 -50%; font-family: var(--f-recit); font-style: italic; font-weight: 700; font-size: clamp(.85rem, 2.2vw, 1.5rem); color: rgba(52,40,30,.9); text-shadow: 0 0 3px rgba(250,244,222,.9); }
+.feuille-calque.petite .num { font-size: .7rem; }
 
 .mj-statut { color: #8a1c1c; }
 .mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
