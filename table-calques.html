@@ -38,9 +38,11 @@
 .table .scene { flex: 1; overflow: auto; padding: 0 1rem 1.5rem; }
 .table .support { position: relative; max-width: 72rem; margin: 0 auto; }
 .table .support .doc { margin: 0; }
-.table .pose { position: absolute; pointer-events: none; z-index: 5; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
-/* Décaler le calque : il glisse presque entièrement sur le côté, pour voir le document dessous */
-.table .pose.decale { transform: translateX(88%); }
+.table .pose { position: absolute; pointer-events: none; z-index: 5; clip-path: inset(-60%); transition: transform .6s cubic-bezier(.3,.7,.3,1), clip-path .6s cubic-bezier(.3,.7,.3,1); }
+/* Décaler le calque : il part vers le bas à droite, hors de la vue ; seul un petit coin reste posé sur le coin bas droit du document */
+.table .pose.decale { transform: translate(calc(100% - 3.2rem), calc(100% - 2.4rem)); clip-path: inset(0 calc(100% - 3.2rem) calc(100% - 2.4rem) 0); }
+/* Le calque décalé ne doit pas agrandir la zone à faire défiler */
+.table .support:has(.pose.decale) { overflow: clip; }
 .table .pose .feuille-calque { animation: poser-calque .8s cubic-bezier(.2,.7,.2,1) both; }
 .table .pose .feuille-calque, .table .pose .feuille-calque[data-tour] { transition: rotate .45s cubic-bezier(.3,.7,.3,1); }
 @keyframes poser-calque { from { translate: 18% -14%; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
