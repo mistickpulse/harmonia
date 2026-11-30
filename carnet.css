@@ -252,3 +252,12 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .empreinte { position: relative; display: inline-block; width: 3.4rem; height: 4.3rem; vertical-align: middle; }
 .empreinte .trace-empreinte { position: absolute; inset: 0; line-height: 0; transform: rotate(-14deg); }
 .empreinte .trace-empreinte svg { width: 100%; height: 100%; }
+
+/* La phrase couleur du papier (traine.js) : transparente au repos, sur n'importe quel papier, clair ou sombre.
+   Ses lettres sont écrites par ::before (attribut data-l) : rien à sélectionner, copier ou trouver par la recherche. */
+.encre-fond { color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; forced-color-adjust: none; }
+.encre-fond .mot { white-space: nowrap; }
+.encre-fond .lettre { transition: color .6s ease, text-shadow .6s ease; }
+.encre-fond .lettre::before { content: attr(data-l); }
+.encre-fond .lettre.luit { color: #c8973a; text-shadow: 0 0 5px rgba(255,214,130,.95), 0 0 1px rgba(90,55,10,.6); transition: color .06s, text-shadow .06s; }
+@media print { .encre-fond { visibility: hidden; } }
