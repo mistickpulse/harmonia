@@ -18,6 +18,9 @@
   --cuir: #5a3119; --cuir-sombre: #2b160b;
   --f-main: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* Usure du papier : taches irrégulières, toujours les mêmes (graine fixe), calculées sur place (rien à télécharger).
+     Un seul motif pour la double page : la moitié gauche sur la page de gauche, la droite sur celle de droite (les taches se rejoignent au creux). */
+  --usure: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='820' preserveAspectRatio='none'><filter id='u' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.0035 .007' numOctaves='5' seed='23'/><feColorMatrix values='0 0 0 0 .40  0 0 0 0 .26  0 0 0 0 .10  1.15 0 0 0 -.62'/></filter><rect width='100%' height='100%' filter='url(%23u)'/></svg>");
   --fibres: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='turbulence' baseFrequency='.012 .05' numOctaves='2'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
 }
 body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c2016 0%, #120d09 55%, #070506 100%) fixed, #070506; }
@@ -35,10 +38,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .page-c { position: relative; padding: clamp(1.1rem, 3vw, 2.6rem) clamp(1.1rem, 3.4vw, 3.1rem) clamp(1.6rem, 3vw, 2.6rem); color: var(--encre); overflow: hidden; isolation: isolate; }
 .page-c::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--grain), var(--fibres),
-    radial-gradient(circle at 14% 88%, rgba(120,80,35,.16) 0 3.2%, rgba(120,80,35,.06) 3.4% 4.6%, transparent 4.8%),
-    radial-gradient(circle at 86% 14%, rgba(120,80,35,.12) 0 1.2%, transparent 1.4%),
+    var(--usure) var(--usure-cote, right) top / 200% 100% no-repeat,
     radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); }
 /* Le creux de la reliure : les pages plongent vers le dos */
+.gauche, .gauche-vue { --usure-cote: left; }
 .gauche { border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.7), inset -3px 0 4px -2px rgba(0,0,0,.4),
   -1px 1px 0 #e2d2ae, -2px 2px 0 #cdb88d, -3px 3px 0 #e0cfa8, -4px 4px 0 #c4ad80, -5px 5px 0 #dccaa0, -6px 6px 0 #b89f72; }
 .droite { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.7), inset 3px 0 4px -2px rgba(0,0,0,.4),
@@ -131,7 +134,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 /* Le feuillet qui tourne d'un marque-page à l'autre */
 .feuillet { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 9; transform-origin: left center; transform-style: preserve-3d; pointer-events: none; display: none; }
 .feuillet .recto, .feuillet .verso { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden;
-  background: var(--grain), var(--fibres), radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); }
+  background: var(--usure) right top / 200% 100% no-repeat, var(--grain), var(--fibres), radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); }
+.feuillet .verso { background: var(--usure) left top / 200% 100% no-repeat, var(--grain), var(--fibres), radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); }
 .feuillet .recto { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.6); }
 .feuillet .verso { transform: rotateY(180deg); border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.6); }
 .feuillet.vers-gauche { display: block; animation: tourne-g .7s cubic-bezier(.45,.05,.3,1) both; }
@@ -246,6 +250,26 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .ouverture .couverture, .ouverture .plateau { transition: none; }
   .ouverture .ecrit { animation: none; }
 }
+
+/* Les handouts glissés entre la dernière page et la couverture : ils dépassent en bas du carnet.
+   Un clic (ou un handout qu'on vient d'ouvrir) : le document sort d'entre les pages et se pose sur le carnet. */
+.glisses { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; pointer-events: none; }
+.glisse { position: absolute; bottom: 0; height: 55%; width: 30%; pointer-events: auto; cursor: pointer; border: 0; padding: 0; border-radius: 2px 3px 2px 2px;
+  background: var(--papier-doc, #efe3c6); box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -10px 18px -12px rgba(90,60,25,.35);
+  translate: 0 var(--sort, 34px); rotate: var(--r, 0deg); transition: translate .25s ease; }
+.glisse:hover, .glisse:focus-visible { translate: 0 calc(var(--sort, 34px) + 12px); outline: none; }
+.glisse .nom { position: absolute; left: 10px; right: 10px; bottom: 4px; font-family: var(--f-main); font-size: clamp(.8rem, 1.1vw, 1rem); color: var(--encre-doc, #2f2114);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.glisse.sortie { visibility: hidden; }
+.voile-doc { position: fixed; inset: 0; z-index: 40; background: rgba(8,5,3,.45); opacity: 0; transition: opacity .35s ease; }
+.voile-doc.la { opacity: 1; }
+.volant { position: fixed; z-index: 41; overflow: auto; border-radius: 2px; background: var(--papier-doc, #efe3c6); box-shadow: 0 30px 70px rgba(0,0,0,.65); transform-origin: 0 0; overscroll-behavior: contain; }
+.volant .hote-doc { display: block; }
+.volant-legende { position: fixed; z-index: 42; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
+.volant-legende.la { opacity: 1; }
+.volant-legende button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0; cursor: pointer; }
+.volant-legende .mj { color: #f0a090; }
+@media (max-width: 760px) { .glisses { display: none; } }
 </style>
 </head>
 <body>
@@ -254,6 +278,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     <div class="plateau">
       <nav class="onglets" id="onglets" aria-label="Marque-pages : les rubriques du carnet"></nav>
       <div class="reliure" aria-hidden="true"></div>
+      <div class="glisses" id="glisses" aria-label="Documents glissés dans le carnet"></div>
       <div class="pages">
         <div class="page-vide" aria-hidden="true"></div>
         <section class="page-c droite" aria-labelledby="titreSommaire">
@@ -323,7 +348,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     <p class="remplissage bas" aria-live="polite">Le carnet se remplit… <span class="compte"></span></p>
   </div>
 
-  <section class="priere" id="priere" aria-labelledby="titrePriere" hidden>
+  <section class="priere" id="prierePied" aria-labelledby="titrePriere" hidden>
     <h2 id="titrePriere">La prière</h2>
     <blockquote id="texte-priere"></blockquote>
   </section>
@@ -384,7 +409,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 
   // La prière (texte dans donnees.js)
   const P = H.priere || [];
-  if (P.length) { P.forEach(t => { const e = document.createElement('p'); e.textContent = t; $('texte-priere').appendChild(e); }); $('priere').hidden = false; }
+  if (P.length) { P.forEach(t => { const e = document.createElement('p'); e.textContent = t; $('texte-priere').appendChild(e); }); $('prierePied').hidden = false; }
 
   // L'ouverture : une fois par onglet, jamais si l'on préfère moins d'animations
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -407,7 +432,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   window.HarmoniaCarnet = page => { location.hash = page.replace(/\.html$/, ''); };   // utilisé par « Prendre des notes »
   const marque = (texte, cible, c) => {
     const a = document.createElement('a'); a.className = 'onglet'; a.href = cible ? '#' + cible.replace(/\.html$/, '') : '#';
-    const COURTS = { 'Dernière séance': 'Dernière', 'Fil d’Ariane': 'Fil', 'Prochaine séance': 'Prochaine', 'Le monde': 'Monde', 'L’histoire jusqu’ici': 'Histoire', 'Financement': 'Finances', 'Vidéothèque': 'Vidéos', 'Progression': 'Progrès' };
+    const COURTS = { 'Dernière séance': 'Dernière', 'Fil d’Ariane': 'Fil', 'Prochaine séance': 'Prochaine', 'Le monde': 'Monde', 'L’histoire jusqu’ici': 'Histoire', 'Financement': 'Finances', 'Vidéothèque': 'Vidéos', 'Progression': 'Progrès', 'La prière': 'Prière' };
     a.innerHTML = '<span class="long"></span><span class="court"></span>'; a.title = texte;
     a.querySelector('.long').textContent = texte; a.querySelector('.court').textContent = COURTS[texte] || texte; a.style.setProperty('--c', c); a.dataset.page = cible || '';
     $('onglets').appendChild(a); return a;
@@ -740,7 +765,6 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   }
   const depuisAdresse = () => {
     const h = decodeURIComponent(location.hash.slice(1));
-    if (h === 'priere') return;
     const [nom, ...reste] = h.split('/');
     afficher(nom ? nom + '.html' : '', reste.length ? '#' + reste.join('/') : '');
   };
@@ -758,14 +782,95 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     depuisAdresse();
   }
 
-  // Les handouts débloqués : de petits onglets de papier sur la tranche du bas
-  if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => {
-    liste.forEach(h => {
-      const a = document.createElement('a'); a.className = 'onglet'; a.href = '#handouts/' + h.id; a.title = h.titre;
-      a.style.setProperty('--c', h.couleur || '#7a2e2e');
-      const court = h.titre.replace(/^(La|Le|Les) /, '').replace(/^L’/, ''); a.textContent = court.charAt(0).toUpperCase() + court.slice(1);
-      $('ongletsBas').appendChild(a);
+  // Les handouts débloqués : glissés entre la dernière page et la couverture, ils dépassent en bas du carnet
+  const PAPIERS = { ardoise: ['#2f3638', '#ecebe4'], carnet: ['#f1e8d0'], 'carnet-paris': ['#eeead8'], copie: ['#e4dcc8'], affiche: ['#e8dfc6'],
+    lettre: ['#f2e8d1'], billet: ['#f3ead6'], invitation: ['#f8f0dc'], officiel: ['#efe5cc'], carte: ['#e6d5ad'], livre: ['#eee3c8'], registre: ['#eee3c8'] };
+  const papierDe = h => { const m = /class="doc doc-([\w-]+)/.exec(h.html || ''); return PAPIERS[m && m[1]] || ['#efe3c6']; };
+  const glisses = {};
+  function glisser(h, temporaire) {
+    if (glisses[h.id]) return glisses[h.id];
+    const n = Object.keys(glisses).length, b = document.createElement('button');
+    b.type = 'button'; b.className = 'glisse'; b.title = h.titre;
+    const [fond, encre] = papierDe(h);
+    b.style.setProperty('--papier-doc', fond); if (encre) b.style.setProperty('--encre-doc', encre);
+    // Chaque feuille dépasse un peu autrement : position, angle, longueur
+    const graine = [...h.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+    b.style.left = (4 + (n * 23 + graine % 9) % 66) + '%';
+    b.style.setProperty('--r', ((graine % 9) - 4) * .7 + 'deg');
+    b.style.setProperty('--sort', 30 + graine % 16 + 'px');
+    b.style.zIndex = String(n);
+    const nom = document.createElement('span'); nom.className = 'nom';
+    const court = h.titre.replace(/^(La|Le|Les) /, '').replace(/^L’/, ''); nom.textContent = court.charAt(0).toUpperCase() + court.slice(1);
+    b.appendChild(nom);
+    b.addEventListener('click', () => sortir(h));
+    if (temporaire) b.dataset.temporaire = '1';
+    $('glisses').appendChild(b); glisses[h.id] = b; return b;
+  }
+  const rect = el => el.getBoundingClientRect();
+  let volantOuvert = null;
+  function sortir(h) {
+    if (volantOuvert) return;
+    const f = cadres['handouts.html'];
+    if (!f || !f.contentDocument) { location.hash = 'handouts/' + h.id; return; }
+    const g = glisser(h, h.mj);
+    const visible = g.offsetParent !== null;
+    const vite = calme ? .01 : (window.harmoniaRalenti ? 4 : 1);
+    // 1. Le document glisse hors du carnet, par le bas
+    const tirer = visible ? g.animate([{ translate: `0 ${getComputedStyle(g).getPropertyValue('--sort')}` }, { translate: '0 calc(55% + 60px)' }],
+      { duration: 380 * vite, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished : Promise.resolve();
+    tirer.then(() => {
+      const depart = visible ? rect(g) : (() => { const l = rect($('livre')); return { left: l.left + l.width * .35, top: l.bottom, width: l.width * .3, height: 40 }; })();
+      if (visible) g.classList.add('sortie');
+      // 2. Il se pose sur la page de droite (ou sur tout le carnet quand il est étroit)
+      const l = rect($('livre')), etroit = l.width < 700;
+      const W = etroit ? Math.min(l.width * .96, innerWidth - 16) : l.width * .5, X = etroit ? l.left + (l.width - W) / 2 : l.left + l.width * .47;
+      const voile = document.createElement('div'); voile.className = 'voile-doc';
+      const v = document.createElement('div'); v.className = 'volant'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', h.titre); v.tabIndex = -1;
+      v.style.setProperty('--papier-doc', papierDe(h)[0]);
+      const hote = document.createElement('div'); hote.className = 'hote-doc';
+      const ombre = hote.attachShadow({ mode: 'open' }); ombre.adoptedStyleSheets = [styleDe(f)];
+      const racine = document.createElement('div'); racine.className = 'racine ' + f.contentDocument.documentElement.className;
+      racine.style.setProperty('--vw', W / 100 + 'px'); racine.style.setProperty('--vh', innerHeight / 100 + 'px');
+      racine.innerHTML = h.html; ombre.appendChild(racine);
+      const d = racine.querySelector('.doc'); if (d) { d.style.margin = '0'; d.style.maxWidth = 'none'; d.style.boxShadow = 'none'; d.style.transform = 'none'; }
+      v.appendChild(hote);
+      v.style.left = X + 'px'; v.style.width = W + 'px'; v.style.top = '0px'; v.style.visibility = 'hidden';
+      document.body.append(voile, v);
+      const H = Math.min(v.scrollHeight, innerHeight - 90), Y = Math.max(16, Math.min(l.top + 10, innerHeight - H - 60));
+      v.style.top = Y + 'px'; v.style.height = H + 'px'; v.style.visibility = '';
+      const legende = document.createElement('div'); legende.className = 'volant-legende';
+      legende.innerHTML = `<span>${h.titre} · ${h.sousTitre || ''}</span>${h.mj && h.seance === 'à venir' ? '<span class="mj">pas encore donné</span>' : ''}<button type="button">Le remettre dans le carnet</button>`;
+      legende.style.left = X + 'px'; legende.style.top = (Y + H + 14) + 'px';
+      document.body.appendChild(legende);
+      const vers = { transform: `translate(${depart.left - X}px, ${depart.top - Y}px) scale(${depart.width / W}, ${depart.height / H}) rotate(${getComputedStyle(g).getPropertyValue('--r') || '0deg'})` };
+      const poser = [vers, { transform: 'translate(0,0) scale(1) rotate(-.8deg)', offset: .85 }, { transform: 'rotate(-.6deg)' }];
+      requestAnimationFrame(() => voile.classList.add('la'));
+      hote.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: 620 * vite, fill: 'forwards' });
+      v.animate(poser, { duration: 620 * vite, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }).finished.then(() => { legende.classList.add('la'); v.focus({ preventScroll: true }); });
+      volantOuvert = { h, g, v, voile, legende, ranger: null };
+      const ranger = () => {
+        if (!volantOuvert || volantOuvert.range) return; volantOuvert.range = true;
+        legende.remove(); voile.classList.remove('la');
+        hote.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 * vite, fill: 'forwards' });
+        v.animate([{ transform: 'rotate(-.6deg)' }, vers], { duration: 450 * vite, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished.then(() => {
+          v.remove(); voile.remove(); g.classList.remove('sortie');
+          const fin = () => { if (g.dataset.temporaire) { g.remove(); delete glisses[h.id]; } volantOuvert = null; };
+          if (visible) g.animate([{ translate: '0 calc(55% + 60px)' }, { translate: `0 ${getComputedStyle(g).getPropertyValue('--sort')}` }],
+            { duration: 320 * vite, easing: 'cubic-bezier(.3,.6,.4,1)' }).finished.then(fin); else fin();
+          g.getAnimations().forEach(a => { if (a.playState === 'finished') a.cancel(); });
+        });
+        removeEventListener('keydown', echap);
+      };
+      const echap = e => { if (e.key === 'Escape') ranger(); };
+      addEventListener('keydown', echap);
+      voile.addEventListener('click', ranger); legende.querySelector('button').addEventListener('click', ranger);
     });
+  }
+  window.HarmoniaSortir = sortir;
+  if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => liste.forEach(h => glisser(h)));
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.harmonia !== 'sortir' || !e.data.h) return;
+    sortir(e.data.h);
   });
 })();
 </script>

@@ -27,9 +27,9 @@ window.HarmoniaCoffre = (() => {
   async function ouvrirAvec(codeSaisi) {
     const code = normaliser(codeSaisi);
     if (code.length < 8 || !window.crypto || !crypto.subtle) return null;
-    for (const e of H.liste) {
-      const h = await essayer(e, code);
-      if (h) { retenir(code); return h; }
+    for (let k = 0; k < H.liste.length; k++) {
+      const h = await essayer(H.liste[k], code);
+      if (h) { retenir(code); noter(code, k); return h; }
     }
     if (H.mj && await essayer(H.mj, code)) { retenir(code); return { mj: true }; }
     return null;
@@ -47,7 +47,16 @@ window.HarmoniaCoffre = (() => {
     try { localStorage.setItem(CLE, JSON.stringify(codesConnus().filter(c => c !== t.code))); } catch {}
   };
 
-  const ouvrirCode = async code => { for (const e of H.liste) { const h = await essayer(e, code); if (h) return h; } return null; };
+  // Le navigateur retient quelle entrée va avec quel code : l'ouverture suivante est immédiate
+  const CLE_POS = 'harmonia-handouts-pos';
+  const positions = (() => { try { return JSON.parse(localStorage.getItem(CLE_POS)) || {}; } catch { return {}; } })();
+  const noter = (code, i) => { positions[code] = i; try { localStorage.setItem(CLE_POS, JSON.stringify(positions)); } catch {} };
+  const ouvrirCode = async code => {
+    const i = positions[code];
+    if (H.liste[i]) { const h = await essayer(H.liste[i], code); if (h) return h; }
+    for (let k = 0; k < H.liste.length; k++) { const h = await essayer(H.liste[k], code); if (h) { noter(code, k); return h; } }
+    return null;
+  };
 
   // Tous les handouts déjà débloqués dans ce navigateur, dans l'ordre où ils ont été trouvés.
   // avecMJ : si le code MJ est connu, tous les handouts, dans l'ordre du manifeste, marqués « mj ».
@@ -60,10 +69,7 @@ window.HarmoniaCoffre = (() => {
       ouverts.forEach(h => { if (h) trouves.push({ ...h, mj: true }); });
       return trouves;
     }
-    for (const code of codesConnus()) {
-      const h = await ouvrirCode(code);
-      if (h) trouves.push(h);
-    }
+    (await Promise.all(codesConnus().map(ouvrirCode))).forEach(h => { if (h) trouves.push(h); });
     return trouves;
   }
 

@@ -240,10 +240,14 @@
   const $ = id => document.getElementById(id);
   let liste = [];
 
+  // Dans le carnet, un document ne s'affiche pas dans la page : il sort d'entre les pages et se pose dessus (index.html)
+  const enCarnet = document.documentElement.classList.contains('dans-carnet') && window.parent !== window;
+  const sortir = h => window.parent.postMessage({ harmonia: 'sortir', h }, location.origin);
   function montrer(id) {
     const h = liste.find(x => x.id === id) || liste[liste.length - 1];
     $('onglets').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === (h && h.id)));
     if (!h) { $('feuillet').innerHTML = ''; return; }
+    if (enCarnet) { $('feuillet').innerHTML = '<p class="provenance">Touchez un document : il sort du carnet. Ceux que vous avez déjà dépassent en bas du carnet.</p>'; return; }
     const mj = h.mj ? ` · <span class="mj-statut">${h.seance === 'à venir' ? 'pas encore donné' : 'déjà donné'}</span>` : '';
     $('feuillet').innerHTML = `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
   }
@@ -270,6 +274,10 @@
   await majMJ();
   afficherListe();
   addEventListener('hashchange', () => montrer(location.hash.slice(1)));
+  $('onglets').addEventListener('click', e => {
+    const a = e.target.closest('a[data-id]'); if (!a || !enCarnet) return;
+    e.preventDefault(); const h = liste.find(x => x.id === a.dataset.id); if (h) sortir(h);
+  });
 
   $('serrure').addEventListener('submit', async e => {
     e.preventDefault();
@@ -284,6 +292,7 @@
     $('code').value = '';
     history.replaceState(null, '', '#' + h.id);
     afficherListe(h.id);
+    if (enCarnet) sortir(h);
   });
 })();
 </script>
