@@ -261,3 +261,17 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .encre-fond .lettre::before { content: attr(data-l); }
 .encre-fond .lettre.luit { color: #c8973a; text-shadow: 0 0 5px rgba(255,214,130,.95), 0 0 1px rgba(90,55,10,.6); transition: color .06s, text-shadow .06s; }
 @media print { .encre-fond { visibility: hidden; } }
+
+/* L'encre qui se réchauffe (encre.js) : invisible, sauf dans le halo d'un appui long (--lx, --ly, --hr posés par le script) */
+.encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; pointer-events: none; opacity: 0; line-height: 0;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%);
+  transition: opacity 1.5s ease; }
+.chauffe .encre { opacity: 1; transition: opacity .3s ease; }
+html.appui-encre, html.appui-encre * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.appui-encre :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
+/* Le mode MJ : toute l'encre est visible, la phrase couleur du papier est soulignée */
+html.voir-encre .encre { -webkit-mask-image: none; mask-image: none; opacity: 1; outline: 1px dashed red; }
+html.voir-encre .encre-fond { outline: 1px dashed red; }
+html.voir-encre .encre-fond .lettre { color: rgba(180, 30, 30, .55); }
