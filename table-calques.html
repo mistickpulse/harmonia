@@ -38,7 +38,9 @@
 .table .scene { flex: 1; overflow: auto; padding: 0 1rem 1.5rem; }
 .table .support { position: relative; max-width: 72rem; margin: 0 auto; }
 .table .support .doc { margin: 0; }
-.table .pose { position: absolute; pointer-events: none; z-index: 5; }
+.table .pose { position: absolute; pointer-events: none; z-index: 5; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+/* Décaler le calque : il glisse presque entièrement sur le côté, pour voir le document dessous */
+.table .pose.decale { transform: translateX(88%); }
 .table .pose .feuille-calque { animation: poser-calque .8s cubic-bezier(.2,.7,.2,1) both; }
 .table .pose .feuille-calque, .table .pose .feuille-calque[data-tour] { transition: rotate .45s cubic-bezier(.3,.7,.3,1); }
 @keyframes poser-calque { from { translate: 18% -14%; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
@@ -72,6 +74,7 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
     <span class="legende" id="legende"></span>
     <button type="button" id="gauche" title="Tourner d'un quart de tour vers la gauche">↺ Tourner</button>
     <button type="button" id="droite" title="Tourner d'un quart de tour vers la droite">Tourner ↻</button>
+    <button type="button" id="decaler" aria-pressed="false">Décaler le calque</button>
     <button type="button" id="reprendre">Reprendre le calque ✕</button>
   </div>
   <div class="scene"><div class="support" id="support"></div></div>
@@ -153,10 +156,17 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
     tour = calque.tour; pose.querySelector('.feuille-calque').dataset.tour = String(tour);
     $('support').appendChild(pose);
     $('legende').textContent = `${calque.nom} sur « ${doc.titre} »`;
+    $('decaler').setAttribute('aria-pressed', 'false'); $('decaler').textContent = 'Décaler le calque';
     $('table').classList.add('ouverte');
     const img = $('support').querySelector('img');
     if (img && !img.complete) img.addEventListener('load', caler, { once: true });
     requestAnimationFrame(caler);
+  });
+  $('decaler').addEventListener('click', () => {
+    if (!pose) return;
+    const decale = pose.classList.toggle('decale');
+    $('decaler').setAttribute('aria-pressed', String(decale));
+    $('decaler').textContent = decale ? 'Remettre le calque' : 'Décaler le calque';
   });
   $('gauche').addEventListener('click', () => tourner(-1));
   $('droite').addEventListener('click', () => tourner(1));
