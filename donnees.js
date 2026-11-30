@@ -119,7 +119,8 @@ window.HARMONIA = {
     { destination: 'L’histoire jusqu’ici', voie: '6', page: 'histoire.html', pret: true },
     { destination: 'Financement', voie: '7', page: 'financement.html', pret: true },
     { destination: 'Vidéothèque', voie: '8', page: 'videotheque.html', pret: true },
-    { destination: 'Progression', voie: '9', page: 'progression.html', pret: true }
+    { destination: 'Progression', voie: '9', page: 'progression.html', pret: true },
+    { destination: 'Handouts', voie: '10', page: 'handouts.html', pret: true }
   ],
 
   /* La vidéothèque : les bandes-annonces déjà montrées aux joueurs, la plus récente en premier.
