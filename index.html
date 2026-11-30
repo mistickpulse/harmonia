@@ -276,7 +276,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .voile-doc.la { opacity: 1; }
 .volant { position: fixed; z-index: 42; overflow: auto; border-radius: 2px; background: var(--papier-doc, #efe3c6); box-shadow: 0 30px 70px rgba(0,0,0,.65); transform-origin: 0 0; overscroll-behavior: contain; }
 .volant .hote-doc { display: block; }
-.volant-legende { position: fixed; z-index: 41; flex-wrap: wrap; row-gap: .2rem; background: rgba(12,8,5,.82); padding: .35rem .8rem; border-radius: 3px; box-sizing: border-box; font-family: var(--f-main); font-size: 1.1rem; color: #f3e7cc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .3s; display: flex; gap: 1.2rem; align-items: baseline; }
+.volant-legende { position: fixed; z-index: 41; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; box-sizing: border-box; font-family: var(--f-main); font-size: 1.1rem; line-height: 1.25; color: #f3e7cc; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.8); opacity: 0; transition: opacity .3s; }
 .volant-legende.la { opacity: 1; }
 .volant-legende button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0; cursor: pointer; }
 .volant-legende .mj { color: #f0a090; }
@@ -874,11 +874,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       v.appendChild(hote);
       v.style.left = X + 'px'; v.style.width = W + 'px'; v.style.top = '0px'; v.style.visibility = 'hidden';
       document.body.append(voile, v);
-      const H = Math.min(v.scrollHeight, innerHeight - 90), Y = Math.max(16, Math.min(l.top + 10, innerHeight - H - 60));
+      const HAUT = 92, H = Math.min(v.scrollHeight, innerHeight - HAUT - 16), Y = Math.max(HAUT, Math.min(l.top + 10, innerHeight - H - 16));
       v.style.top = Y + 'px'; v.style.height = H + 'px'; v.style.visibility = '';
       const legende = document.createElement('div'); legende.className = 'volant-legende';
       legende.innerHTML = `<span>${h.titre} · ${h.sousTitre || ''}</span>${h.mj ? `<span class="mj">porté par ${(h.porteur || '—').replace(/</g, '&lt;')}${h.seance === 'à venir' ? ' · pas encore donné' : ''}</span>` : ''}<button type="button">Le remettre dans le carnet</button>`;
-      legende.style.left = X + 'px'; legende.style.width = W + 'px'; legende.style.top = (Y + H + 14) + 'px';
+      // Le texte s'écrit au-dessus du document, sans cadre
+      legende.style.left = X + 'px'; legende.style.width = W + 'px'; legende.style.bottom = (innerHeight - Y + 8) + 'px';
       document.body.appendChild(legende);
       const vers = { transform: `translate(${depart.left - X}px, ${depart.top - Y}px) scale(${depart.width / W}, ${depart.height / H}) rotate(${getComputedStyle(g).getPropertyValue('--r') || '0deg'})` };
       const poser = [vers, { transform: 'translate(0,0) scale(1) rotate(-.8deg)', offset: .85 }, { transform: 'none' }];
