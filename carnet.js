@@ -8,7 +8,7 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=15';
+  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=16';
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
   police.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';

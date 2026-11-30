@@ -69,7 +69,15 @@ html.dans-carnet .fiches h3.groupe { color: var(--encre-pale); }
 html.dans-carnet .film { background: rgba(255,250,235,.4); border-color: rgba(47,33,20,.25); grid-template-columns: 1fr; break-inside: avoid; }
 html.dans-carnet .film:hover { background: rgba(255,250,235,.6); }
 html.dans-carnet .ecran .gros { background: linear-gradient(180deg, #f3e9d3 35%, #d6a44a); -webkit-background-clip: text; background-clip: text; }
-html.dans-carnet .serrure input { color: var(--encre); background: rgba(255,250,235,.55); border-color: rgba(47,33,20,.4); }
+html.dans-carnet .serrure label { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+html.dans-carnet .serrure input { color: var(--encre-bleue); background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0;
+  font-family: var(--f-main); font-size: 1.5rem; letter-spacing: .08em; padding: .2rem .1rem; box-shadow: none; }
+html.dans-carnet .serrure input::placeholder { color: rgba(47,33,20,.35); }
+html.dans-carnet .serrure input:focus { box-shadow: 0 1.5px 0 var(--encre-bleue); border-bottom-color: var(--encre-bleue); }
+html.dans-carnet .serrure button { font-family: var(--f-main); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
+  background: none; border: 1.5px solid var(--encre-bleue); border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .15rem 1.2rem; }
+html.dans-carnet .serrure .message { font-family: var(--f-main); font-size: 1.15rem; color: var(--encre-pale); }
+html.dans-carnet .serrure .message.non { color: var(--encre-rouge); } html.dans-carnet .serrure .message.oui { color: #2e5a3a; }
 html.dans-carnet .onglets a { color: var(--encre); background: rgba(255,250,235,.5); }
 html.dans-carnet .onglets a[aria-current] { color: var(--encre-bleue); background: rgba(255,250,235,.85); font-weight: 700; }
 

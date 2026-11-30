@@ -37,6 +37,32 @@
 .bandeau-mj { margin: 0 0 .8rem; font-style: italic; color: #8a1c1c; }
 .bandeau-mj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .onglets a.a-venir { text-decoration: line-through; opacity: .7; }
+/* Vue des joueurs : un document par ligne */
+.onglets.lignes { display: block; }
+.onglets.lignes li { margin: 0; position: relative; }
+.onglets.lignes li.a-venir .nom-doc { opacity: .6; }
+.onglets.lignes .donner { position: absolute; right: .2rem; top: .55rem; font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
+.onglets.lignes a { padding-right: 5.5rem !important; }
+.onglets.lignes .don { display: grid; gap: .15rem; padding: .3rem .2rem .7rem .8rem; }
+.onglets.lignes .don .etiq { font-size: .8rem; opacity: .8; }
+.onglets.lignes .don .code { font-family: "Courier New", monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; user-select: all; }
+.onglets.lignes .don .lien { font-family: "Courier New", monospace; font-size: .75rem; word-break: break-all; user-select: all; }
+.onglets.lignes .don .copier { justify-self: start; font: inherit; cursor: pointer; margin-top: .3rem; }
+html.dans-carnet .onglets.lignes .donner, html.dans-carnet .onglets.lignes .don .copier { font-family: var(--f-main); font-size: 1.2rem; font-weight: 700; color: var(--encre-bleue); border: 1.5px solid var(--encre-bleue);
+  border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; background: none; padding: .05rem .8rem; }
+html.dans-carnet .onglets.lignes .don { break-inside: avoid; color: var(--encre); }
+html.dans-carnet .onglets.lignes .don .etiq, html.dans-carnet .onglets.lignes .don .ok { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
+.onglets.lignes a { display: grid; gap: .1rem; padding: .55rem .2rem .6rem .8rem; border-left-width: 4px; background: none; border-radius: 0;
+  border-bottom: 1px dashed rgba(214,164,74,.25); }
+.onglets.lignes .nom-doc { font-family: var(--f-titre); font-size: 1.1rem; }
+.onglets.lignes .donne-par { font-style: italic; font-size: .85rem; opacity: .85; }
+.onglets.lignes .resume { font-family: var(--f-recit); font-size: .92rem; line-height: 1.35; opacity: .9; }
+html.dans-carnet .onglets.lignes a { background: none; border-bottom: 1px dashed rgba(47,33,20,.3); color: var(--encre); break-inside: avoid; }
+html.dans-carnet .onglets.lignes a[aria-current] { background: none; }
+html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.45rem; font-weight: 700; color: var(--encre-bleue); }
+html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; font-size: .95rem; color: var(--encre-pale); }
+html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; font-size: 1rem; color: var(--encre); }
+
 .mj-statut { color: #8a1c1c; }
 .mj-porteur { margin: 0 0 .6rem; font-size: 1.1rem; color: #8a1c1c; }
 
@@ -341,11 +367,41 @@
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
     liste.forEach(h => {
+      // Une ligne par document : son nom, qui l'a donné (ou, pour le MJ, qui le porte), et ce que c'est
       const li = document.createElement('li'); const a = document.createElement('a');
-      a.href = '#' + h.id; a.dataset.id = h.id; a.textContent = h.titre; a.style.setProperty('--c', h.couleur || '');
-      if (h.mj && h.seance === 'à venir') a.classList.add('a-venir');
-      li.appendChild(a); $('onglets').appendChild(li);
+      a.href = '#' + h.id; a.dataset.id = h.id; a.style.setProperty('--c', h.couleur || '');
+      const t = document.createElement('span'); t.className = 'nom-doc'; t.textContent = h.titre;
+      const p = document.createElement('span'); p.className = 'donne-par';
+      if (h.mj) p.textContent = 'Porté par ' + (h.porteur || '—') + (h.seance === 'à venir' ? ' · pas encore donné' : ' · déjà donné');
+      // « Trouvé dans… », « Arraché à… » se lisent tels quels ; un nom devient « Donné par … »
+      else p.textContent = !h.donnePar ? (h.sousTitre || '') : /^\S+(é|ée|és|ées)(?=\s|$)/i.test(h.donnePar) ? h.donnePar : 'Donné par ' + h.donnePar;
+      a.append(t, p);
+      if (h.resume) { const r = document.createElement('span'); r.className = 'resume'; r.textContent = h.resume; a.appendChild(r); }
+      if (h.mj && h.seance === 'à venir') li.classList.add('a-venir');
+      li.appendChild(a);
+      if (h.mj) {
+        // Le MJ donne le document depuis la liste : le code à dire, ou un lien à envoyer
+        const bouton = document.createElement('button'); bouton.type = 'button'; bouton.className = 'donner'; bouton.textContent = 'Donner';
+        bouton.addEventListener('click', () => {
+          const deja = li.querySelector('.don'); if (deja) { deja.remove(); return; }
+          const propre = String(h.code || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const lien = new URL('./', location.href).href + '#handouts/code=' + propre;
+          const don = document.createElement('div'); don.className = 'don';
+          don.innerHTML = '<span class="etiq">Code à dire à la table</span><span class="code"></span><span class="etiq">Ou ce lien, pour WhatsApp</span><span class="lien"></span><button type="button" class="copier">Copier le lien</button><span class="ok" aria-live="polite"></span>';
+          don.querySelector('.code').textContent = h.code || '';
+          don.querySelector('.lien').textContent = lien;
+          don.querySelector('.copier').addEventListener('click', async () => {
+            const ok = don.querySelector('.ok');
+            try { await navigator.clipboard.writeText(lien); ok.textContent = 'Lien copié.'; }
+            catch { const r = document.createRange(); r.selectNodeContents(don.querySelector('.lien')); getSelection().removeAllRanges(); getSelection().addRange(r); ok.textContent = 'Lien sélectionné : copiez-le.'; }
+          });
+          li.appendChild(don);
+        });
+        li.appendChild(bouton);
+      }
+      $('onglets').appendChild(li);
     });
+    $('onglets').classList.add('lignes');
     $('vide').hidden = liste.length > 0;
     montrer(choix || location.hash.slice(1));
   }
@@ -355,7 +411,7 @@
     const mj = await C.modeMJ();
     $('bandeauMJ').hidden = !mj;
     liste = await C.debloques({ avecMJ: true });
-    if (mj) $('nbMJ').textContent = `${liste.length} documents, dont ${liste.filter(h => h.seance === 'à venir').length} pas encore donnés (barrés)`;
+    if (mj) $('nbMJ').textContent = `${liste.length} documents, dont ${liste.filter(h => h.seance === 'à venir').length} pas encore donnés (titres pâles)`;
   };
   $('quitterMJ').addEventListener('click', async () => { await C.quitterMJ(); await majMJ(); afficherListe(); });
   await majMJ();
