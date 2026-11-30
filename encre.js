@@ -35,7 +35,9 @@
       const d = Math.max(60, r * 2.2);
       halo.style.width = halo.style.height = d + 'px'; halo.style.transform = `translate(${x - d / 2}px, ${y - d / 2}px)`;
     };
-    const bloquer = e => { if (appui && !(e.target.closest && e.target.closest(CHAMP))) e.preventDefault(); };
+    // Au doigt seulement : un appui long ouvrirait le menu natif ou la sélection. À la souris, un appui immobile ne
+    // sélectionne rien : on laisse la sélection de texte (glisser, double-clic) parfaitement intacte.
+    const bloquer = e => { if (appui && appui.tactile && !(e.target.closest && e.target.closest(CHAMP))) e.preventDefault(); };
     doc.addEventListener('contextmenu', bloquer, true);
     doc.addEventListener('selectstart', bloquer, true);
 
@@ -44,8 +46,8 @@
       if (e.target.closest && e.target.closest(CHAMP + ', .choix-liste')) return;
       finir(false);
       if (!halo.isConnected) doc.body.appendChild(halo);
-      appui = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), chaud: false };
-      doc.documentElement.classList.add('appui-encre');
+      appui = { id: e.pointerId, tactile: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), chaud: false };
+      if (appui.tactile) doc.documentElement.classList.add('appui-encre');
       clearTimeout(effacer); zone.classList.remove('refroidit');
       placer(appui.x, appui.y, 0); halo.style.opacity = '1';
       const grandir = () => {

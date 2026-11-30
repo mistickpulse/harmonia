@@ -8,7 +8,10 @@
   // donc introuvables par Ctrl+A, par la recherche, ou par un copier-coller.
   function decouper(doc) {
     doc.querySelectorAll('.encre-fond:not([data-decoupe])').forEach(el => {
-      const texte = el.textContent; el.textContent = ''; el.dataset.decoupe = '1';
+      // data-texte : la phrase encodée en base64 (UTF-8), pour qu'elle ne soit lisible ni dans la source ni dans la page
+      let texte = el.textContent;
+      if (el.dataset.texte) { try { texte = new TextDecoder().decode(Uint8Array.from(atob(el.dataset.texte), c => c.charCodeAt(0))); } catch (e) { texte = ''; } el.removeAttribute('data-texte'); }
+      el.textContent = ''; el.dataset.decoupe = '1';
       el.setAttribute('aria-hidden', 'true');
       texte.split(/(\s+)/).forEach(bout => {
         if (!bout) return;

@@ -47,3 +47,18 @@ test('le script refuse un code trop court et une réponse en double', { skip: !e
   assert.throws(() => lancer([{ id: 'x', reponse: 'runes:a-b-c-d', code: 'ESSAIUN1' }, { id: 'y', reponse: 'RUNES:A-B-C-D', code: 'ESSAIDEUX' }]));
   lancer([]);   // une liste vide est permise (le vrai manifeste, entre deux contenus)
 });
+
+test('le script refuse une réponse impossible à donner', { skip: !existsSync(SCRIPT) && 'script des notes absent' }, () => {
+  const dossier = mkdtempSync(path.join(tmpdir(), 'sceaux-'));
+  const lancer = reponse => {
+    const m = path.join(dossier, 'm.json'); writeFileSync(m, JSON.stringify({ enigmes: [{ id: 'x', reponse, code: 'ESSAIUN1' }] }));
+    execFileSync(process.execPath, [SCRIPT, '--manifeste', m, '--sortie', path.join(dossier, 's.js')], { stdio: 'pipe' });
+  };
+  assert.throws(() => lancer('runes:a-b-c'));                       // moins de 4 touches
+  assert.throws(() => lancer('runes:a-b-c-d-e-f-g-h-i'));           // plus de 8 : le site n'en garde que 8
+  assert.throws(() => lancer('trace:fil:1-2-3-5'));                 // moins de 5 points
+  assert.throws(() => lancer('trace:fil:1-3-5-7-9'));               // 1 → 3 prend 2 : impossible à tracer
+  assert.throws(() => lancer('trace:fil:1-2-3-2-5'));               // un point deux fois
+  assert.throws(() => lancer('enigme:fil'));                        // ni runes ni trace
+  lancer('trace:fil:1-2-3-5-7-8-9'); lancer('runes:a-b-c-d');
+});

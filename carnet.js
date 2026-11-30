@@ -4,7 +4,15 @@
    interactives) ou <html data-carnet="une-page"> (une seule colonne). */
 (() => {
   const dansCadre = window.self !== window.top;
-  if (!dansCadre && !/[?&]carnet\b/.test(location.search)) return;
+  const dansLeCarnet = dansCadre || /[?&]carnet\b/.test(location.search);
+  // L'encre cachée ne doit JAMAIS se voir avant ses scripts : règles posées tout de suite, avant que la page soit lue.
+  // Rubrique ouverte seule (hors du carnet) : pas d'effets, donc l'encre et la phrase couleur du papier n'existent pas.
+  const critique = document.createElement('style');
+  critique.textContent = dansLeCarnet
+    ? '.encre{opacity:0}.encre-fond{color:transparent;-webkit-user-select:none;user-select:none}'
+    : '.encre,.encre-fond{display:none!important}';
+  (document.head || document.documentElement).appendChild(critique);
+  if (!dansLeCarnet) return;
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
