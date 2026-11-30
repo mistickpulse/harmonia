@@ -53,6 +53,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .signet { position: absolute; left: calc(50% + 10px); top: -18px; width: 13px; height: calc(100% + 64px); z-index: 4; pointer-events: none;
   background: linear-gradient(90deg, #5e1414, #8c2323 45%, #5e1414); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 96%, 0 100%); box-shadow: 0 0 6px rgba(0,0,0,.5); opacity: .95; }
 
+/* Le ruban est brodé au fil d'or (ornements.js : data-morse, de haut en bas) */
+.signet .orn-morse { display: block; width: 7px; height: auto; margin: 70px auto 0; color: #e7c271; filter: drop-shadow(0 .5px 0 rgba(0,0,0,.5)); }
+
 /* La couverture : elle pivote sur le dos pour ouvrir le carnet */
 .couverture { position: absolute; top: -16px; bottom: -18px; left: 50%; width: calc(50% + 18px); transform-origin: left center; transform-style: preserve-3d; transform: rotateY(-180deg); z-index: 6; pointer-events: none; }
 .couverture .face { position: absolute; inset: 0; border-radius: 4px 10px 10px 4px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -73,6 +76,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 /* À l'arrivée : fermé au centre, puis il s'ouvre */
 .premiere .plateau { transform: translateX(-25%); }
 .premiere .signet, .premiere .onglets, .premiere .onglets-bas { opacity: 0; }
+.premiere .onglets, .premiere .onglets-bas { pointer-events: none; }
 .premiere .couverture { transform: rotateY(0deg); pointer-events: auto; cursor: pointer; }
 .ouverture .plateau { transform: none; transition: transform 1s cubic-bezier(.45,.05,.2,1) .2s; }
 .ouverture .couverture { transform: rotateY(-180deg); transition: transform 1.35s cubic-bezier(.5,0,.2,1) .2s; }
@@ -214,7 +218,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .livre { aspect-ratio: auto; perspective: 1500px; width: calc(100% - 46px); margin-right: 0; height: calc(100svh - 64px); min-height: 30rem; }
   .reliure { inset: -8px -8px -10px -8px; border-radius: 8px; }
   .reliure::after { display: none; }
-  .signet { display: none; }
+  /* Le signet pend aux anneaux, le long du bord droit du carnet (les onglets sont au-dehors, sur la tranche) */
+  .signet { left: auto; right: 16px; top: -4px; height: 58%; z-index: 11; }
+  .signet .orn-morse { margin-top: 30px; }
   .anneaux { display: block; }
   .pages { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .page-vide { display: none; }
@@ -290,6 +296,13 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .volant-legende button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0; cursor: pointer; }
 .volant-legende .mj { color: #f0a090; }
 @media (max-width: 760px) { .glisses { display: none; } }
+/* L'encre cachée de la couverture (encre.js) : les mêmes règles que carnet.css */
+.encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; pointer-events: none; opacity: 0; line-height: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%); transition: opacity 1.5s ease; }
+.chauffe .encre { opacity: 1; transition: opacity .3s ease; }
+html.appui-encre, html.appui-encre * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.voir-encre .encre { -webkit-mask-image: none; mask-image: none; opacity: 1; outline: 1px dashed red; }
 </style>
 </head>
 <body>
@@ -307,7 +320,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
           <span class="folio-bas">— 2 —</span>
         </section>
       </div>
-      <div class="signet" aria-hidden="true"></div>
+      <div class="signet" aria-hidden="true" data-morse=".- -..." data-sens="vertical"></div>
       <div class="anneaux" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="vue" id="vue" aria-live="polite">
         <div class="page-c gauche-vue" aria-hidden="true"></div><div class="page-c droite-vue" aria-hidden="true"></div>
@@ -438,20 +451,18 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   const P = H.priere || [];
   if (P.length) { P.forEach(t => { const e = document.createElement('p'); e.textContent = t; $('texte-priere').appendChild(e); }); $('prierePied').hidden = false; }
 
-  // L'ouverture : une fois par onglet, jamais si l'on préfère moins d'animations
+  // L'ouverture : le carnet est TOUJOURS fermé à l'arrivée (le refermer, c'est recharger la page).
+  // Il s'ouvre au clic sur la couverture ou sur « Ouvrir le carnet » ; sans animation si l'on en préfère moins.
+  // Un lien vers une rubrique (#handouts, #handouts/code=…) garde sa cible : le carnet s'ouvre directement dessus.
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let dejaOuvert = false; try { dejaOuvert = sessionStorage.getItem('harmonia-carnet') === 'ouvert'; } catch {}
-  if (!dejaOuvert && !calme) {
-    document.body.classList.add('premiere');
-    const ouvrir = () => {
-      if (!document.body.classList.contains('premiere')) return;
-      document.body.classList.replace('premiere', 'ouverture');
-      try { sessionStorage.setItem('harmonia-carnet', 'ouvert'); } catch {}
-    };
-    $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) pret.then(ouvrir); });
-    $('passer').addEventListener('click', () => pret.then(ouvrir));
-    pret.then(() => setTimeout(ouvrir, 250));
-  }
+  document.body.classList.add('premiere');
+  const ouvrir = () => {
+    if (!document.body.classList.contains('premiere')) return;
+    document.body.classList.replace('premiere', 'ouverture');
+    if (location.hash) depuisAdresse();
+  };
+  $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) pret.then(ouvrir); });
+  $('passer').addEventListener('click', () => pret.then(ouvrir));
 
   // Les effets : traînée de paillettes partout, encre sous la main sur la couverture,
   // et sur la couverture FERMÉE, une figure tracée (rubrique « couverture »).
@@ -460,6 +471,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   $('couverture').addEventListener('pointerdown', e => { geste = { x: e.clientX, y: e.clientY, t: performance.now(), loin: false }; });
   addEventListener('pointermove', e => { if (geste && Math.hypot(e.clientX - geste.x, e.clientY - geste.y) > 10) geste.loin = true; }, true);
   function gesteSurCouverture() { const g = geste; geste = null; return !!g && (g.loin || performance.now() - g.t > 700); }
+  const voirEncre = () => { let v = false; try { v = localStorage.getItem('harmonia-voir-encre') === '1'; } catch {} document.documentElement.classList.toggle('voir-encre', v); };
+  voirEncre(); addEventListener('storage', e => { if (e.key === 'harmonia-voir-encre' || e.key === null) voirEncre(); });
   if (window.HarmoniaOrnements) HarmoniaOrnements.ornerDocument(document);
   if (window.HarmoniaTraine) HarmoniaTraine.demarrer(document);
   if (window.HarmoniaEncre) HarmoniaEncre.demarrer(document, $('couverture'));
@@ -837,7 +850,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     // Un lien de handout envoyé par le MJ : le code ne reste pas dans l'adresse
     if (/^code=/.test(reste.join('/'))) history.replaceState(null, '', '#' + nom);
   };
-  addEventListener('hashchange', depuisAdresse);
+  addEventListener('hashchange', () => { if (!document.body.classList.contains('premiere')) depuisAdresse(); });
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.harmonia === 'tourner') { tournerPage(e.data.sens, e.data.etape); return; }
@@ -845,11 +858,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     const page = e.data.page === 'index.html' ? '' : e.data.page;
     location.hash = page ? page.replace(/\.html$/, '') + (e.data.ancre ? '/' + e.data.ancre.slice(1) : '') : '';
   });
-  if (location.hash) {
-    // Arrivée directe sur une rubrique : pas de cérémonie d'ouverture
-    document.body.classList.remove('premiere'); try { sessionStorage.setItem('harmonia-carnet', 'ouvert'); } catch {}
-    depuisAdresse();
-  }
+  // (Arrivée directe sur une rubrique : le carnet reste fermé, ouvrir() mène à la rubrique demandée)
 
   // Les handouts débloqués : glissés entre la dernière page et la couverture, ils dépassent en bas du carnet
   const PAPIERS = { ardoise: ['#2f3638', '#ecebe4'], carnet: ['#f1e8d0'], 'carnet-paris': ['#eeead8'], copie: ['#e4dcc8'], affiche: ['#e8dfc6'],

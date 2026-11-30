@@ -28,6 +28,24 @@
     window.parent.postMessage({ harmonia: 'ouvrir', page, ancre: url.hash }, location.origin);
   });
 
+  // Mode MJ « Voir l'encre partout » (bouton de Handouts, en mode MJ) : l'encre, la phrase couleur du papier et la grille des figures
+  const voirEncre = v => {
+    html.classList.toggle('voir-encre', !!v);
+    const main = document.querySelector('main.page'); let g = document.querySelector('.grille-mj');
+    if (!v || !main) { if (g) g.remove(); return; }
+    if (!g) {
+      g = document.createElement('div'); g.className = 'grille-mj'; g.setAttribute('aria-hidden', 'true');
+      g.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483640;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);outline:1px dashed rgba(180,30,30,.5)';
+      for (let i = 1; i <= 9; i++) { const p = document.createElement('span'); p.textContent = i; p.style.cssText = 'place-self:center;width:22px;height:22px;border-radius:50%;border:2px solid rgba(180,30,30,.7);color:rgba(180,30,30,.9);font:600 12px/18px sans-serif;text-align:center'; g.appendChild(p); }
+      document.body.appendChild(g);
+      const caler = () => { const r = main.getBoundingClientRect(); Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); };
+      caler(); new ResizeObserver(caler).observe(main); addEventListener('resize', caler);
+    }
+  };
+  window.HarmoniaVoirEncre = voirEncre;
+  const encreDemandee = () => { try { return localStorage.getItem('harmonia-voir-encre') === '1'; } catch { return false; } };
+  addEventListener('storage', e => { if (e.key === 'harmonia-voir-encre' || e.key === null) voirEncre(encreDemandee()); });
+
   // Les effets du carnet : ornements, traînée de paillettes, encre qui se réchauffe, figures tracées.
   // Les scripts sont chargés dans l'ordre (async = false), puis branchés une fois la page lue.
   const EFFETS = ['sceaux.js', 'sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'encre.js'];
@@ -43,6 +61,7 @@
     if (window.HarmoniaOrnements) HarmoniaOrnements.ornerDocument(document);
     if (window.HarmoniaTraine) HarmoniaTraine.demarrer(document);
     if (window.HarmoniaEncre) HarmoniaEncre.demarrer(document, main || document.body);
+    voirEncre(encreDemandee());
     if (main && window.HarmoniaTrace && window.HarmoniaSceaux) {
       let enCours = false;   // une seule tentative à la fois (PBKDF2 est lent exprès)
       HarmoniaTrace.suivreTraces(main, async pts => {

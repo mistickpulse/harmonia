@@ -145,7 +145,7 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
   function afficherListe(choix) {
     $('onglets').innerHTML = '';
     // Rangés par catégorie (champ « categorie » du manifeste), chaque catégorie sous son titre
-    const ORDRE = ['Lettres et billets', 'Rapports', 'Ordres et actes officiels', 'Affiches et proclamations', 'Registres', 'Carnets et cahiers',
+    const ORDRE = ['Papiers d’Aelys', 'Lettres et billets', 'Rapports', 'Ordres et actes officiels', 'Affiches et proclamations', 'Registres', 'Carnets et cahiers',
       'Pages arrachées et copies', 'Comptes et ardoises', 'Cartes et plans'];
     const rang = c => { const i = ORDRE.indexOf(c); return i < 0 ? ORDRE.length : i; };
     let courante = null;
@@ -232,6 +232,19 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
     $('bandeauMJ').hidden = !mj;
     liste = await C.debloques({ avecMJ: true });
     if (mj) $('nbMJ').textContent = `${liste.length} documents, dont ${liste.filter(h => h.seance === 'à venir').length} pas encore donnés (titres pâles)`;
+    // « Voir l'encre partout » : seulement en mode MJ (le bouton n'existe pas sinon). Montre l'encre cachée, la phrase
+    // couleur du papier et la grille des figures dans tout le carnet (carnet.js lit localStorage['harmonia-voir-encre']).
+    const CLE_ENCRE = 'harmonia-voir-encre';
+    const lire = () => { try { return localStorage.getItem(CLE_ENCRE) === '1'; } catch { return false; } };
+    const ecrire = v => { try { v ? localStorage.setItem(CLE_ENCRE, '1') : localStorage.removeItem(CLE_ENCRE); } catch {} window.HarmoniaVoirEncre && window.HarmoniaVoirEncre(v); };
+    let b = document.getElementById('voirEncre');
+    if (!mj) { if (b) b.remove(); if (lire()) ecrire(false); return; }
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'voirEncre';
+      b.addEventListener('click', () => { ecrire(!lire()); b.textContent = lire() ? 'Cacher l’encre' : 'Voir l’encre partout'; });
+      $('bandeauMJ').append(' · ', b);
+    }
+    b.textContent = lire() ? 'Cacher l’encre' : 'Voir l’encre partout';
   };
   $('quitterMJ').addEventListener('click', async () => { await C.quitterMJ(); await majMJ(); afficherListe(); });
   await majMJ();
