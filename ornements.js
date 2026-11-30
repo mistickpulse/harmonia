@@ -79,7 +79,7 @@
     doc.querySelectorAll('[data-fleuron]:not([data-orne])').forEach(el => { try { poser(el, svgFleuron(...paire(el.dataset.fleuron))); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-etoile]:not([data-orne])').forEach(el => { try { poser(el, svgEtoile(...paire(el.dataset.etoile))); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
-      try { poser(el, svgMorse(el.dataset.morse, { vertical: el.dataset.sens === 'vertical' })); el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
+      try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
     });
     doc.querySelectorAll('.empreinte:not([data-orne])').forEach(el => {
       // l'empreinte garde ce qu'elle porte (l'encre cachée) : le dessin passe dessous

@@ -1,6 +1,7 @@
 /* Les figures tracées au doigt ou à la souris sur une grille 3×3 invisible (points 1 à 9, ligne par ligne).
    Règles du déverrouillage Android : chaque point ne sert qu'une fois ; un point survolé entre deux autres est pris.
-   Aucun preventDefault, aucun touch-action : le défilement reste intact (un défilement au doigt finit en pointercancel).
+   Aucun preventDefault, aucun touch-action : le défilement reste intact. Au doigt, le navigateur envoie pointercancel
+   dès qu'il défile : la figure est alors suivie par les événements tactiles (passifs) jusqu'au doigt levé.
    Module UMD : window.HarmoniaTrace dans le navigateur, module.exports dans Node. */
 (function (racine, fabrique) {
   const m = fabrique();
@@ -51,24 +52,42 @@
       if (e.isPrimary === false || (e.button !== undefined && e.button !== 0)) return;
       const t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable], .choix-liste')) return;
-      encours = { id: e.pointerId, cadre: element.getBoundingClientRect(), chemin: [{ x: e.clientX, y: e.clientY }] };
+      if (encours) lacher();
+      encours = { id: e.pointerId, tactile: e.pointerType === 'touch', cadre: element.getBoundingClientRect(), chemin: [{ x: e.clientX, y: e.clientY }] };
       doc.addEventListener('pointermove', bouge, true);
       doc.addEventListener('pointerup', fin, true);
       doc.addEventListener('pointercancel', annule, true);
     };
-    const bouge = e => { if (encours && e.pointerId === encours.id) encours.chemin.push({ x: e.clientX, y: e.clientY }); };
+    const bouge = e => { if (encours && !encours.doigt && e.pointerId === encours.id) encours.chemin.push({ x: e.clientX, y: e.clientY }); };
     const lacher = () => {
       doc.removeEventListener('pointermove', bouge, true); doc.removeEventListener('pointerup', fin, true); doc.removeEventListener('pointercancel', annule, true);
+      doc.removeEventListener('touchmove', doigtBouge, true); doc.removeEventListener('touchend', doigtLeve, true); doc.removeEventListener('touchcancel', doigtAnnule, true);
       const t = encours; encours = null; return t;
     };
+    const conclure = t => { const pts = pointsDuTrace(t.chemin, t.cadre); if (pts.length >= MINIMUM) rappel(pts); };
+    // Au doigt, sur une zone qui défile, le navigateur envoie pointercancel dès qu'il commence à défiler :
+    // on continue alors à suivre le même doigt par les événements tactiles (écoute passive, le défilement n'est pas gêné).
+    const doigtBouge = e => {
+      if (!encours) return;
+      if (e.touches.length !== 1) { lacher(); return; }          // deux doigts : un zoom, pas une figure
+      encours.chemin.push({ x: e.touches[0].clientX, y: e.touches[0].clientY });
+    };
+    const doigtLeve = e => { if (encours && e.touches.length === 0) conclure(lacher()); };
+    const doigtAnnule = () => { if (encours) lacher(); };
     const fin = e => {
       if (!encours || e.pointerId !== encours.id) return;
       encours.chemin.push({ x: e.clientX, y: e.clientY });
-      const t = lacher();
-      const pts = pointsDuTrace(t.chemin, t.cadre);
-      if (pts.length >= MINIMUM) rappel(pts);
+      conclure(lacher());
     };
-    const annule = e => { if (encours && e.pointerId === encours.id) lacher(); };
+    const annule = e => {
+      if (!encours || e.pointerId !== encours.id) return;
+      if (!encours.tactile) { lacher(); return; }
+      encours.doigt = true;
+      doc.removeEventListener('pointermove', bouge, true); doc.removeEventListener('pointerup', fin, true); doc.removeEventListener('pointercancel', annule, true);
+      doc.addEventListener('touchmove', doigtBouge, { capture: true, passive: true });
+      doc.addEventListener('touchend', doigtLeve, { capture: true, passive: true });
+      doc.addEventListener('touchcancel', doigtAnnule, { capture: true, passive: true });
+    };
     element.addEventListener('pointerdown', debut);
     return () => { element.removeEventListener('pointerdown', debut); if (encours) lacher(); };
   }

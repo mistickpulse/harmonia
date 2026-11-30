@@ -71,3 +71,28 @@ test('suivreTraces : un Z appelle le rappel, un défilement non', () => {
   debrancher(); tracer(lent(Z, 20));
   assert.equal(recus.length, 1);
 });
+
+// Au doigt, sur une zone qui défile, le navigateur envoie pointercancel dès qu'il défile, mais les touchmove continuent :
+// la figure doit quand même être lue (le défilement, lui, n'est pas empêché).
+function fauxDoigt() {
+  const doc = new EventTarget(); const el = new EventTarget();
+  el.ownerDocument = doc; el.getBoundingClientRect = () => CADRE;
+  const pointeur = (cible, type, p) => { const e = new Event(type); Object.assign(e, { clientX: p.x, clientY: p.y, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0 }); cible.dispatchEvent(e); };
+  const toucher = (type, p) => { const e = new Event(type); const t = p ? [{ clientX: p.x, clientY: p.y, identifier: 0 }] : []; Object.assign(e, { touches: t, changedTouches: t.length ? t : [{ identifier: 0 }] }); doc.dispatchEvent(e); };
+  const tracer = (chemin, fin = 'touchend') => {
+    pointeur(el, 'pointerdown', chemin[0]); pointeur(doc, 'pointermove', chemin[1]); pointeur(doc, 'pointercancel', chemin[1]);
+    chemin.slice(2).forEach(p => toucher('touchmove', p));
+    toucher(fin, null);
+  };
+  return { el, tracer };
+}
+test('suivreTraces au doigt : la figure survit au défilement (pointercancel puis touchmove)', () => {
+  const { el, tracer } = fauxDoigt(); const recus = [];
+  suivreTraces(el, pts => recus.push(pts));
+  tracer(lent(Z, 20));
+  assert.deepEqual(recus, [[1, 2, 3, 5, 7, 8, 9]]);
+  tracer(lent([{ x: 150, y: 0 }, { x: 150, y: 300 }], 40));
+  assert.equal(recus.length, 1);                 // un défilement vertical reste sous le seuil
+  tracer(lent(Z, 20), 'touchcancel');
+  assert.equal(recus.length, 1);                 // touchcancel : rien
+});

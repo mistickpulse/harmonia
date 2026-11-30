@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banc d’essai</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="../carnet.css?v=17">
+<style>
+/* Banc d'essai de la mécanique du carnet : données factices seulement. Page liée nulle part. */
+body { margin: 0; background: #1a120b; color: #2f2114; font-family: "IM Fell English", Georgia, serif; }
+.feuille { max-width: 46rem; margin: 1rem auto; padding: 1.4rem 1.6rem 2rem; background: radial-gradient(ellipse at 50% 45%, #f6ecd4 30%, #efe2c4 62%, #d6bf92 115%); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+h1 { font-style: italic; font-weight: 400; margin: 0 0 .3rem; font-size: 2.2rem; }
+h2 { font-family: "Caveat", cursive; font-size: 1.5rem; margin: 1.4rem 0 .3rem; color: #6a4f33; }
+.ligne { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.zone-trace { position: relative; height: 18rem; border: 1px dashed rgba(47,33,20,.3); }
+.zone-trace .aide { position: absolute; inset: auto .6rem .4rem; font-family: "Caveat", cursive; color: #6a4f33; font-size: 1.1rem; }
+.encre-fond { font-family: "Caveat", cursive; font-size: 1.5rem; display: block; margin: .4rem 0; }
+.ruban { width: 13px; height: 9rem; background: linear-gradient(90deg, #5e1414, #8c2323 45%, #5e1414); }
+.ruban .orn-morse { display: block; width: 7px; height: auto; margin: 1rem auto 0; color: #e7c271; }
+</style>
+</head>
+<body>
+<main class="feuille" id="banc">
+  <h1>Banc d’essai</h1>
+  <p>Mécanique du carnet, avec des données factices. Aucun vrai secret ici.</p>
+
+  <h2>1. La traînée</h2>
+  <p>Bougez la souris ou le doigt : une poussière d’or suit.</p>
+
+  <h2>2. La phrase couleur du papier</h2>
+  <p>Passez sur la ligne vide ci-dessous.</p>
+  <span class="encre-fond" id="phrase">Phrase factice du banc d’essai</span>
+
+  <h2>3. L’empreinte</h2>
+  <p>Appuyez longtemps sur l’empreinte (1,2 s).</p>
+  <span class="empreinte" id="empreinte"><span class="encre" style="--x: 8px; --y: 22px"><svg width="44" height="20" viewBox="0 0 44 20"><path d="M4 2 V18 M4 6 L10 2 M4 10 L10 6" stroke="#24425a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="22" cy="10" r="3" fill="#24425a"/><circle cx="32" cy="10" r="3" fill="#24425a"/></svg></span></span>
+
+  <h2>4. Le tracé</h2>
+  <div class="zone-trace" id="zoneTrace"><span class="aide">Tracez un Z en haut à gauche → haut à droite → bas à gauche → bas à droite.</span></div>
+
+  <h2>5. Les ornements</h2>
+  <span class="frise-morse" data-morse="..-. .- -.-. - .. -.-. . / . ... ... .- ..."></span>
+  <div class="ligne"><span class="fleuron" data-fleuron="3,2"></span><span class="fleuron" data-fleuron="7,4"></span><span class="fleuron" data-fleuron="1,1"></span><span class="fleuron" data-fleuron="9,3"></span></div>
+  <div class="ligne"><span class="etoile" data-etoile="5,1"></span><span class="etoile" data-etoile="2,3"></span><span class="etoile" data-etoile="8,2"></span><span class="etoile" data-etoile="1,4"></span></div>
+  <p>Une <span class="or">l</span>ettre dorée dans un mot.</p>
+  <div class="ruban" data-morse=".- -..." data-sens="vertical"></div>
+</main>
+<script src="sceaux-essai.js"></script>
+<script src="../sceaux-lecteur.js?v=17"></script>
+<script src="../ornements.js?v=17"></script>
+<script src="../trace.js?v=17"></script>
+<script src="../traine.js?v=17"></script>
+<script src="../encre.js?v=17"></script>
+<script>
+HarmoniaOrnements.ornerDocument(document);
+HarmoniaTraine.demarrer(document);
+HarmoniaEncre.demarrer(document, document.getElementById('banc'));
+HarmoniaTrace.suivreTraces(document.getElementById('zoneTrace'), async pts => {
+  const code = await HarmoniaSceaux.tenter('trace:banc:' + pts.join('-'));
+  if (code) HarmoniaSceaux.montrer(code, document);
+});
+</script>
+</body>
+</html>
