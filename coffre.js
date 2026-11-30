@@ -6,9 +6,11 @@ window.HarmoniaCoffre = (() => {
   const normaliser = code => String(code).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
-  const codesConnus = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } };
+  // Les codes trouvés dans ce navigateur, plus ceux des documents déjà donnés en séance (ouverts pour tous)
+  const codesTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } };
+  const codesConnus = () => [...new Set([...(H.donnes || []), ...codesTrouves()])];
   const retenir = code => {
-    const c = codesConnus();
+    const c = codesTrouves();
     if (!c.includes(code)) { c.push(code); try { localStorage.setItem(CLE, JSON.stringify(c)); } catch {} }
   };
 
@@ -51,7 +53,7 @@ window.HarmoniaCoffre = (() => {
   const modeMJ = async () => !!(await trousseau());
   const quitterMJ = async () => {
     const t = await trousseau(); if (!t) return;
-    try { localStorage.setItem(CLE, JSON.stringify(codesConnus().filter(c => c !== t.code))); } catch {}
+    try { localStorage.setItem(CLE, JSON.stringify(codesTrouves().filter(c => c !== t.code))); } catch {}
   };
 
   // Le navigateur retient quelle entrée va avec quel code : l'ouverture suivante est immédiate

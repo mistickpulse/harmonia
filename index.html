@@ -439,7 +439,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
-  const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }]);
+  const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }, { destination: 'La table à calques', page: 'table-calques.html', sansOnglet: true }]);
   window.HarmoniaCarnet = page => { location.hash = page.replace(/\.html$/, ''); };   // utilisé par « Prendre des notes »
   const marque = (texte, cible, c) => {
     const a = document.createElement('a'); a.className = 'onglet'; a.href = cible ? '#' + cible.replace(/\.html$/, '') : '#';
@@ -900,10 +900,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
             { duration: 320 * vite, easing: 'cubic-bezier(.3,.6,.4,1)' }).finished.then(fin); else fin();
           g.getAnimations().forEach(a => { if (a.playState === 'finished') a.cancel(); });
         });
-        removeEventListener('keydown', echap);
+        removeEventListener('keydown', echap); removeEventListener('hashchange', ranger);
       };
       const echap = e => { if (e.key === 'Escape') ranger(); };
       addEventListener('keydown', echap);
+      // Un lien du document (la table à calques) : on range le document avant de tourner les pages
+      addEventListener('hashchange', ranger, { once: true });
       voile.addEventListener('click', ranger); legende.querySelector('button').addEventListener('click', ranger);
     });
   }
