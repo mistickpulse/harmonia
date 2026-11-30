@@ -76,6 +76,11 @@ html.dans-carnet .onglets.lignes .don .etiq, html.dans-carnet .onglets.lignes .d
 .cherche input { width: 100%; font: inherit; padding: .5rem .7rem; color: var(--parchemin); background: rgba(255,255,255,.04); border: 1px solid rgba(214,164,74,.45); border-radius: 3px; }
 html.dans-carnet .cherche input { color: var(--encre-bleue); background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0; font-family: var(--f-main); font-size: 1.35rem; padding: .2rem .1rem; }
 html.dans-carnet .cherche input::placeholder { color: rgba(47,33,20,.4); }
+/* Double page : la recherche et les catégories restent sur la page de droite ; la liste défile dans la page au lieu de déborder sur la suivante */
+@media (min-width: 641px) {
+  html.dans-carnet:not(.une-page):not(.defile) #cherche, html.dans-carnet:not(.une-page):not(.defile) #cherche[hidden] + #onglets { break-before: column; }
+  html.dans-carnet:not(.une-page):not(.defile) #onglets { max-height: calc(100vh - 12rem); overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+}
 html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
 
 </style>
@@ -152,7 +157,7 @@ html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(
         const t3 = document.createElement('h3'); const b = document.createElement('button'); b.type = 'button';
         b.innerHTML = '<span class="fleche" aria-hidden="true"></span><span class="titre-cat"></span> <span class="nb"></span>';
         b.querySelector('.titre-cat').textContent = cat;
-        b.addEventListener('click', () => { ouvertes.has(cat) ? ouvertes.delete(cat) : ouvertes.add(cat); filtrer(); });
+        b.addEventListener('click', () => { const etait = ouvertes.has(cat); ouvertes.clear(); if (!etait) ouvertes.add(cat); filtrer(); });
         t3.appendChild(b); tete.appendChild(t3); $('onglets').appendChild(tete);
       }
       // Une ligne par document : son nom, qui l'a donné (ou, pour le MJ, qui le porte), et ce que c'est
