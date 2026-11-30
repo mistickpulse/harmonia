@@ -157,15 +157,25 @@ html.dans-carnet .carnet select { appearance: none; -webkit-appearance: none; ba
   CHAMPS.forEach(c => { if (b && b[c]) $(c).value = b[c]; });
   $('spinoff').checked = !!(b && b.spinoff);
   if (!$('seance').value) $('seance').value = H.seanceEnCours || '';
-  // Numéro de séance automatique, déduit des notes déjà envoyées (sauf si un brouillon en a déjà un)
-  if (!(b && b.seance)) (async () => {
+  // Numéro de séance automatique : +1 par rapport au dernier numéro reçu (sauf si un brouillon en a déjà un).
+  // Le scribe peut le changer : un numéro déjà connu = on continue cette séance.
+  let connues = [], derniere = '';
+  const expliquer = () => {
+    const id = HarmoniaNotes.idSeance($('seance').value);
+    $('aideSeance').textContent = !derniere ? '—'
+      : connues.includes(id) ? `Suite de la séance ${id} : tes notes s’ajoutent aux précédentes.`
+      : `Dernière séance notée : ${derniere}. Remets ce numéro pour la continuer.`;
+  };
+  $('seance').addEventListener('input', expliquer);
+  (async () => {
     try {
       const r = await fetch(F.lecture, { cache: 'no-store' });
       if (!r.ok) return;
       const p = HarmoniaNotes.prochaineSeance(HarmoniaNotes.seancesDepuisCSV(await r.text()));
-      if (!p || (b && b.seance)) return;
-      $('seance').value = p.id; $('spinoff').checked = p.spinoff;
-      $('aideSeance').textContent = p.suite ? 'Même séance que les dernières notes (modifiable).' : 'Nouvelle séance, déduite des précédentes (modifiable).';
+      if (!p) return;
+      connues = p.connues; derniere = p.derniere;
+      if (!(b && b.seance)) { $('seance').value = p.id; $('spinoff').checked = false; }
+      expliquer();
     } catch (e) { /* tableur illisible : on garde le numéro par défaut */ }
   })();
   ['personnages', 'lieux', 'quetes', 'objets', 'questions'].forEach(c => { if (b && b[c]) $(c).closest('details').open = true; });

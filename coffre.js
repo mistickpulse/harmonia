@@ -23,6 +23,7 @@ window.HarmoniaCoffre = (() => {
   }
 
   // Un code ouvre au plus un handout ; on essaie toutes les entrées (le code ne dit pas laquelle).
+  // Le code MJ ouvre le trousseau (tous les codes) : on renvoie alors { mj: true }.
   async function ouvrirAvec(codeSaisi) {
     const code = normaliser(codeSaisi);
     if (code.length < 8 || !window.crypto || !crypto.subtle) return null;
@@ -30,17 +31,41 @@ window.HarmoniaCoffre = (() => {
       const h = await essayer(e, code);
       if (h) { retenir(code); return h; }
     }
+    if (H.mj && await essayer(H.mj, code)) { retenir(code); return { mj: true }; }
     return null;
   }
 
+  // Le trousseau du MJ, si son code est connu de ce navigateur
+  async function trousseau() {
+    if (!H.mj) return null;
+    for (const code of codesConnus()) { const t = await essayer(H.mj, code); if (t) return { code, codes: t.codes }; }
+    return null;
+  }
+  const modeMJ = async () => !!(await trousseau());
+  const quitterMJ = async () => {
+    const t = await trousseau(); if (!t) return;
+    try { localStorage.setItem(CLE, JSON.stringify(codesConnus().filter(c => c !== t.code))); } catch {}
+  };
+
+  const ouvrirCode = async code => { for (const e of H.liste) { const h = await essayer(e, code); if (h) return h; } return null; };
+
   // Tous les handouts déjà débloqués dans ce navigateur, dans l'ordre où ils ont été trouvés.
-  async function debloques() {
+  // avecMJ : si le code MJ est connu, tous les handouts, dans l'ordre du manifeste, marqués « mj ».
+  async function debloques({ avecMJ = false } = {}) {
+    const t = avecMJ ? await trousseau() : null;
     const trouves = [];
+    if (t) {
+      // Le MJ voit tout sans rien débloquer : ces codes ne sont pas retenus comme trouvés
+      const ouverts = await Promise.all(t.codes.map(([code, i]) => H.liste[i] ? essayer(H.liste[i], code) : null));
+      ouverts.forEach(h => { if (h) trouves.push({ ...h, mj: true }); });
+      return trouves;
+    }
     for (const code of codesConnus()) {
-      for (const e of H.liste) { const h = await essayer(e, code); if (h) { trouves.push(h); break; } }
+      const h = await ouvrirCode(code);
+      if (h) trouves.push(h);
     }
     return trouves;
   }
 
-  return { ouvrirAvec, debloques, total: H.liste.length };
+  return { ouvrirAvec, debloques, modeMJ, quitterMJ, total: H.liste.length };
 })();
