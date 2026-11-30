@@ -873,7 +873,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   let volantOuvert = null;
   function sortir(h) {
     // Un document qu'un joueur vient de débloquer rejoint les feuilles du carnet, même si un autre est encore ouvert
-    if (!h.mj) { const g0 = glisses[h.id]; if (g0) delete g0.dataset.temporaire; else glisser(h); }
+    // Seuls les documents importants (« important » dans le manifeste) restent glissés dans le carnet ; les autres sortent puis disparaissent
+    const garde = !h.mj && h.important;
+    if (garde) { const g0 = glisses[h.id]; if (g0) delete g0.dataset.temporaire; else glisser(h); }
     if (volantOuvert) { if (!h.mj) setTimeout(() => { if (!volantOuvert) sortir(h); }, 900); return; }
     const f = cadres['handouts.html'];
     // Carnet encore en train de s'ouvrir ou de tourner ses pages : le document attend son tour
@@ -881,7 +883,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       if ((h.essais = (h.essais || 0) + 1) < 40) setTimeout(() => sortir(h), 400);
       return;
     }
-    const g = glisser(h, h.mj);
+    const g = glisser(h, !garde);
     const visible = g.offsetParent !== null;
     const vite = calme ? .01 : (window.harmoniaRalenti ? 4 : 1);
     // 1. Le document glisse hors du carnet, par le bas
@@ -953,7 +955,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
     });
   }
   window.HarmoniaSortir = sortir;
-  if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => liste.forEach(h => glisser(h)));
+  if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => liste.filter(h => h.important).forEach(h => glisser(h)));
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.harmonia !== 'sortir' || !e.data.h) return;
     sortir(e.data.h);

@@ -332,7 +332,7 @@
     const h = liste.find(x => x.id === id) || liste[liste.length - 1];
     $('onglets').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === (h && h.id)));
     if (!h) { $('feuillet').innerHTML = ''; return; }
-    if (enCarnet) { $('feuillet').innerHTML = '<p class="provenance">Touchez un document : il sort du carnet. Ceux que vous avez déjà dépassent en bas du carnet.</p>'; return; }
+    if (enCarnet) { $('feuillet').innerHTML = '<p class="provenance">Touchez un document : il sort du carnet. Les plus importants dépassent du carnet, à portée de main.</p>'; return; }
     const mj = h.mj ? ` · <span class="mj-statut">${h.seance === 'à venir' ? 'pas encore donné' : 'déjà donné'}</span>` : '';
     const echap = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const tete = h.mj ? `<p class="mj-porteur">Porté par <strong>${echap(h.porteur || '—')}</strong> · écrit par <strong>${echap(h.auteur || '—')}</strong> · code <code>${echap(h.code)}</code></p>` : '';
