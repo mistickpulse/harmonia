@@ -41,6 +41,40 @@ details.plus summary { cursor: pointer; font-family: var(--f-ui); font-weight: 7
 .message.ok { background: rgba(47,107,52,.12); color: #2f6b34; border: 1px solid rgba(47,107,52,.4); }
 .message.erreur { background: rgba(163,40,30,.1); color: #a3281e; border: 1px solid rgba(163,40,30,.4); }
 .secours { margin-top: 1.4rem; font-family: var(--f-ui); font-size: .85rem; color: var(--cendre); }
+/* Les deux temps du carnet du scribe */
+.infos-seance { margin: 1.4rem 0 0; }
+.infos-seance div { margin-bottom: .6rem; }
+.infos-seance dt { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--laiton); }
+.infos-seance dd { margin: .1rem 0 0; }
+.titre-page { font-family: var(--f-titre); font-size: 1.4rem; margin: 0 0 1rem; }
+.titre-page small { font-family: var(--f-ui); font-size: .8rem; color: var(--cendre); }
+.commencer { margin-top: 1.2rem; }
+.retour { font: inherit; cursor: pointer; background: none; border: 0; padding: 0; color: var(--laiton); margin-bottom: .6rem; }
+.rappel { margin: 0 0 1rem; font-style: italic; color: var(--cendre); }
+.recit textarea { min-height: 18rem; }
+details.volet { margin: 0 0 .8rem; border-bottom: 1px dashed rgba(122,90,34,.4); padding-bottom: .5rem; }
+details.volet summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
+details.volet summary small { font-weight: 400; color: #8a7a62; margin-left: .3rem; }
+details.volet textarea { margin-top: .4rem; }
+
+/* Dans le carnet */
+html.dans-carnet #carnet { break-inside: auto; }
+html.dans-carnet .etape-1 .page-d { break-before: column; }
+html.dans-carnet.etape-ecriture main.page { columns: auto; }
+html.dans-carnet .etape-2:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gouttiere); align-items: start; }
+html.dans-carnet .infos-seance dt { font-family: var(--f-main); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+html.dans-carnet .infos-seance dd { font-family: var(--f-main); font-size: 1.45rem; color: var(--encre-bleue); }
+html.dans-carnet .titre-page { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 1.7rem; color: var(--encre); }
+html.dans-carnet .titre-page small { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
+html.dans-carnet .retour { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre-bleue); border-bottom: 1.5px solid currentColor; }
+html.dans-carnet .rappel { font-family: var(--f-main); font-size: 1.2rem; color: var(--encre-pale); }
+html.dans-carnet .recit textarea { min-height: calc(100vh - 11rem); }
+html.dans-carnet details.volet { border-bottom-color: rgba(47,33,20,.3); }
+html.dans-carnet details.volet summary { font-family: var(--f-main); font-size: 1.35rem; color: var(--encre-bleue); }
+html.dans-carnet details.volet summary small { font-family: "IM Fell English", Georgia, serif; font-size: .85rem; color: var(--encre-pale); }
+html.dans-carnet .carnet select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--encre) 50%), linear-gradient(135deg, var(--encre) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.6rem; }
+@media (max-width: 640px) { html.dans-carnet .etape-2:not([hidden]) { grid-template-columns: 1fr; } html.dans-carnet .recit textarea { min-height: 50vh; } }
 </style>
 </head>
 <body>
@@ -50,36 +84,50 @@ details.plus summary { cursor: pointer; font-family: var(--f-ui); font-weight: 7
 </header>
 
 <main class="page">
-  <span class="kicker">Réservé au scribe</span>
-  <h1>Carnet du scribe</h1>
-  <p class="chapeau">Écris comme ça vient, dans l’ordre ou en vrac : tout sera rangé après la séance. Tu peux envoyer plusieurs fois.</p>
-
   <form class="carnet" id="carnet" novalidate>
-    <div class="ligne2">
-      <div class="champ">
-        <label for="seance"><span class="etiquette">Séance</span></label>
-        <input id="seance" name="seance" required autocomplete="off">
-        <small class="aide" id="aideSeance" aria-live="polite"></small>
-        <label class="case"><input type="checkbox" id="spinoff" name="spinoff"> Spin-off <small>(hors de l’histoire principale)</small></label>
+    <!-- 1. Les paramètres des notes (une double page) -->
+    <section class="etape etape-1" id="etape1">
+      <div class="page-g">
+        <span class="kicker">Réservé au scribe</span>
+        <h1>Carnet du scribe</h1>
+        <p class="chapeau">Écris comme ça vient, dans l’ordre ou en vrac : tout sera rangé après la séance. Tu peux envoyer plusieurs fois.</p>
+        <dl class="infos-seance">
+          <div><dt>Séance en cours</dt><dd id="infoSeance">—</dd></div>
+          <div><dt>Aujourd’hui, en jeu</dt><dd id="infoDate">—</dd></div>
+          <div><dt>Dernières notes reçues</dt><dd id="aideSeance" aria-live="polite">—</dd></div>
+        </dl>
       </div>
-      <label class="champ"><span>Qui écrit ?</span><select id="auteur" name="auteur" required><option value="">Choisir…</option></select></label>
-    </div>
-    <label class="champ"><span>Que s’est-il passé ?</span><textarea id="recit" name="recit" required placeholder="Le récit de la séance, même en vrac."></textarea></label>
+      <div class="page-d">
+        <p class="titre-page">Les notes de cette séance</p>
+        <label class="champ"><span class="etiquette">Séance</span><input id="seance" name="seance" required autocomplete="off"></label>
+        <label class="case"><input type="checkbox" id="spinoff" name="spinoff"> Spin-off <small>(hors de l’histoire principale)</small></label>
+        <label class="champ"><span class="etiquette">Qui écrit ?</span><select id="auteur" name="auteur" required><option value="">Choisir…</option></select></label>
+        <button class="envoyer commencer" id="commencer" type="button">Commencer à écrire ›</button>
+        <div class="message" id="messageParam" role="status" hidden></div>
+      </div>
+    </section>
 
-    <details class="plus" id="plus">
-      <summary>Ajouter des détails (facultatif)</summary>
-      <label class="champ"><span>Personnages rencontrés <small>un par ligne : son nom, ce qu’on sait de lui</small></span><textarea id="personnages" name="personnages"></textarea></label>
-      <label class="champ"><span>Lieux visités <small>le nom, à quoi il ressemble, ce qu’on y a trouvé</small></span><textarea id="lieux" name="lieux"></textarea></label>
-      <label class="champ"><span>Quêtes et promesses <small>nouvelles, réglées, promises</small></span><textarea id="quetes" name="quetes"></textarea></label>
-      <label class="champ"><span>Objets, indices, documents <small>trouvés, reçus ou perdus</small></span><textarea id="objets" name="objets"></textarea></label>
-      <label class="champ"><span>Questions et théories <small>ce que le groupe se demande ou soupçonne</small></span><textarea id="questions" name="questions"></textarea></label>
-    </details>
-
-    <div class="actions">
-      <span class="etat" id="brouillon" aria-live="polite"></span>
-      <button class="envoyer" id="envoyer" type="submit">Envoyer les notes</button>
-    </div>
-    <div class="message" id="message" role="status" hidden></div>
+    <!-- 2. L'écriture (une double page, la seule qui défile) -->
+    <section class="etape etape-2" id="etape2" hidden>
+      <div class="page-g">
+        <button class="retour" id="modifier" type="button">‹ Modifier les paramètres</button>
+        <p class="rappel" id="rappel"></p>
+        <label class="champ recit"><span class="etiquette">Que s’est-il passé ?</span><textarea id="recit" name="recit" required placeholder="Le récit de la séance, même en vrac."></textarea></label>
+      </div>
+      <div class="page-d">
+        <p class="titre-page">Les détails <small>(facultatifs, chacun se déplie)</small></p>
+      <details class="volet" data-champ="personnages"><summary>Personnages rencontrés <small>un par ligne : son nom, ce qu’on sait de lui</small></summary><textarea id="personnages" name="personnages" aria-label="Personnages rencontrés"></textarea></details>
+      <details class="volet" data-champ="lieux"><summary>Lieux visités <small>le nom, à quoi il ressemble, ce qu’on y a trouvé</small></summary><textarea id="lieux" name="lieux" aria-label="Lieux visités"></textarea></details>
+      <details class="volet" data-champ="quetes"><summary>Quêtes et promesses <small>nouvelles, réglées, promises</small></summary><textarea id="quetes" name="quetes" aria-label="Quêtes et promesses"></textarea></details>
+      <details class="volet" data-champ="objets"><summary>Objets, indices, documents <small>trouvés, reçus ou perdus</small></summary><textarea id="objets" name="objets" aria-label="Objets, indices, documents"></textarea></details>
+      <details class="volet" data-champ="questions"><summary>Questions et théories <small>ce que le groupe se demande ou soupçonne</small></summary><textarea id="questions" name="questions" aria-label="Questions et théories"></textarea></details>
+        <div class="actions">
+          <span class="etat" id="brouillon" aria-live="polite"></span>
+          <button class="envoyer" id="envoyer" type="submit">Envoyer les notes</button>
+        </div>
+        <div class="message" id="message" role="status" hidden></div>
+      </div>
+    </section>
   </form>
 
   <p class="secours">Un souci avec le carnet ? <a id="lienSecours" target="_blank" rel="noopener">Ouvrir le formulaire Google</a> à la place.</p>
@@ -120,7 +168,30 @@ details.plus summary { cursor: pointer; font-family: var(--f-ui); font-weight: 7
       $('aideSeance').textContent = p.suite ? 'Même séance que les dernières notes (modifiable).' : 'Nouvelle séance, déduite des précédentes (modifiable).';
     } catch (e) { /* tableur illisible : on garde le numéro par défaut */ }
   })();
-  if (b && ['personnages', 'lieux', 'quetes', 'objets', 'questions'].some(c => b[c])) $('plus').open = true;
+  ['personnages', 'lieux', 'quetes', 'objets', 'questions'].forEach(c => { if (b && b[c]) $(c).closest('details').open = true; });
+  $('infoSeance').textContent = H.seanceEnCours || '—';
+  $('infoDate').textContent = H.dateEnJeu || '—';
+
+  // Les deux temps : d'abord les paramètres, puis l'écriture. Dans le carnet, la page tourne pour de vrai.
+  const dansCarnet = document.documentElement.classList.contains('dans-carnet') && window.self !== window.top;
+  window.HarmoniaEtape = n => {
+    $('etape1').hidden = n !== 1; $('etape2').hidden = n !== 2;
+    document.documentElement.classList.toggle('defile', n === 2);
+    document.documentElement.classList.toggle('etape-ecriture', n === 2);
+    if (n === 2) {
+      const auteur = $('auteur').selectedOptions[0];
+      $('rappel').textContent = `${$('seance').value}${$('spinoff').checked ? ' · spin-off' : ''} · notes de ${auteur ? auteur.textContent : '?'}`;
+    }
+    const m = document.querySelector('main.page'); if (m) { m.scrollTop = 0; m.scrollLeft = 0; m.dispatchEvent(new Event('scroll')); }
+  };
+  const aller = n => dansCarnet ? window.parent.postMessage({ harmonia: 'tourner', sens: n === 2 ? 'g' : 'd', etape: n }, location.origin) : window.HarmoniaEtape(n);
+  $('commencer').addEventListener('click', () => {
+    const manque = ['seance', 'auteur'].filter(c => !$(c).value.trim());
+    const mp = $('messageParam');
+    if (manque.length) { mp.hidden = false; mp.className = 'message erreur'; mp.textContent = 'Il manque : ' + manque.map(c => ({ seance: 'la séance', auteur: 'qui écrit' })[c]).join(' et ') + '.'; return; }
+    mp.hidden = true; aller(2);
+  });
+  $('modifier').addEventListener('click', () => aller(1));
   let minuteur;
   const garder = () => {
     clearTimeout(minuteur); minuteur = null;

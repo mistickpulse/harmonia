@@ -8,13 +8,14 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=2';
+  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=13';
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
   police.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
   document.head.appendChild(police);
 
-  // Les liens vers une autre rubrique : c'est le carnet qui tourne ses pages
+  // « Prendre des notes » et les liens vers une autre rubrique : c'est le carnet qui tourne ses pages
+  if (dansCadre) window.HarmoniaCarnet = page => window.parent.postMessage({ harmonia: 'ouvrir', page }, location.origin);
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
     if (!a || !dansCadre) return;
@@ -29,27 +30,47 @@
   // Tourner les pages : une double page à la fois (flèches, clavier, molette horizontale native)
   document.addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main.page');
-    if (!main || html.classList.contains('defile')) return;
+    if (!main || (html.classList.contains('defile') && !document.getElementById('etape2'))) return;
     const prec = Object.assign(document.createElement('button'), { className: 'tourner precedente', type: 'button', textContent: '‹ page précédente' });
     const suiv = Object.assign(document.createElement('button'), { className: 'tourner suivante', type: 'button', textContent: 'page suivante ›' });
     const folio = Object.assign(document.createElement('span'), { className: 'folio-rubrique' });
     document.body.append(prec, suiv, folio);
     const pas = () => main.clientWidth + parseFloat(getComputedStyle(main).columnGap || 0);
+    // Un nombre pair de colonnes : la dernière double page commence toujours sur une page de gauche
+    const equilibrer = () => {
+      const unePage = html.classList.contains('une-page') || getComputedStyle(main).columnCount === '1';
+      if (unePage) { const c = main.querySelector(':scope > .cale-colonne'); if (c) c.remove(); return; }   // (une page à la fois : pas de cale)
+      const g = parseFloat(getComputedStyle(main).columnGap) || 0, col = (main.clientWidth - g) / 2;
+      if (col <= 0) return;
+      const cale = main.querySelector(':scope > .cale-colonne');
+      const cols = Math.round((main.scrollWidth + g) / (col + g));
+      if (cols % 2 === 1) {
+        if (cale) cale.remove();
+        else { const c = document.createElement('div'); c.className = 'cale-colonne'; c.style.cssText = 'break-before: column; height: 1px;'; main.appendChild(c); }
+      }
+    };
     const maj = () => {
-      const n = Math.max(1, Math.round(main.scrollWidth / pas()));
-      const i = Math.round(main.scrollLeft / pas());
-      prec.hidden = i <= 0; suiv.hidden = i >= n - 1;
+      if (html.classList.contains('defile')) { prec.hidden = suiv.hidden = true; folio.textContent = ''; return; }
+      equilibrer();
+      const max = Math.max(0, main.scrollWidth - main.clientWidth);
+      const n = Math.round(max / pas()) + 1;                // le nombre de doubles pages qu'on peut vraiment atteindre
+      const i = Math.min(n - 1, Math.round(main.scrollLeft / pas()));
+      prec.hidden = main.scrollLeft <= 2; suiv.hidden = main.scrollLeft >= max - 2;
       folio.textContent = n > 1 ? `${i + 1} / ${n}` : '';
     };
-    prec.addEventListener('click', () => main.scrollBy({ left: -pas(), behavior: 'smooth' }));
-    suiv.addEventListener('click', () => main.scrollBy({ left: pas(), behavior: 'smooth' }));
+    // Dans le carnet, c'est le carnet qui tourne la page (une vraie feuille) ; seule, la page glisse
+    const tourner = sens => dansCadre
+      ? window.parent.postMessage({ harmonia: 'tourner', sens }, location.origin)
+      : main.scrollBy({ left: sens === 'g' ? pas() : -pas(), behavior: 'smooth' });
+    prec.addEventListener('click', () => tourner('d'));
+    suiv.addEventListener('click', () => tourner('g'));
     addEventListener('keydown', e => {
       if (e.target.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight') suiv.click(); if (e.key === 'ArrowLeft') prec.click();
     });
     main.addEventListener('scroll', maj, { passive: true });
     new ResizeObserver(maj).observe(main);
-    new MutationObserver(() => requestAnimationFrame(maj)).observe(main, { childList: true, subtree: true });
+    new MutationObserver(() => setTimeout(maj, 30)).observe(main, { childList: true, subtree: true });
     maj();
   });
 })();

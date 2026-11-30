@@ -19,12 +19,12 @@
         + '<p class="explication">Seul le scribe désigné prend les notes de la séance.</p>'
         + '<div class="choix"><button type="button" class="oui">Oui</button><button type="button" class="non">Non</button></div>';
       document.body.appendChild(fenetre);
-      fenetre.querySelector('.oui').addEventListener('click', () => { fenetre.close(); location.href = 'scribe.html'; });
+      fenetre.querySelector('.oui').addEventListener('click', () => { fenetre.close(); if (window.HarmoniaCarnet) window.HarmoniaCarnet('scribe.html'); else location.href = 'scribe.html'; });
       fenetre.querySelector('.non').addEventListener('click', () => fenetre.close());
       fenetre.addEventListener('click', e => { if (e.target === fenetre) fenetre.close(); }); // clic hors de la fenêtre
     }
     if (fenetre.showModal) fenetre.showModal();
-    else if (confirm('Êtes-vous le scribe de la séance ?')) location.href = 'scribe.html';
+    else if (confirm('Êtes-vous le scribe de la séance ?')) { if (window.HarmoniaCarnet) window.HarmoniaCarnet('scribe.html'); else location.href = 'scribe.html'; }
   }
 })();
 (() => {

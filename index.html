@@ -7,7 +7,7 @@
 <meta name="description" content="Le site de la campagne Harmonia : le carnet d'aventure du groupe, la dernière séance, le fil d'Ariane, le calendrier, le monde et les handouts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Overpass+Mono:wght@600&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 /* L'accueil : le carnet d'aventure, ouvert sur la table comme celui d'Aelys Vhorian.
@@ -24,7 +24,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .table { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 40px) 14px 0; }
 
 /* Le livre : la couverture de cuir déborde des pages, l'épaisseur des feuilles se voit sur les tranches */
-.livre { position: relative; width: min(100%, 68rem, calc((100vh - 110px) * 1.46)); aspect-ratio: 1.46; perspective: 2800px; }
+.livre { position: relative; width: min(calc(100% - 11rem), 68rem, calc((100vh - 110px) * 1.46)); margin-right: 10rem; aspect-ratio: 1.46; perspective: 2800px; }
 .plateau { position: absolute; inset: 0; transform-style: preserve-3d; }
 .reliure { position: absolute; inset: -16px -18px -18px 50%; border-radius: 0 10px 10px 0;
   background: var(--grain), radial-gradient(ellipse at 50% 50%, #6b3b1e, var(--cuir) 55%, var(--cuir-sombre) 100%);
@@ -55,7 +55,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .couverture .face { position: absolute; inset: 0; border-radius: 4px 10px 10px 4px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   background: var(--grain), radial-gradient(ellipse at 42% 36%, #7a4524 0%, var(--cuir) 50%, var(--cuir-sombre) 100%);
   box-shadow: inset 0 0 0 2px rgba(0,0,0,.6), inset 0 0 0 12px rgba(0,0,0,.08), inset 0 0 0 14px rgba(214,164,74,.25), inset 0 0 80px rgba(0,0,0,.55), 0 30px 60px rgba(0,0,0,.6); }
-.couverture .dos-cuir { transform: rotateY(180deg); border-radius: 10px 0 0 10px; display: block;
+.couverture .dos-cuir { transform: rotateY(180deg); border-radius: 10px 0 0 10px; display: block; pointer-events: auto;
   background: var(--grain), radial-gradient(ellipse at 50% 50%, #6b3b1e, var(--cuir) 55%, var(--cuir-sombre) 100%);
   box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 6px rgba(214,164,74,.16), 0 40px 70px rgba(0,0,0,.6); }
 .couverture .dos-cuir::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 17px; background: linear-gradient(90deg, rgba(255,220,170,.07), rgba(0,0,0,.45)); }
@@ -90,9 +90,20 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .actions a, .actions .bouton-notes { font-family: var(--f-main); font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
   background: none; box-shadow: none; padding: 0; border: 0; border-bottom: 1.5px solid currentColor; border-radius: 0; text-decoration: none; display: inline-flex; gap: .35rem; align-items: center; }
 .actions .prendre-notes { margin: 0; }
-.croquis { position: absolute; right: 5%; bottom: 7%; width: 44%; max-width: 250px; color: var(--encre); opacity: .55; pointer-events: none; }
+.croquis { position: absolute; right: 5%; bottom: 6%; width: 30%; max-width: 190px; color: var(--encre); opacity: .55; pointer-events: none; }
 .croquis .legende { font-family: "Caveat", cursive; font-size: 15px; fill: var(--encre-bleue); stroke: none; }
 
+/* Page de gauche : la dernière fois, et ce qu'il ne faut pas oublier */
+.bloc-note { margin-top: clamp(.8rem, 2vw, 1.4rem); max-width: 30rem; position: relative; z-index: 1; }
+.etiquette-main { margin: 0 0 .15rem; font-family: var(--f-main); font-weight: 700; font-size: clamp(1.1rem, 2vw, 1.45rem); color: var(--encre-rouge); }
+.extrait { margin: 0; font-family: var(--f-recit); font-size: clamp(.9rem, 1.45vw, 1.05rem); line-height: 1.45; color: var(--encre);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.suite { font-family: var(--f-main); font-size: clamp(1rem, 1.7vw, 1.2rem); color: var(--encre-bleue); }
+.a-faire { list-style: none; margin: .1rem 0 0; padding: 0; }
+.a-faire li { position: relative; padding-left: 1.5rem; font-family: var(--f-main); font-size: clamp(1rem, 1.8vw, 1.3rem); line-height: 1.25; margin-bottom: .2rem; }
+.a-faire li::before { content: ""; position: absolute; left: 0; top: .3em; width: .8em; height: .8em; border: 1.5px solid var(--encre); border-radius: 2px 1px 3px 1px; }
+.a-faire .jour { color: var(--encre-bleue); margin-right: .3rem; }
+:root { --encre-rouge: #8e2a1c; }
 /* Page de droite : le sommaire, écrit à la main */
 .droite h2 { font-family: var(--f-recit); font-style: italic; font-weight: 400; color: var(--encre); font-size: clamp(1.5rem, 3.2vw, 2.3rem); margin: 0 0 .5rem; }
 .droite h2::after { content: ""; display: block; width: 46%; height: 6px; margin-top: .15rem;
@@ -112,36 +123,56 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .vue .page-c { padding: 0; }
 .gauche-vue { border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.7), -1px 1px 0 #e2d2ae, -2px 2px 0 #cdb88d, -3px 3px 0 #e0cfa8, -4px 4px 0 #c4ad80, -5px 5px 0 #dccaa0, -6px 6px 0 #b89f72; }
 .droite-vue { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.7), 1px 1px 0 #e2d2ae, 2px 2px 0 #cdb88d, 3px 3px 0 #e0cfa8, 4px 4px 0 #c4ad80, 5px 5px 0 #dccaa0, 6px 6px 0 #b89f72; }
-.vue iframe { position: absolute; inset: clamp(1rem, 2.6vw, 2.2rem) clamp(1rem, 3vw, 2.6rem) clamp(.6rem, 1.4vw, 1rem); width: calc(100% - 2 * clamp(1rem, 3vw, 2.6rem)); height: calc(100% - clamp(1rem, 2.6vw, 2.2rem) - clamp(.6rem, 1.4vw, 1rem)); border: 0; background: transparent; }
+.reserve { position: fixed; left: -12000px; top: 0; width: 3000px; height: 2000px; visibility: hidden; pointer-events: none; }
+.instantane { position: absolute; left: clamp(1rem, 3vw, 2.6rem); top: clamp(1rem, 2.6vw, 2.2rem); container-type: inline-size; overflow: hidden; }
+.vue iframe, .etendue iframe { position: absolute; inset: clamp(1rem, 2.6vw, 2.2rem) clamp(1rem, 3vw, 2.6rem) clamp(.6rem, 1.4vw, 1rem); width: calc(100% - 2 * clamp(1rem, 3vw, 2.6rem)); height: calc(100% - clamp(1rem, 2.6vw, 2.2rem) - clamp(.6rem, 1.4vw, 1rem)); border: 0; background: transparent; }
 .chargement { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); font-family: var(--f-main); font-size: 1.4rem; color: var(--encre-pale); }
 
 /* Le feuillet qui tourne d'un marque-page à l'autre */
 .feuillet { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 9; transform-origin: left center; transform-style: preserve-3d; pointer-events: none; display: none; }
-.feuillet .recto, .feuillet .verso { position: absolute; inset: 0; backface-visibility: hidden;
+.feuillet .recto, .feuillet .verso { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden;
   background: var(--grain), var(--fibres), radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); }
 .feuillet .recto { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.6); }
 .feuillet .verso { transform: rotateY(180deg); border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.6); }
 .feuillet.vers-gauche { display: block; animation: tourne-g .7s cubic-bezier(.45,.05,.3,1) both; }
 .feuillet.vers-droite { display: block; animation: tourne-d .7s cubic-bezier(.45,.05,.3,1) both; }
+.titre-passe { position: absolute; left: 12%; top: 9%; font-family: var(--f-recit); font-style: italic; font-size: clamp(1.4rem, 3vw, 2.4rem); color: var(--encre); opacity: .85; }
+.etendue { position: absolute; top: 0; bottom: 0; width: 200%; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.recto .etendue { left: -100%; } .verso .etendue { left: 0; }
+.etendue > .page-c { grid-row: 1; } .etendue > .gauche { grid-column: 1; } .etendue > .droite { grid-column: 2; }
+.feuillet.depart-gauche { display: block; transform: rotateY(-180deg); }
+.vue iframe.cache { visibility: hidden; }
+.calque { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; }
+.calque iframe { position: absolute; }
 @keyframes tourne-g { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
 @keyframes tourne-d { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
 .feuillet::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.25), transparent 40%); opacity: 0; animation: inherit; }
 
 /* Les marque-pages des rubriques, sur la tranche */
-.onglet.actif { transform: translateX(8px); background: var(--grain), linear-gradient(90deg, #e9d6ab, #fbf3df); font-weight: 700; }
+.onglet.charge::after { content: " …"; animation: plume 1s steps(2) infinite; }
+@keyframes plume { 50% { opacity: .2; } }
+/* la couleur, à gauche, juste à la sortie de la couverture */
+.onglets .onglet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 3.2rem; width: 6px; background: var(--c, #7a2e2e); }
+@media (max-width: 1180px) { .onglets .onglet::before { display: none; } }
+.onglet.actif { transform: translateX(9px); background: linear-gradient(90deg, #f3e7c8, #fffaf0); font-weight: 700; }
 .onglets-bas { position: absolute; left: 8%; bottom: -18px; transform: translateY(100%); display: flex; gap: 6px; z-index: 1; flex-wrap: wrap; max-width: 84%; }
 .onglets-bas .onglet { border-left: 0; border-top: 5px solid var(--c, #7a2e2e); border-radius: 0 0 4px 4px; font-size: clamp(.85rem, 1.3vw, 1rem); min-width: 0; }
 .onglets-bas .onglet:hover { transform: translateY(3px); }
 
 /* Les onglets de papier glissés dans la tranche */
-.onglets { position: absolute; right: -18px; top: 9%; display: flex; flex-direction: column; gap: 6px; z-index: 1; transform: translateX(100%); }
+.onglets { position: absolute; right: -18px; top: 7%; display: flex; flex-direction: column; gap: 5px; transform: translateX(calc(100% - 3.2rem)); }
+.onglets .onglet { width: 13.8rem; max-width: none; padding: .34rem .9rem .34rem 4rem; border-left: 0; border-right: 0; border-radius: 0 6px 6px 0; position: relative;
+  box-shadow: 1px 2px 3px rgba(0,0,0,.3), inset 5px 0 6px -5px rgba(0,0,0,.18); }
 .onglet { display: block; padding: .35rem .7rem .35rem .55rem; min-width: 5.5rem; max-width: 10rem; text-decoration: none; color: var(--encre); font-family: var(--f-main); font-size: clamp(.95rem, 1.5vw, 1.15rem); line-height: 1.1;
-  background: var(--grain), linear-gradient(90deg, #d9c49a, var(--papier-clair)); border-left: 5px solid var(--c, #7a2e2e); border-radius: 0 4px 4px 0; box-shadow: 2px 3px 6px rgba(0,0,0,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  background: linear-gradient(90deg, #eadbb7, #f8f0dc); border-left: 5px solid var(--c, #7a2e2e); border-radius: 0 4px 4px 0; box-shadow: 1px 2px 3px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .onglet.principal { --c: #a2742b; font-weight: 700; }
 .onglet:hover, .onglet:focus-visible { outline: none; transform: translateX(3px); }
 
 .passer { position: absolute; left: 50%; bottom: -3rem; transform: translateX(-50%); font-family: var(--f-ui); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cendre); background: none; border: 0; cursor: pointer; display: none; }
 .premiere .passer { display: block; }
+.remplissage { margin-top: 1.4rem; font-family: var(--f-main); font-size: clamp(1rem, 1.8vw, 1.3rem); color: #c9a25a; }
+.remplissage.bas { position: absolute; left: 50%; bottom: -3.2rem; transform: translateX(-50%); margin: 0; white-space: nowrap; }
+.premiere .remplissage.bas, .tout-pret .remplissage { display: none; }
 
 /* La prière, sous le carnet */
 .priere { width: min(100%, 46rem); margin: 5rem auto 2rem; text-align: center; }
@@ -152,32 +183,64 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 /* Écran moyen : les onglets passent sous le livre */
 @media (max-width: 1180px) {
   .onglets { position: absolute; right: auto; left: 0; top: -18px; transform: translateY(-100%); flex-direction: row; flex-wrap: wrap; gap: 4px; max-width: 100%; }
-  .onglets .onglet { border-left: 0; border-top: 0; border-bottom: 4px solid var(--c, #7a2e2e); border-radius: 4px 4px 0 0; min-width: 0; padding: .25rem .5rem; font-size: 1rem; }
+  .onglets .onglet { width: auto; border-left: 0; border-right: 0; border-top: 0; border-bottom: 4px solid var(--c, #7a2e2e); border-radius: 4px 4px 0 0; min-width: 0; padding: .25rem .5rem; font-size: 1rem; box-shadow: 0 -2px 5px rgba(0,0,0,.4); }
   .onglet.actif { transform: translateY(-4px); }
   .table { padding-top: 130px; }
-  .livre { width: min(100%, 68rem, calc((100vh - 170px) * 1.46)); }
+  .livre { width: min(100%, 68rem, calc((100vh - 170px) * 1.46)); margin-right: 0; }
 }
 /* Petit écran : une page sous l'autre, la couverture se soulève vers le haut */
+/* Petit écran : la feuille se soulève, passe par-dessus les anneaux et redescend DERRIÈRE le carnet (qui la cache). */
+@keyframes tourne-haut { 0% { transform: translateZ(0) rotateX(0deg); } 50% { transform: translateZ(-4px) rotateX(180deg); } 100% { transform: translateZ(-40px) rotateX(360deg); } }
+@keyframes tourne-bas { 0% { transform: translateZ(-40px) rotateX(360deg); } 50% { transform: translateZ(-4px) rotateX(180deg); } 100% { transform: translateZ(0) rotateX(0deg); } }
+/* La spirale (petit écran seulement) : un fil d'acier fin qui passe par des trous percés dans la page */
+.anneaux { display: none; position: absolute; left: 2.5%; right: 2.5%; top: -12px; height: 34px; z-index: 12; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='34' viewBox='0 0 26 34'><defs><linearGradient id='m' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23565350'/><stop offset='.45' stop-color='%23d9d6d0'/><stop offset='.7' stop-color='%23888480'/><stop offset='1' stop-color='%233c3936'/></linearGradient><radialGradient id='t' cx='.45' cy='.4' r='.6'><stop offset='0' stop-color='%23080503'/><stop offset='.8' stop-color='%23241810'/><stop offset='1' stop-color='%236a5236' stop-opacity='.6'/></radialGradient></defs><ellipse cx='13' cy='25' rx='3.6' ry='3.9' fill='url(%23t)'/><path d='M12.2 26 C9.6 19 9.4 6.5 13.6 4.6 C17.6 3 19.4 8 18 12.6' fill='none' stroke='%23000' stroke-opacity='.35' stroke-width='3.4' stroke-linecap='round' transform='translate(.6 .9)'/><path d='M12.2 26 C9.6 19 9.4 6.5 13.6 4.6 C17.6 3 19.4 8 18 12.6' fill='none' stroke='url(%23m)' stroke-width='2.6' stroke-linecap='round'/><path d='M11.4 20 C10.6 14 11 8 13.4 6.2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='.7' stroke-linecap='round'/></svg>") repeat-x 0 0 / 26px 34px; }
+.anneaux i { display: none; }
+.onglet .court { display: none; }
 @media (max-width: 760px) {
-  .livre { aspect-ratio: auto; perspective: 1600px; width: 100%; }
-  .plateau { position: relative; }
-  .reliure { inset: -10px; border-radius: 10px; }
-  .reliure::after, .signet { display: none; }
-  .pages { position: relative; grid-template-columns: 1fr; }
+  /* Petit écran : un carnet à spirale, relié en haut par des anneaux. Les onglets sont sur la tranche droite ;
+     la couverture et les feuilles tournent par le haut et passent derrière le carnet. */
+  .table { padding: 34px 0 0 10px; align-items: flex-start; }
+  .livre { aspect-ratio: auto; perspective: 1500px; width: calc(100% - 46px); margin-right: 0; height: calc(100svh - 64px); min-height: 30rem; }
+  .reliure { inset: -8px -8px -10px -8px; border-radius: 8px; }
+  .reliure::after { display: none; }
+  .signet { display: none; }
+  .anneaux { display: block; }
+  .pages { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .page-vide { display: none; }
+  .pages .gauche { border-radius: 4px 4px 0 0; box-shadow: none; padding-top: 1.8rem; padding-bottom: .3rem; }
+  .pages .droite { border-radius: 0 0 6px 6px; box-shadow: 1px 2px 0 #e2d2ae, 2px 4px 0 #cdb88d, 3px 6px 0 #b89f72; padding-top: .4rem; }
+  .pages .gauche .folio-bas, .croquis { display: none; }
   .vue { grid-template-columns: 1fr; }
   .vue .page-c + .page-c { display: none; }
-  .feuillet { left: 0; width: 100%; }
+  .vue iframe { top: 1.9rem; }
+  .instantane { top: 1.9rem; }
+  /* Les feuilles : pivot sur le bord haut */
+  .feuillet { left: 0; width: 100%; transform-origin: center top; }
+  .feuillet .verso { display: block; transform: rotateX(180deg); border-radius: 6px 6px 4px 4px; box-shadow: 0 -3px 8px rgba(0,0,0,.3); }
+  .feuillet .recto { border-radius: 4px 4px 6px 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  .feuillet.vers-gauche { animation-name: tourne-haut; }
+  .feuillet.vers-droite { animation-name: tourne-bas; }
+  .feuillet.depart-gauche { transform: translateZ(-40px) rotateX(360deg); }
+  .etendue { width: 100%; left: 0 !important; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .etendue > .page-c { grid-column: 1 !important; grid-row: auto; }
+  .etendue > .gauche { padding-top: 1.8rem; }
   .onglets-bas { position: static; transform: none; margin-top: 30px; }
-  .gauche { min-height: 25rem; border-radius: 4px 4px 0 0; box-shadow: inset 0 -30px 34px -26px rgba(70,40,12,.6); }
-  .droite { border-radius: 0 0 4px 4px; box-shadow: inset 0 30px 34px -26px rgba(70,40,12,.6), 0 4px 0 #cdb88d, 0 7px 0 #b89f72; }
-  .croquis { width: 42%; bottom: 4%; }
-  .couverture { left: -10px; right: -10px; width: auto; top: -10px; bottom: auto; height: calc(25rem + 20px); transform-origin: center top; transform: rotateX(180deg); }
-  .couverture .dos-cuir { transform: rotateX(180deg); background: none; box-shadow: none; }
-  .couverture .dos-cuir::after { display: none; }
+  /* La couverture se rabat par le haut */
+  .couverture { left: -8px; right: -8px; width: auto; top: -8px; bottom: -10px; transform-origin: center top; transform: translateZ(-40px) rotateX(360deg); }
+  .couverture .dos-cuir { display: block; transform: rotateX(180deg); border-radius: 8px; }
+  .couverture .dos-cuir > * { display: none; }
   .premiere .plateau { transform: none; }
-  .premiere .couverture { transform: rotateX(0deg); }
-  .ouverture .couverture { transform: rotateX(180deg); transition: transform 1.1s cubic-bezier(.5,0,.2,1) .2s; }
+  .premiere .couverture { transform: translateZ(0) rotateX(0deg); }
+  .ouverture .couverture { transform: translateZ(-40px) rotateX(360deg); transition: transform 1.4s cubic-bezier(.45,.05,.3,1) .2s; }
+  .remplissage.bas { display: none; }
+  /* Les onglets, sur la tranche droite, écrits à la verticale */
+  .onglets { position: absolute; left: auto; right: -8px; top: 3%; bottom: 3%; transform: translateX(100%); flex-direction: column; flex-wrap: nowrap; gap: 3px; max-width: none; }
+  .onglets .onglet { flex: 1 1 0; min-height: 0; width: 34px; padding: .3rem 0; writing-mode: vertical-rl; text-align: center; font-size: .82rem; line-height: 1;
+    border: 0; border-left: 4px solid var(--c, #7a2e2e); border-radius: 0 5px 5px 0; box-shadow: 2px 2px 5px rgba(0,0,0,.5); overflow: hidden; white-space: nowrap; text-overflow: clip; }
+  .onglets .onglet::before { display: none; }
+  .onglet.actif { transform: translateX(5px); }
+  .onglet .court { display: inline; } .onglet .long { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
@@ -189,6 +252,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 <main class="table">
   <div class="livre" id="livre">
     <div class="plateau">
+      <nav class="onglets" id="onglets" aria-label="Marque-pages : les rubriques du carnet"></nav>
       <div class="reliure" aria-hidden="true"></div>
       <div class="pages">
         <div class="page-vide" aria-hidden="true"></div>
@@ -199,13 +263,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
         </section>
       </div>
       <div class="signet" aria-hidden="true"></div>
+      <div class="anneaux" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="vue" id="vue" aria-live="polite">
         <div class="page-c gauche-vue" aria-hidden="true"></div><div class="page-c droite-vue" aria-hidden="true"></div>
         <span class="chargement" id="chargement" hidden>…</span>
-        <iframe id="cadre" title="Rubrique du carnet"></iframe>
       </div>
       <div class="feuillet" id="feuillet" aria-hidden="true"><div class="recto"></div><div class="verso"></div></div>
-      <nav class="onglets" id="onglets" aria-label="Marque-pages : les rubriques du carnet"></nav>
       <nav class="onglets-bas" id="ongletsBas" aria-label="Handouts glissés dans le carnet"></nav>
       <div class="couverture" id="couverture">
         <div class="face" aria-hidden="true">
@@ -216,6 +279,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
           </svg>
           <div class="titre-cuir">Harmonia</div>
           <div class="sous-cuir">Carnet d’aventure</div>
+          <div class="remplissage" aria-live="polite">Le carnet se remplit… <span class="compte"></span></div>
           <div class="sangle"></div>
         </div>
         <div class="face dos-cuir">
@@ -223,10 +287,19 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
             <p class="entree-date ecrit e1">Gravathor, <span id="dateJeu"></span></p>
             <h1 class="ecrit e2">Harmonia</h1>
             <p class="devise ecrit e3">Carnet d’aventure, Karak-Durn, saison 2</p>
-            <p class="note-main ecrit e4"><span class="etiquette">Prochain départ :</span> <a href="prochaine.html" id="prochain"></a></p>
+            <p class="note-main ecrit e4"><span class="etiquette">Prochaine séance :</span> <a href="prochaine.html" id="prochain"></a></p>
             <div class="actions">
               <a href="#priere"><span aria-hidden="true">✦</span> La prière</a>
               <div class="prendre-notes"></div>
+            </div>
+            <div class="bloc-note" id="derniereFois" hidden>
+              <p class="etiquette-main">La dernière fois…</p>
+              <p class="extrait" id="extrait"></p>
+              <a class="suite" href="#seance">lire la suite ›</a>
+            </div>
+            <div class="bloc-note" id="aVenir" hidden>
+              <p class="etiquette-main">À ne pas oublier</p>
+              <ul class="a-faire" id="aFaire"></ul>
             </div>
             <svg class="croquis" viewBox="0 0 260 220" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <!-- Croquis de la montagne de Gravathor : la porte, les remparts, les terrasses (rien en dessous) -->
@@ -247,6 +320,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       </div>
     </div>
     <button class="passer" id="passer" type="button">Ouvrir le carnet</button>
+    <p class="remplissage bas" aria-live="polite">Le carnet se remplit… <span class="compte"></span></p>
   </div>
 
   <section class="priere" id="priere" aria-labelledby="titrePriere" hidden>
@@ -261,10 +335,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 <script src="donnees.js"></script>
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
+<script src="seances.js"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
   const $ = id => document.getElementById(id);
+  let signalPret; const pret = new Promise(r => { signalPret = r; });   // toutes les rubriques chargées
 
   // Petit écran : la page de gauche reprend sa place au-dessus du sommaire
   const petit = matchMedia('(max-width: 760px)');
@@ -279,6 +355,21 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   $('dateJeu').textContent = `${H.dateEnJeu}`;
   const p = H.prochaineSeance;
   $('prochain').textContent = [p.libelle, p.heure].filter(Boolean).join(', ');
+
+  // La dernière fois : le début du récap de la dernière séance
+  const S = window.HARMONIA_SEANCES || [];
+  const dernier = S[S.length - 1];
+  if (dernier) {
+    const recit = (dernier.recap.find(r => /récit/i.test(r[0])) || dernier.recap[0])[1][0] || '';
+    $('extrait').textContent = recit; $('derniereFois').hidden = false;
+  }
+  // À ne pas oublier : les prochains rendez-vous connus du groupe (calendrier)
+  const vers = d => { const [j, m] = d.split('/').map(Number); return m * 100 + j; };
+  const auj = vers(H.dateEnJeu.slice(0, 5));
+  const prochains = ((H.semaine || {}).evenements || []).filter(e => e.date && vers(e.date) > auj).slice(0, 3);
+  prochains.forEach(e => { const li = document.createElement('li'); li.innerHTML = '<span class="jour"></span><span></span>';
+    li.firstChild.textContent = e.date; li.lastChild.textContent = e.titre; $('aFaire').appendChild(li); });
+  if (prochains.length) $('aVenir').hidden = false;
 
   // Le sommaire : une ligne par rubrique (les « départs » de donnees.js)
   H.departs.forEach((d, k) => {
@@ -305,51 +396,348 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
       document.body.classList.replace('premiere', 'ouverture');
       try { sessionStorage.setItem('harmonia-carnet', 'ouvert'); } catch {}
     };
-    $('couverture').addEventListener('click', ouvrir);
-    $('passer').addEventListener('click', ouvrir);
-    setTimeout(ouvrir, 800);
+    $('couverture').addEventListener('click', () => pret.then(ouvrir));
+    $('passer').addEventListener('click', () => pret.then(ouvrir));
+    pret.then(() => setTimeout(ouvrir, 250));
   }
 
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
-  const rubriques = H.departs.filter(d => d.pret);
+  const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }]);
+  window.HarmoniaCarnet = page => { location.hash = page.replace(/\.html$/, ''); };   // utilisé par « Prendre des notes »
   const marque = (texte, cible, c) => {
     const a = document.createElement('a'); a.className = 'onglet'; a.href = cible ? '#' + cible.replace(/\.html$/, '') : '#';
-    a.textContent = texte; a.style.setProperty('--c', c); a.dataset.page = cible || '';
+    const COURTS = { 'Dernière séance': 'Dernière', 'Fil d’Ariane': 'Fil', 'Prochaine séance': 'Prochaine', 'Le monde': 'Monde', 'L’histoire jusqu’ici': 'Histoire', 'Financement': 'Finances', 'Vidéothèque': 'Vidéos', 'Progression': 'Progrès' };
+    a.innerHTML = '<span class="long"></span><span class="court"></span>'; a.title = texte;
+    a.querySelector('.long').textContent = texte; a.querySelector('.court').textContent = COURTS[texte] || texte; a.style.setProperty('--c', c); a.dataset.page = cible || '';
     $('onglets').appendChild(a); return a;
   };
   marque('Sommaire', '', '#a2742b').classList.add('principal');
-  rubriques.forEach((d, k) => marque(d.destination, d.page, COULEURS[k % COULEURS.length]));
+  rubriques.filter(d => !d.sansOnglet).forEach((d, k) => marque(d.destination, d.page, COULEURS[k % COULEURS.length]));
 
   // Le sommaire ouvre aussi les rubriques dans le carnet
   $('sommaire').querySelectorAll('a').forEach(a => a.setAttribute('href', '#' + a.getAttribute('href').replace(/\.html$/, '')));
 
-  // Ouvrir une rubrique : le feuillet tourne, puis la rubrique s'écrit sur la double page
-  const vue = $('vue'), cadre = $('cadre'), feuillet = $('feuillet');
+  // Le grand chargement : toutes les rubriques sont chargées une fois, puis restent ouvertes (cachées)
+  const cadres = {};
+  setTimeout(async () => {   // (après la lecture de tout le script : ecrite, attendre… sont alors définis)
+    let faits = 0;
+    const compter = () => document.querySelectorAll('.compte').forEach(c => { c.textContent = `${faits} / ${rubriques.length}`; });
+    compter();
+    await Promise.all(rubriques.map(async d => {
+      const f = document.createElement('iframe'); f.title = 'Rubrique du carnet : ' + d.destination; f.className = 'cache';
+      f.addEventListener('load', () => { f.dataset.charge = 1; }, { once: true });
+      f.src = d.page + '?carnet=1'; $('vue').appendChild(f); cadres[d.page] = f;
+      await Promise.race([ecrite(f), attendre(12000)]);
+      faits++; compter();
+    }));
+    for (const d of rubriques) { preparerPremiere(d.page); await attendre(0); }
+    document.body.classList.add('tout-pret'); signalPret();
+  }, 0);
+  const auDebut = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = 0; m.scrollTop = 0; m.dispatchEvent(new Event('scroll')); } };
+
+  // Ouvrir une rubrique. La nouvelle page est d'abord chargée et écrite, PUIS le feuillet tourne :
+  // son recto porte l'ancienne page, son verso la nouvelle, et dessous la double page est déjà écrite.
+  const vue = $('vue'), feuillet = $('feuillet');
   const lente = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let pageCourante = '';
-  function tourner(sens, milieu) {
-    if (lente) { milieu(); return; }
-    feuillet.className = 'feuillet'; void feuillet.offsetWidth;
-    feuillet.classList.add(sens === 'g' ? 'vers-gauche' : 'vers-droite');
-    setTimeout(milieu, 330);
-    setTimeout(() => { feuillet.className = 'feuillet'; }, 720);
+  const etroit = matchMedia('(max-width: 760px)');
+  let pageCourante = '', cadreCourant = null, occupe = false, enAttente = null;
+
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  const charge = f => new Promise(r => { if (f.dataset.charge) r(); else f.addEventListener('load', () => { f.dataset.charge = 1; r(); }, { once: true }); });
+  // Une page est « écrite » quand sa taille ne bouge plus (certaines rubriques chargent leurs données après coup)
+  async function ecrite(f) {
+    await charge(f);
+    let avant = -1;
+    for (let t = 0; t < 12; t++) {
+      await attendre(120);
+      const d = f.contentDocument; if (!d) return;
+      const m = d.querySelector('main.page') || d.body;
+      const taille = m.scrollWidth * 7 + m.scrollHeight + d.querySelectorAll('*').length;
+      if (taille === avant) return;
+      avant = taille;
+    }
   }
-  function afficher(page, ancre) {
-    const valide = page && rubriques.some(d => d.page === page);
-    if (!valide) page = '';
-    if (page === pageCourante && !ancre) return;
-    const sens = page ? (pageCourante && rubriques.findIndex(d => d.page === page) < rubriques.findIndex(d => d.page === pageCourante) ? 'd' : 'g') : 'd';
-    const avant = pageCourante; pageCourante = page;
-    $('onglets').querySelectorAll('.onglet').forEach(a => a.classList.toggle('actif', a.dataset.page === page));
-    tourner(avant || page ? sens : 'g', () => {
-      if (!page) { vue.classList.remove('ouverte'); cadre.removeAttribute('src'); document.title = 'Harmonia · Le carnet'; return; }
-      $('chargement').hidden = false; vue.classList.add('ouverte');
-      cadre.src = page + '?carnet=1' + (ancre || '');
-      const d = rubriques.find(x => x.page === page); document.title = `Harmonia · ${d.destination}`;
+  function nouveauCadre(page, ancre) {
+    const f = document.createElement('iframe');
+    f.title = 'Rubrique du carnet'; f.className = 'cache';
+    f.addEventListener('load', () => { f.dataset.charge = 1; }, { once: true });
+    f.src = page + '?carnet=1' + (ancre || '');
+    vue.appendChild(f); return f;
+  }
+  // Un instantané figé d'une rubrique (sans ses scripts), pour la face du feuillet
+  // Un instantané figé et léger d'une rubrique, pour la face du feuillet : son contenu recopié dans un
+  // « shadow DOM », avec ses propres styles (lus une fois, adaptés : html/body → .racine/.corps, vw/vh, requêtes de largeur).
+  const feuillesDeStyle = new Map();
+  function styleDe(f) {
+    if (feuillesDeStyle.has(f)) return feuillesDeStyle.get(f);
+    let texte = '';
+    for (const st of f.contentDocument.styleSheets) { try { for (const r of st.cssRules) texte += r.cssText + '\n'; } catch (e) { /* polices Google : ailleurs */ } }
+    texte = texte
+      .replace(/:root\b/g, '.racine')
+      .replace(/(^|[\s,>+~(}])html(?![\w-])/g, '$1.racine')
+      .replace(/(^|[\s,>+~(}])body(?![\w-])/g, '$1.corps')
+      .replace(/(-?\d*\.?\d+)vw\b/g, 'calc($1 * var(--vw))')
+      .replace(/(-?\d*\.?\d+)vh\b/g, 'calc($1 * var(--vh))')
+      .replace(/@media\s*\(\s*(max|min)-width/g, '@container ($1-width')
+      .replace(/position:\s*fixed/g, 'position: absolute');
+    const feuille = new CSSStyleSheet(); feuille.replaceSync(texte);
+    feuillesDeStyle.set(f, feuille); return feuille;
+  }
+  // Remet une copie à la bonne page (à refaire une fois la copie mise en page : sinon elle reste à la première)
+  function recaler(hote) {
+    const mm = hote.shadowRoot && hote.shadowRoot.querySelector('main.page');
+    if (mm && hote.defilement) { mm.scrollLeft = hote.defilement[0]; mm.scrollTop = hote.defilement[1]; }
+  }
+  // Fait relire à une rubrique sa position (numéro de page, boutons) tout de suite, sans attendre le prochain dessin
+  function relire(f) { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) m.dispatchEvent(new Event('scroll')); }
+  function instantane(f, conteneur) {
+    relire(f);
+    const d = f.contentDocument, m = d.querySelector('main.page');
+    const gauche = m ? m.scrollLeft : 0, haut = m ? m.scrollTop : 0;
+    const hote = document.createElement('div'); hote.className = 'instantane';
+    hote.style.width = f.clientWidth + 'px'; hote.style.height = f.clientHeight + 'px';
+    conteneur.appendChild(hote);
+    const ombre = hote.attachShadow({ mode: 'open' });
+    ombre.adoptedStyleSheets = [styleDe(f)];
+    const corps = d.body.cloneNode(true);
+    corps.querySelectorAll('script').forEach(x => x.remove());
+    const racine = document.createElement('div'); racine.className = 'racine ' + d.documentElement.className;
+    racine.style.setProperty('--vw', f.clientWidth / 100 + 'px'); racine.style.setProperty('--vh', f.clientHeight / 100 + 'px');
+    const c = document.createElement('div'); c.className = 'corps'; c.append(...corps.childNodes); racine.appendChild(c);
+    ombre.appendChild(racine);
+    hote.defilement = [gauche, haut]; recaler(hote);
+    return hote;
+  }
+  // La première double page de chaque rubrique, mise en page une fois au chargement et élaguée
+  // (on retire tout ce qui tombe au-delà) : les feuilles qu'on traverse s'affichent alors sans calcul.
+  const premieres = {};
+  function elaguer(el, limite) {
+    for (const c of [...el.children]) {
+      const r = c.getBoundingClientRect();
+      if (r.left >= limite) c.remove();
+      else if (r.right > limite + 1 && c.children.length) elaguer(c, limite);
+    }
+  }
+  function preparerPremiere(page) {
+    const f = cadres[page]; if (!f || !f.contentDocument) return;
+    auDebut(f);
+    const zone = document.createElement('div'); zone.className = 'reserve'; document.body.appendChild(zone);
+    const hote = instantane(f, zone); hote.style.left = '0'; hote.style.top = '0';
+    const main = hote.shadowRoot.querySelector('main.page');
+    if (main && !main.closest('.defile')) {
+      const g = parseFloat(getComputedStyle(main).columnGap) || 0;
+      elaguer(main, main.getBoundingClientRect().left + main.clientWidth + g / 2);
+    }
+    premieres[page] = { html: hote.shadowRoot.querySelector('.racine').outerHTML, w: f.clientWidth, h: f.clientHeight };
+    zone.remove();
+  }
+  function premiere(page, conteneur) {
+    const p = premieres[page], f = cadres[page];
+    if (!p) return instantane(f, conteneur);
+    const hote = document.createElement('div'); hote.className = 'instantane';
+    hote.style.width = p.w + 'px'; hote.style.height = p.h + 'px'; conteneur.appendChild(hote);
+    const ombre = hote.attachShadow({ mode: 'open' }); ombre.adoptedStyleSheets = [styleDe(f)];
+    ombre.innerHTML = p.html; hote.defilement = [0, 0]; recaler(hote); return hote;
+  }
+  // Remplit une face du feuillet avec une moitié de double page (la page d'accueil, ou une rubrique)
+  async function face(el, cote, page, cadre, auDepart) {
+    el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
+    const e = document.createElement('div'); e.className = 'etendue'; el.appendChild(e);
+    if (!page) {
+      const modeles = etroit.matches ? [document.querySelector('.gauche'), document.querySelector('.pages .droite')]
+        : [cote === 'droite' ? document.querySelector('.pages .droite') : document.querySelector('.gauche')];
+      modeles.forEach(modele => {
+        const c = modele.cloneNode(true); c.removeAttribute('aria-label'); c.removeAttribute('aria-labelledby');
+        c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('.ecrit').forEach(x => x.classList.remove('ecrit'));
+        e.appendChild(c);
+      });
+    } else if (auDepart) premiere(page, e); else instantane(cadre, e);
+  }
+  const moitie = c => c === 'gauche' ? 'inset(0 50% 0 0)' : c === 'droite' ? 'inset(0 0 0 50%)' : 'none';
+
+  // Les feuilles : la première est #feuillet, les autres en sont des copies
+  function feuillets(n) {
+    const liste = [feuillet];
+    for (let i = 1; i < Math.min(n, 14); i++) { const f = feuillet.cloneNode(true); f.removeAttribute('id'); liste[liste.length - 1].after(f); liste.push(f); }
+    return liste;
+  }
+  // Face d'une page qu'on ne fait que traverser : le papier et le titre du sujet
+  async function faceTitre(el, cote, titre) {
+    el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
+    if (cote === 'gauche') { const t = document.createElement('div'); t.className = 'titre-passe'; t.textContent = titre; el.appendChild(t); }
+  }
+  async function animer(liste, sens, avant) {
+    // 1. Les feuilles se posent à leur place de départ (elles couvrent l'ancienne page) ;
+    // 2. seulement alors on prépare le dessous (avant) ; 3. on laisse dessiner, puis le mouvement part.
+    const depart = etroit.matches
+      ? (sens === 'g' ? 'translateZ(0) rotateX(0deg)' : 'translateZ(-40px) rotateX(360deg)')
+      : (sens === 'g' ? 'rotateY(0deg)' : 'rotateY(-180deg)');
+    liste.forEach(f => { f.style.display = 'block'; f.style.transform = depart; });
+    liste.forEach((f, i) => { f.style.zIndex = String(100 - i); });
+    liste.forEach(f => f.offsetHeight);
+    liste.forEach(f => f.querySelectorAll('.instantane').forEach(recaler));
+    document.querySelectorAll('.calque .instantane').forEach(recaler);
+    if (avant) avant();
+    await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), attendre(150)]);   // (onglet caché : pas d'images)
+
+    const duree = window.harmoniaRalenti ? 5000 : (liste.length > 1 ? 520 : 680);
+    const ecart = liste.length > 1 ? Math.min(150, 1100 / liste.length) : 0;
+    liste.forEach((f, i) => {
+      f.className = 'feuillet' + (sens === 'g' ? '' : ' depart-gauche');
+      f.style.animationDuration = duree + 'ms'; f.style.animationDelay = (i * ecart) + 'ms';
     });
+    void feuillet.offsetWidth;
+    liste.forEach((f, i) => {
+      f.classList.add(sens === 'g' ? 'vers-gauche' : 'vers-droite'); f.style.display = ''; f.style.transform = '';
+      setTimeout(() => { f.style.zIndex = String(100 + i); }, i * ecart + duree / 2);   // une fois retournée, elle passe dessus
+    });
+    await attendre((liste.length - 1) * ecart + duree + 30);
+    liste.forEach(f => { if (f !== feuillet) f.remove(); });
+    feuillet.className = 'feuillet'; feuillet.style.zIndex = ''; feuillet.style.animationDelay = '';
+    feuillet.querySelector('.recto').innerHTML = ''; feuillet.querySelector('.verso').innerHTML = '';
   }
-  cadre.addEventListener('load', () => { $('chargement').hidden = true; });
+
+  async function afficher(page, ancre) {
+    if (page && !rubriques.some(d => d.page === page)) page = '';
+    if (page === pageCourante && !ancre) return;
+    if (occupe) { enAttente = [page, ancre]; return; }
+    occupe = true;
+    await pret;
+    const ancienne = pageCourante, ancienCadre = cadreCourant;
+    const rang = p => p ? rubriques.findIndex(d => d.page === p) : -1;
+    const sens = rang(page) > rang(ancienne) ? 'g' : 'd';     // en avant : la page tourne vers la gauche
+    $('onglets').querySelectorAll('.onglet').forEach(a => a.classList.toggle('actif', a.dataset.page === page));
+
+    // 1. La nouvelle rubrique se charge et s'écrit, cachée
+    const cadre = page ? cadres[page] : null;
+    if (cadre) { auDebut(cadre); if (ancre) { cadre.contentWindow.location.hash = ancre; await attendre(80); } }
+
+    const fin = () => {
+      if (ancienCadre && ancienCadre !== cadre) { ancienCadre.classList.add('cache'); ancienCadre.style.clipPath = ''; }
+      if (cadre) { cadre.classList.remove('cache'); cadre.style.clipPath = ''; vue.style.clipPath = ''; vue.classList.add('ouverte'); }
+      else { vue.classList.remove('ouverte'); vue.style.clipPath = ''; }
+      cadreCourant = cadre; pageCourante = page;
+      if (ancienne && ancienne !== page) setTimeout(() => { if (pageCourante !== ancienne) preparerPremiere(ancienne); }, 400);
+      document.title = page ? `Harmonia · ${rubriques.find(x => x.page === page).destination}` : 'Harmonia · Le carnet';
+      feuillet.className = 'feuillet'; feuillet.querySelector('.recto').innerHTML = ''; feuillet.querySelector('.verso').innerHTML = '';
+      occupe = false;
+      if (enAttente) { const [p, a] = enAttente; enAttente = null; afficher(p, a); }
+    };
+    // Petit écran : une seule page. En avant, chaque feuille (l'ancienne page, puis celles qu'on traverse) s'en va
+    // vers la gauche et découvre la suivante ; en arrière, les feuilles reviennent et la dernière porte la nouvelle page.
+    async function afficherEtroit() {
+      const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
+      const pageDe = k => k === 0 ? '' : rubriques[k - 1].page;
+      const liste = feuillets(n);
+      await Promise.all(liste.map((f, i) => {
+        const k = sens === 'g' ? a + i : a - i - 1;                   // le sujet porté par cette feuille
+        const recto = f.querySelector('.recto'), dos = f.querySelector('.verso');
+        dos.innerHTML = ''; dos.className = 'verso page-c gauche-vue';      // le dos de la feuille : du papier, vu quand elle passe derrière
+        if (sens === 'g' && i === 0) return face(recto, 'droite', ancienne, ancienCadre);
+        if (sens === 'd' && i === n - 1) return face(recto, 'droite', page, cadre, !ancre);
+        const p = pageDe(k); return face(recto, 'droite', p, p ? cadres[p] : null, true);
+      }));
+      await animer(liste, sens, () => {
+        if (sens === 'g') {           // dessous : déjà la nouvelle page
+          if (ancienCadre) ancienCadre.classList.add('cache');
+          if (cadre) { cadre.style.clipPath = ''; cadre.classList.remove('cache'); vue.classList.add('ouverte'); }
+          else vue.classList.remove('ouverte');
+        }                             // en arrière : l'ancienne reste dessous jusqu'à ce que la dernière feuille se pose
+      });
+    }
+    if (lente) { fin(); return; }
+    if (etroit.matches) { await afficherEtroit(); fin(); return; }
+
+    // 2. Une feuille par sujet entre l'ancienne page et la nouvelle (Sommaire = 0, puis les rubriques dans l'ordre)
+    const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
+    const pageDe = k => k === 0 ? '' : rubriques[k - 1].page;
+    const vraie = (el, cote, k) => { const p = pageDe(k); return face(el, cote, p, p ? cadres[p] : null, true); };
+    const liste = feuillets(n);
+    const prets = liste.map((f, i) => {
+      const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
+      if (sens === 'g') return Promise.all([   // feuille i : la page droite du sujet a+i, la page gauche du sujet a+i+1
+        i === 0 ? face(recto, 'droite', ancienne, ancienCadre) : vraie(recto, 'droite', a + i),
+        i === n - 1 ? face(verso, 'gauche', page, cadre, !ancre) : vraie(verso, 'gauche', a + i + 1)]);
+      return Promise.all([                     // en arrière : la page gauche du sujet a-i, la page droite du sujet a-i-1
+        i === 0 ? face(verso, 'gauche', ancienne, ancienCadre) : vraie(verso, 'gauche', a - i),
+        i === n - 1 ? face(recto, 'droite', page, cadre, !ancre) : vraie(recto, 'droite', a - i - 1)]);
+    });
+    await Promise.all(prets);
+
+    // 3. Les feuilles tournent, en enfilade. Une fois posées, le dessous se prépare :
+    // la nouvelle page du côté qui se découvre, l'ancienne de l'autre.
+    const coteNouveau = sens === 'g' ? 'droite' : 'gauche', coteAncien = sens === 'g' ? 'gauche' : 'droite';
+    await animer(liste, sens, () => {
+      if (cadre) { cadre.style.clipPath = moitie(coteNouveau); cadre.classList.remove('cache'); }
+      if (ancienCadre) ancienCadre.style.clipPath = moitie(coteAncien);
+      vue.style.clipPath = cadre && ancienCadre ? '' : moitie(cadre ? coteNouveau : coteAncien);
+      vue.classList.add('ouverte');
+    });
+    fin();
+  }
+  // Tourner une page À L'INTÉRIEUR d'une rubrique (demandé par carnet.js) : même feuillet, mêmes instantanés
+  async function tournerPage(sens, etape) {
+    if (occupe || !cadreCourant) return;
+    const f = cadreCourant, d = f.contentDocument, m = d && d.querySelector('main.page');
+    if (!m) return;
+    if (etape) return tournerEtape(f, sens, etape);
+    const pas = m.clientWidth + parseFloat(getComputedStyle(m).columnGap || 0);
+    const max = Math.max(0, m.scrollWidth - m.clientWidth);
+    const cible = Math.max(0, Math.min(max, Math.round(m.scrollLeft / pas) * pas + (sens === 'g' ? pas : -pas)));
+    if (Math.abs(cible - m.scrollLeft) < 2) return;
+    if (lente) { m.scrollLeft = cible; relire(f); return; }
+    if (etroit.matches) {
+      occupe = true;
+      const recto = feuillet.querySelector('.recto'), dos = feuillet.querySelector('.verso');
+      dos.innerHTML = ''; dos.className = 'verso page-c gauche-vue';
+      const calque = document.createElement('div'); calque.className = 'calque';
+      calque.innerHTML = '<div class="page-c gauche-vue"></div>'; vue.appendChild(calque);
+      if (sens === 'g') {             // la page actuelle s'en va et découvre la suivante
+        await face(recto, 'droite', pageCourante, f);
+        instantane(f, calque); m.scrollLeft = cible; relire(f);
+        await animer([feuillet], 'g', () => calque.remove());
+      } else {                        // la page précédente revient se poser
+        instantane(f, calque); m.scrollLeft = cible; relire(f);
+        await face(recto, 'droite', pageCourante, f);
+        await animer([feuillet], 'd');
+        calque.remove();
+      }
+      occupe = false; return;
+    }
+    occupe = true;
+    const recto = feuillet.querySelector('.recto'), verso = feuillet.querySelector('.verso');
+    const ancienne = document.createElement('div'); ancienne.className = 'calque';
+    ancienne.innerHTML = '<div class="page-c gauche-vue"></div><div class="page-c droite-vue"></div>'; vue.appendChild(ancienne);
+    // l'état actuel : sur la face qui part, et en calque sur la moitié qui reste visible
+    await Promise.all([sens === 'g' ? face(recto, 'droite', pageCourante, f) : face(verso, 'gauche', pageCourante, f), instantane(f, ancienne)]);
+    ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite');
+    // la page suivante sur l'autre face : on la lit en faisant défiler la rubrique… derrière le calque et la feuille
+    ancienne.style.clipPath = '';                         // le calque couvre toute la double page le temps de l'opération
+    m.scrollLeft = cible; relire(f);
+    await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
+    await animer([feuillet], sens, () => { ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); });
+    ancienne.remove();
+    occupe = false;
+  }
+  // Le carnet du scribe : passer des paramètres à l'écriture (et retour) en tournant une vraie page
+  async function tournerEtape(f, sens, etape) {
+    const changer = () => { f.contentWindow.HarmoniaEtape(etape); relire(f); };
+    if (lente) { changer(); return; }
+    occupe = true;
+    const recto = feuillet.querySelector('.recto'), verso = feuillet.querySelector('.verso');
+    const ancienne = document.createElement('div'); ancienne.className = 'calque';
+    ancienne.innerHTML = etroit.matches ? '<div class="page-c gauche-vue"></div>' : '<div class="page-c gauche-vue"></div><div class="page-c droite-vue"></div>';
+    vue.appendChild(ancienne);
+    if (etroit.matches) { verso.innerHTML = ''; verso.className = 'verso page-c gauche-vue'; }
+    const avantFace = sens === 'g' ? face(recto, 'droite', pageCourante, f) : (etroit.matches ? null : face(verso, 'gauche', pageCourante, f));
+    await Promise.all([avantFace, instantane(f, ancienne)]);
+    changer(); await attendre(30);
+    if (etroit.matches) { if (sens === 'd') await face(recto, 'droite', pageCourante, f); }
+    else await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
+    await animer([feuillet], sens, () => { ancienne.style.clipPath = etroit.matches ? (sens === 'g' ? 'inset(0 0 100% 0)' : '') : moitie(sens === 'g' ? 'gauche' : 'droite'); });
+    ancienne.remove(); occupe = false;
+  }
   const depuisAdresse = () => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'priere') return;
@@ -358,7 +746,9 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   };
   addEventListener('hashchange', depuisAdresse);
   addEventListener('message', e => {
-    if (e.origin !== location.origin || !e.data || e.data.harmonia !== 'ouvrir') return;
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.harmonia === 'tourner') { tournerPage(e.data.sens, e.data.etape); return; }
+    if (e.data.harmonia !== 'ouvrir') return;
     const page = e.data.page === 'index.html' ? '' : e.data.page;
     location.hash = page ? page.replace(/\.html$/, '') + (e.data.ancre ? '/' + e.data.ancre.slice(1) : '') : '';
   });

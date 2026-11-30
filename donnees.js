@@ -114,7 +114,7 @@ window.HARMONIA = {
     { destination: 'Dernière séance', voie: '1', page: 'seance.html', pret: true },
     { destination: 'Fil d’Ariane', voie: '2', page: 'fil.html', pret: true },
     { destination: 'Calendrier', voie: '3', page: 'calendrier.html', pret: true },
-    { destination: 'Prochain départ', voie: '4', page: 'prochaine.html', pret: true },
+    { destination: 'Prochaine séance', voie: '4', page: 'prochaine.html', pret: true },
     { destination: 'Le monde', voie: '5', page: 'monde.html', pret: true },
     { destination: 'L’histoire jusqu’ici', voie: '6', page: 'histoire.html', pret: true },
     { destination: 'Financement', voie: '7', page: 'financement.html', pret: true },
@@ -173,7 +173,7 @@ window.HARMONIA = {
       { nom: 'Nathan', perso: 'Varynor Mornelion', paye: ['2026-10'] },
       { nom: 'Vincent', perso: 'Reilbas', paye: ['2026-10'] }, // complément versé le 11/10/2026 : période d'octobre réglée en entier
       { nom: 'Jeremy', perso: 'Kagé', paye: ['2026-10'] },
-      { nom: 'Lucas', perso: 'Anoer Maethyr', paye: [] },
+      { nom: 'Lucas', perso: 'Anoer Maethyr', paye: ['2026-10'] }, // réglé (annoncé par Fabian le 30/11/2026)
       { nom: 'Kelly', perso: 'Telissandre', paye: ['2026-10'] }, // complément de 1,40 € versé : période d'octobre réglée en entier
       { nom: 'Morgane', perso: 'Serah', paye: ['2026-10'] } // complément de 1,67 € versé : période d'octobre réglée en entier
     ]
