@@ -296,3 +296,10 @@ html.voir-encre .encre-fond { outline: 1px dashed red; }
 /* Les marges d'Aelys : un blanc au bas d'une rubrique, où l'encre cachée porte une note manuscrite (Caveat) */
 html.dans-carnet main.page > .marge-aelys, .marge-aelys { position: relative; break-inside: avoid; }
 .marge-aelys .encre, .encre[data-texte], .encre:has(> canvas) { font-size: 1.45rem; }
+
+/* Bordures de page (ornements.js) : un cadre de décor (frise grecque, rinceaux, entrelacs, perles, denticules) ou brodé en morse,
+   posé sur la page --k de la rubrique (0 = la première) ; data-page="blanche" : sur la dernière page, si elle est restée blanche */
+.bordure-page { position: absolute; top: 0; left: calc(var(--k, 0) * (var(--page-l, 378px) + var(--gouttiere, 56px))); width: var(--page-l, 378px); height: var(--page-h, 688px);
+  pointer-events: none; line-height: 0; }
+.bordure-page[hidden] { display: none; }
+.bordure-page svg { width: 100%; height: 100%; }

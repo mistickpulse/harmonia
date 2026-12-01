@@ -336,6 +336,51 @@
     return s + '</svg>';
   }
 
+  // Bordure de page de décor : un motif classique (frise grecque, rinceaux, entrelacs, perles et pirouettes, denticules)
+  // qui fait le tour de la page, dans le même or que la bordure brodée en morse. Il y en a sur beaucoup de pages :
+  // celle qui porte du morse ne se remarque pas. Chaque côté reçoit un nombre entier de motifs, étirés pour finir juste
+  // aux coins, et chaque coin un petit fleuron. Aucun dessin de décor n'est un point ou un tiret de morse.
+  const MOTIFS_BORDURE = {
+    // la frise grecque : une clé carrée accrochée à un fil, motif après motif
+    grecque: (w, a) => `<path d="M0 ${a} H${w} M${r2(w * .12)} ${a} V${-a} H${r2(w * .82)} V${r2(a * .4)} H${r2(w * .42)} V${r2(-a * .3)} H${r2(w * .62)}" fill="none"/>`,
+    // les rinceaux : une tige qui ondule, une vrille enroulée et une feuille à chaque vague
+    rinceaux: (w, a) => {
+      const h = r2(a * .55), r = r2(a * .38);
+      return `<path d="M0 0 C${r2(w * .25)} ${-h * 1.6} ${r2(w * .25)} ${-h * 1.6} ${r2(w * .5)} 0 S${r2(w * .75)} ${h * 1.6} ${r2(w)} 0" fill="none"/>`
+        + `<path d="M${r2(w * .25 + r)} ${r2(-h)} A${r} ${r} 0 1 1 ${r2(w * .25)} ${r2(-h - r)}" fill="none"/>`
+        + `<ellipse class="bd-feuille" cx="${r2(w * .75)}" cy="${r2(h * .9)}" rx="${r2(a * .45)}" ry="${r2(a * .2)}" transform="rotate(-30 ${r2(w * .75)} ${r2(h * .9)})"/>`;
+    },
+    // les entrelacs : deux brins qui se croisent, un œil doré dans chaque boucle
+    entrelacs: (w, a) => {
+      const h = r2(a * .85);
+      return `<path d="M0 ${-h} C${r2(w * .35)} ${-h} ${r2(w * .15)} ${h} ${r2(w * .5)} ${h} S${r2(w * .65)} ${-h} ${r2(w)} ${-h}" fill="none"/>`
+        + `<path d="M0 ${h} C${r2(w * .35)} ${h} ${r2(w * .15)} ${-h} ${r2(w * .5)} ${-h} S${r2(w * .65)} ${h} ${r2(w)} ${h}" fill="none"/>`
+        + `<circle class="bd-oeil" cx="${r2(w * .25)}" cy="0" r="${r2(a * .22)}"/><circle class="bd-oeil" cx="${r2(w * .75)}" cy="0" r="${r2(a * .22)}"/>`;
+    },
+    // perles et pirouettes : une perle allongée entre deux petits disques plats (vus de profil)
+    perles: (w, a) => `<ellipse class="bd-perle" cx="${r2(w * .5)}" cy="0" rx="${r2(w * .28)}" ry="${r2(a * .55)}"/>`
+      + `<ellipse class="bd-perle" cx="${r2(w * .06)}" cy="0" rx="${r2(a * .16)}" ry="${r2(a * .62)}"/><ellipse class="bd-perle" cx="${r2(w * .94)}" cy="0" rx="${r2(a * .16)}" ry="${r2(a * .62)}"/>`,
+    // les denticules : de petits blocs réguliers sous un filet
+    dents: (w, a) => `<path d="M0 ${-a} H${w}" fill="none"/><rect class="bd-dent" x="${r2(w * .2)}" y="${r2(-a * .55)}" width="${r2(w * .6)}" height="${r2(a * 1.45)}"/>`
+  };
+  const UNITES = { grecque: 15, rinceaux: 34, entrelacs: 24, perles: 17, dents: 12 };
+  function svgBordureDecor(largeur, hauteur, motif = 'grecque', { marge = 10, couleur = OR, unite, epaisseur = 4.5 } = {}) {
+    if (!MOTIFS_BORDURE[motif]) throw new RangeError(`bordure : motif inconnu « ${motif} »`);
+    unite = unite || UNITES[motif];
+    const W = r2(largeur), H = r2(hauteur), a = epaisseur;
+    if (!(W > 2 * marge + 4 * unite) || !(H > 2 * marge + 4 * unite)) throw new RangeError('bordure : trop petite');
+    // un côté : n motifs de largeur w, entre deux coins (le coin prend 2a)
+    const cote = L => { const n = Math.max(1, Math.round((L - 4 * a) / unite)), w = r2((L - 4 * a) / n); let s = ''; for (let i = 0; i < n; i++) s += `<g transform="translate(${r2(2 * a + i * w)} 0)">${MOTIFS_BORDURE[motif](w, a)}</g>`; return s; };
+    const lw = W - 2 * marge, lh = H - 2 * marge;
+    const coin = `<rect class="bd-coin" x="${-a}" y="${-a}" width="${2 * a}" height="${2 * a}" fill="none"/><circle class="bd-coin" r="${r2(a * .45)}"/>`;
+    let s = `<svg class="orn-bordure orn-bordure-decor bd-${motif}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
+      + `<g stroke="${couleur}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="${couleur}">`;
+    [[marge, marge, 0, lw], [W - marge, marge, 90, lh], [W - marge, H - marge, 180, lw], [marge, H - marge, 270, lh]].forEach(([x, y, r, L]) => {
+      s += `<g transform="translate(${r2(x)} ${r2(y)}) rotate(${r})">${cote(L)}<g transform="translate(${r2(L)} 0)">${coin}</g></g>`;
+    });
+    return s + '</g></svg>';
+  }
+
   // Remplace les marques posées dans une page par leurs dessins
   function ornerDocument(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null); if (!doc) return;
@@ -383,6 +428,31 @@
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
+    // Bordures de page de décor (motifs classiques) : elles cachent la bordure en morse parmi d'autres.
+    // data-page="blanche" : la bordure encadre la dernière page de la rubrique, seulement si elle est restée blanche
+    // (elle se retire d'elle-même si le texte s'allonge jusque-là) ; sinon, elle encadre la page --k (0 = la première).
+    doc.querySelectorAll('.bordure-page[data-bordure]:not([data-orne])').forEach(el => {
+      el.dataset.orne = '1'; el.setAttribute('aria-hidden', 'true');
+      const win = doc.defaultView, main = el.closest('main');
+      const placer = () => {
+        if (el.dataset.page !== 'blanche' || !main || !win) return true;
+        const cs = win.getComputedStyle(main), gap = parseFloat(cs.columnGap) || 0, col = (main.clientWidth - gap) / 2;
+        if (!(col > 0)) return false;
+        const cols = Math.max(1, Math.round((main.scrollWidth + gap) / (col + gap))), debut = (cols - 1) * (col + gap);
+        // le bord droit du texte, mesuré dans le repère du contenu (scrollLeft compris)
+        const m = main.getBoundingClientRect(); let fin = 0;
+        for (const c of main.children) {
+          if (c === el || c.classList.contains('cale-colonne') || win.getComputedStyle(c).position === 'absolute') continue;
+          for (const r of c.getClientRects()) if (r.width && r.height) fin = Math.max(fin, r.right - m.left + main.scrollLeft);
+        }
+        const blanche = cols % 2 === 0 && fin <= debut + 2;
+        el.style.setProperty('--k', String(cols - 1)); el.hidden = !blanche;
+        return blanche;
+      };
+      const dessiner = () => { if (!placer()) return; const b = el.getBoundingClientRect(); if (b.width > 100 && b.height > 100) { try { el.innerHTML = svgBordureDecor(b.width, b.height, el.dataset.bordure); } catch (e) { console.warn(e); } } };
+      dessiner(); if (win) { win.setTimeout(dessiner, 400); win.setTimeout(dessiner, 1500); win.addEventListener('load', dessiner); }
+      if (win && win.ResizeObserver) { new win.ResizeObserver(dessiner).observe(el); if (main) new win.ResizeObserver(dessiner).observe(main); }
+    });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
       try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
     });
@@ -393,5 +463,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, svgFrontispice, svgBordureMorse, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, svgFrontispice, svgBordureMorse, svgBordureDecor, MOTIFS_BORDURE: Object.keys(MOTIFS_BORDURE), ornerDocument };
 });

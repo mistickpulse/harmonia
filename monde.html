@@ -58,6 +58,8 @@
 </header>
 
 <main class="page large">
+  <!-- Décor : un cadre classique sur la dernière page, si elle est restée blanche (ornements.js) -->
+  <div class="bordure-page" data-bordure="perles" data-page="blanche" aria-hidden="true"></div>
   <span class="kicker">Page 5</span>
   <h1>Le monde</h1>
   <p class="chapeau">Le carnet du groupe : tout ce que vous avez appris sur Harmonia, rangé à partir de vos notes.</p>
@@ -72,7 +74,10 @@
   </div>
   <p class="vide" id="vide" hidden>Aucune fiche ne correspond.</p>
 
+  <!-- Décor : un encadré de fleurs sans clé (leurre) -->
+  <div class="encadre" data-graine="9">
   <p class="note-source">Chaque fait indique d’où il vient : <b>Saison 1</b> pour ce qui s’est passé avant Gravathor, ou le numéro de la séance où il a été noté.</p>
+  </div>
 
   <!-- Le bas du monde : la phrase couleur du papier (révélée par la poussière) envoie vers La prière -->
   <div class="bas-du-monde" aria-hidden="true">

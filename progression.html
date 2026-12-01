@@ -44,6 +44,8 @@
 </header>
 
 <main class="page">
+  <!-- Décor : un cadre classique sur la dernière page, si elle est restée blanche (ornements.js) -->
+  <div class="bordure-page" data-bordure="dents" data-page="blanche" aria-hidden="true"></div>
   <!-- Le frontispice court sur toute la double page (posé par-dessus, en haut) ; deux cales lui gardent sa place en haut de chaque page -->
   <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: calc(2 * var(--page-l, 378px) + var(--gouttiere, 56px)); height: 11rem; pointer-events: none;"><div class="frontispice" data-cles="2,1;4,2;8,3;3,4" data-graine="13" style="height: 100%; margin: 0;"></div><span class="renvoi" style="position: absolute; right: .8rem; top: 1.1rem; font-size: 1.05rem; line-height: 1; vertical-align: baseline;">‡</span></div>
   <div class="cale-frontispice" aria-hidden="true" style="height: 11.6rem;"></div>

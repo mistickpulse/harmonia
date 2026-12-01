@@ -46,6 +46,8 @@ html.dans-carnet .mois th { font-family: var(--f-main) !important; font-size: 1r
 </header>
 
 <main class="page">
+  <!-- Décor : un cadre classique sur la dernière page, si elle est restée blanche (ornements.js) -->
+  <div class="bordure-page" data-bordure="entrelacs" data-page="blanche" aria-hidden="true"></div>
   <span class="kicker">Page 4</span>
   <h1>Pro<span class="or">c</span>haine séance<span class="renvoi">‡</span></h1>
   <p class="chapeau">Le prochain rendez-vous du groupe, noté dans le carnet.</p>
@@ -57,6 +59,8 @@ html.dans-carnet .mois th { font-family: var(--f-main) !important; font-size: 1r
     <p class="note-heure" id="noteHeure"></p>
   </article>
 
+  <!-- Décor : un tour de bloc en pixels sans symbole (leurre) -->
+  <div class="encadre" data-style="pixel" data-motif="creneau" data-graine="4" style="padding: 1.6rem 1.4rem;">
   <section class="decompte" aria-live="polite">
     <span class="kicker" id="decompteTitre">Encore</span>
     <div class="chiffres" id="chiffres">
@@ -66,6 +70,7 @@ html.dans-carnet .mois th { font-family: var(--f-main) !important; font-size: 1r
       <div><b id="s">--</b><span>secondes</span></div>
     </div>
   </section>
+  </div>
   <!-- Une note d’Aelys à l’encre cachée (encre.js) -->
   <div class="marge-aelys" aria-hidden="true" style="height: 7rem;"><span class="encre" style="--x: 34%; --y: 3rem; rotate: 3deg;" data-texte="Pk9SOAFOGQAbQQQIHR1JDYrh6yJB"></span></div>
 </main>
