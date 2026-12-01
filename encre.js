@@ -52,7 +52,8 @@
       + 'background:radial-gradient(circle, rgba(255,190,110,.32), rgba(255,170,90,.12) 45%, transparent 70%);opacity:0;';
     const DUREE = 2000, FONDU = 500, RAYON = 46;
     let dernier = null, chaudJusqua = 0, pos = null, anime = false, braise = 0, dernierTour = 0;
-    const REFROIDIT_BRAISE = .45;   // la chaleur qui monte retombe si on s'arrête de frotter
+    // La chaleur qui monte ne baisse pas tant qu'on frotte ; après une pause d'une demi-seconde, elle retombe vite
+    const refroidie = t => { const pause = (t - (dernierTour || t)) / 1000 - .5; return pause > 0 ? Math.max(0, braise - pause) : braise; };
 
     const peindre = () => {
       const t = performance.now(), reste = chaudJusqua - t;
@@ -62,11 +63,11 @@
           const b = e.getBoundingClientRect();
           const m = `radial-gradient(circle ${RAYON}px at ${(pos.x - b.left).toFixed(1)}px ${(pos.y - b.top).toFixed(1)}px, #000 55%, transparent 100%)`;
           e.style.webkitMaskImage = m; e.style.maskImage = m; e.style.setProperty('--vu', o.toFixed(3));
-        } else { e.style.webkitMaskImage = ''; e.style.maskImage = ''; e.style.setProperty('--vu', '0'); }
+        } else e.style.setProperty('--vu', '0');   // on garde le masque : l'encre s'éteint sur place, sans se montrer toute entière
       }
       if (pos) { if (!halo.isConnected) doc.body.appendChild(halo); halo.style.transform = `translate(${pos.x - 48}px, ${pos.y - 48}px)`; }
       // pendant qu'on frotte, la lueur monte doucement ; une fois chaud, elle est pleine puis s'éteint
-      const montee = Math.max(0, braise - REFROIDIT_BRAISE * (t - (dernierTour || t)) / 1000);
+      const montee = refroidie(t);
       halo.style.opacity = Math.max(o * .9, montee * .45).toFixed(3);
       if (o > 0 || montee > 0) win.requestAnimationFrame(peindre); else anime = false;
     };
@@ -90,8 +91,8 @@
             if (Math.abs(v) < .5) continue;
             const sens = Math.sign(v), c = course[k];
             if (c.sens && sens !== c.sens && Math.abs(c.ampl) >= 12 && Math.abs(c.ampl) <= 140) {
-              // chaque demi-tour ajoute un peu de chaleur ; il en faut une dizaine d'affilée (environ 5 allers-retours)
-              braise = Math.max(0, braise - REFROIDIT_BRAISE * (t - (dernierTour || t)) / 1000) + .1; dernierTour = t;
+              // chaque demi-tour ajoute un peu de chaleur ; il en faut une vingtaine d'affilée (environ 10 allers-retours)
+              braise = refroidie(t) + .05; dernierTour = t;
             }
             if (sens !== c.sens) { c.sens = sens; c.ampl = 0; }
             c.ampl += v;
