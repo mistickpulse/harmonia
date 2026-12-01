@@ -178,10 +178,12 @@
     return rosaceDe(perle === 10 ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : perle ? [perle] : []);
   }
   // Une rosace aux perles pleines données (décor varié : plusieurs perles)
+  const AVEC_CERCLES = false;
   function rosaceDe(pleines) {
+    // sans cercle autour (essai de Fabian) : seulement les neuf perles
     let s = `<svg class="orn-rosace" viewBox="-15 -15 30 30" width="30" height="30" aria-hidden="true" focusable="false">`
-      + `<circle r="14" fill="none" stroke="${OR}" stroke-width=".8" stroke-opacity=".8"/>`
-      + `<circle r="11.5" fill="none" stroke="${ENCRE}" stroke-width=".4" stroke-opacity=".35" stroke-dasharray="1 1.6"/>`;
+      + (AVEC_CERCLES ? `<circle r="14" fill="none" stroke="${OR}" stroke-width=".8" stroke-opacity=".8"/>`
+      + `<circle r="11.5" fill="none" stroke="${ENCRE}" stroke-width=".4" stroke-opacity=".35" stroke-dasharray="1 1.6"/>` : '');
     for (let i = 1; i <= 9; i++) {
       const x = ((i - 1) % 3 - 1) * 6.2, y = (Math.floor((i - 1) / 3) - 1) * 6.2, pleine = pleines.includes(i);
       s += `<circle class="${pleine ? 'perle pleine' : 'perle'}" cx="${r2(x)}" cy="${r2(y)}" r="2.1" fill="${pleine ? OR : 'none'}" stroke="${pleine ? ENCRE : OR}" stroke-width="${pleine ? .6 : .8}" stroke-opacity=".85"/>`;
