@@ -88,9 +88,9 @@
   // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
   // rosaces : un symbole écrit dans la guirlande, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche
   // (seules les rosaces à une perle comptent ; des rosaces de décor aux perles variées s'y mêlent).
-  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs' } = {}) {
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs', motif = 'vague' } = {}) {
     if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
-    if (style === 'pixel') return encadrePixels(largeur, hauteur, { graine, rosaces });
+    if (style === 'pixel') return encadrePixels(largeur, hauteur, { graine, rosaces, motif });
     cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
     const W = r2(largeur), H = r2(hauteur), m = taille / 2 + 2, rnd = alea(graine);
     let s = `<svg class="orn-encadre" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
@@ -123,27 +123,36 @@
     return s + '</svg>';
   }
 
-  // Tour de bloc en pixels : une bande continue de blocs 3×3 tout autour ; le symbole (blocs à un seul pixel plein) y est
-  // éparpillé, à lire dans le sens des aiguilles d'une montre depuis le coin en haut à gauche ; tout le reste est du décor
-  // aux pixels variés.
-  function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.4, ecart = 1.6 } = {}) {
+  // Tour de bloc en pixels : une bande continue de blocs 3×3 qui dessine un motif tout autour (zigzag, créneaux) ; le
+  // symbole y est éparpillé sous forme de pixels d'encre brune parmi l'or, à lire dans le sens des aiguilles d'une montre
+  // depuis le coin en haut à gauche (un pixel d'encre = un point de la grille, sa place dans le bloc).
+  // Motifs de décor (blocs de 2 pixels ou plus, jamais un seul) : 'vague' = un zigzag continu qui court tout autour,
+  // 'varie' = des pixels au hasard. Sur les côtés, le zigzag se dresse à la verticale.
+  const MOTIFS = {
+    vague: (cote, k) => cote === 'h' ? (k % 2 ? [7, 5, 3] : [1, 5, 9]) : (k % 2 ? [3, 5, 7] : [1, 5, 9]),
+    creneau: (cote, k) => cote === 'h' ? (k % 2 ? [7, 8, 9, 4, 1] : [1, 2, 3, 6, 9]) : (k % 2 ? [3, 2, 1, 4, 7] : [1, 2, 3, 6, 9]),
+  };
+  function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.4, ecart = 1.6, motif = 'vague' } = {}) {
     rosaces.forEach(p => entier(p, 1, 9, 'point'));
     const W = r2(largeur), H = r2(hauteur), bloc = px * 3, pas = bloc + ecart, rnd = alea(graine);
     const nx = Math.floor((W + ecart) / pas), ny = Math.floor((H + ecart) / pas);
     const dx = (W - (nx * pas - ecart)) / 2, dy = (H - (ny * pas - ecart)) / 2;
     const places = [];
-    for (let i = 0; i < nx; i++) places.push([dx + i * pas, dy]);                                 // haut, de gauche à droite
-    for (let j = 1; j < ny; j++) places.push([dx + (nx - 1) * pas, dy + j * pas]);                // droite, de haut en bas
-    for (let i = nx - 2; i >= 0; i--) places.push([dx + i * pas, dy + (ny - 1) * pas]);           // bas, de droite à gauche
-    for (let j = ny - 2; j >= 1; j--) places.push([dx, dy + j * pas]);                            // gauche, de bas en haut
+    for (let i = 0; i < nx; i++) places.push([dx + i * pas, dy, 'h', i]);                                 // haut, de gauche à droite
+    for (let j = 1; j < ny; j++) places.push([dx + (nx - 1) * pas, dy + j * pas, 'v', j]);                // droite, de haut en bas
+    for (let i = nx - 2; i >= 0; i--) places.push([dx + i * pas, dy + (ny - 1) * pas, 'h', i]);           // bas, de droite à gauche
+    for (let j = ny - 2; j >= 1; j--) places.push([dx, dy + j * pas, 'v', j]);                            // gauche, de bas en haut
     if (places.length < rosaces.length * 2) throw new RangeError('tour de bloc : pas assez de place');
     // les places du symbole, éparpillées dans tout le tour, dans l'ordre
     const choisies = places.map((_, i) => i).sort(() => rnd() - .5).slice(0, rosaces.length).sort((a, b) => a - b);
     const symbole = new Map(choisies.map((i, k) => [i, rosaces[k]]));
     let s = `<svg class="orn-encadre orn-encadre-pixels" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">`;
-    places.forEach(([x, y], i) => {
-      // le décor ne tombe jamais sur un seul pixel plein (sinon il se lirait comme un point du symbole)
-      s += symbole.has(i) ? blocPixels(x, y, px, [symbole.get(i)], 'rosace-tour') : blocPixels(x, y, px, perlesVariees(rnd), 'rosace-tour rosace-decor');
+    const dessin = MOTIFS[motif];
+    places.forEach(([x, y, cote, k], i) => {
+      const tuile = dessin ? dessin(cote, k) : perlesVariees(rnd);
+      // Le motif n'est jamais interrompu : un bloc du symbole garde son dessin, et le point du symbole y est un pixel
+      // d'encre (brun) au lieu d'or. On lit les pixels d'encre dans le sens des aiguilles d'une montre.
+      s += symbole.has(i) ? blocPixels(x, y, px, tuile, 'rosace-tour rosace-symbole', symbole.get(i)) : blocPixels(x, y, px, tuile, 'rosace-tour rosace-decor');
     });
     return s + '</svg>';
   }
@@ -226,7 +235,15 @@
   // decor : 'pleine' (rosaces de décor toutes pleines) ou 'variee' (2 à 7 perles au hasard : seule une perle unique compte)
   // Un pixel (carré presque jointif) et un bloc 3×3 de pixels
   const pixel = (x, y, px, plein) => `<rect class="${plein ? 'perle pleine' : 'perle'}" x="${r2(x + .15)}" y="${r2(y + .15)}" width="${r2(px - .3)}" height="${r2(px - .3)}" fill="${OR}" fill-opacity="${plein ? .95 : .12}"/>`;
-  const blocPixels = (x0, y0, px, pleines, classe) => { let t = `<g class="${classe}">`; for (let k = 1; k <= 9; k++) t += pixel(x0 + ((k - 1) % 3) * px, y0 + Math.floor((k - 1) / 3) * px, px, pleines.includes(k)); return t + '</g>'; };
+  const blocPixels = (x0, y0, px, pleines, classe, encre = 0) => {
+    let t = `<g class="${classe}">`;
+    for (let k = 1; k <= 9; k++) {
+      const x = x0 + ((k - 1) % 3) * px, y = y0 + Math.floor((k - 1) / 3) * px;
+      // le pixel d'encre : un point brun parmi l'or, à peine plus sombre (c'est lui qui porte le symbole)
+      t += k === encre ? `<rect class="perle pleine pixel-encre" x="${r2(x + .15)}" y="${r2(y + .15)}" width="${r2(px - .3)}" height="${r2(px - .3)}" fill="#7a5420" fill-opacity=".95"/>` : pixel(x, y, px, pleines.includes(k));
+    }
+    return t + '</g>';
+  };
 
   // style 'pixel' : chaque rosace devient un bloc 3×3 de pixels carrés, les blocs se suivent avec un léger espace :
   // la frise ressemble à une bande de pixel art (des lignes, des motifs), sans rosace visible.
@@ -272,7 +289,7 @@
       const graine = parseInt(el.dataset.graine || '1', 10) || 1;
       const rosaces = (el.dataset.rosaces || '').split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
       const fond = doc.createElement('span'); fond.className = 'encadre-dessin'; fond.setAttribute('aria-hidden', 'true'); el.prepend(fond);
-      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces, style: el.dataset.style || 'fleurs' }); } catch (e) { console.warn(e); } } };
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces, style: el.dataset.style || 'fleurs', motif: el.dataset.motif || 'vague' }); } catch (e) { console.warn(e); } } };
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });

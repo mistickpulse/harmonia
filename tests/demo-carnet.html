@@ -51,21 +51,14 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
   </ul>
   </div>
 
-  <!-- Essai 1 : le symbole en frise, noyé parmi des rosaces de décor aux perles variées (seules les rosaces à UNE perle comptent) -->
-  <span data-frise-rosaces="1-2-3-5-7-8-9" data-graine="4" data-decor="variee"></span>
-
-  <!-- Essai 3 : la même frise en pixel art (blocs 3×3 serrés, léger espace entre les blocs) -->
-  <span data-frise-rosaces="1-2-3-5-7-8-9" data-graine="4" data-decor="variee" data-style="pixel"></span>
-  <span data-frise-rosaces="" data-leurres="14" data-graine="9" data-decor="variee" data-style="pixel"></span>
-
-  <!-- Essai 4 : un tour de bloc en pixels ; le Z est éparpillé dans la bande (blocs à un seul pixel), sens des aiguilles d'une montre -->
-  <div class="encadre" data-style="pixel" data-rosaces="1-2-3-5-7-8-9" data-graine="6">
+  <!-- Le symbole à tracer : éparpillé dans un tour de bloc en pixels ; le motif n'est jamais interrompu, chaque point est
+       un pixel d'encre brune parmi l'or, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche -->
+  <div class="encadre" data-style="pixel" data-motif="creneau" data-rosaces="1-2-3-5-7-8-9" data-graine="6">
     <p style="margin:.2rem 0;text-align:center;font-style:italic">« Ce qui est écrit autour compte plus que ce qui est écrit dedans. »</p>
   </div>
-
-  <!-- Essai 2 : le symbole dans la guirlande d'un encadré, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche -->
-  <div class="encadre" data-rosaces="1-2-3-5-7-8-9" data-graine="3">
-    <p style="margin:.2rem 0;text-align:center;font-style:italic">« Ce qui est écrit autour compte plus que ce qui est écrit dedans. »</p>
+  <!-- Un tour de bloc de décor (vague, sans symbole) -->
+  <div class="encadre" data-style="pixel" data-motif="vague" data-graine="2">
+    <p style="margin:.2rem 0;text-align:center;font-style:italic">Fin des pistes connues.</p>
   </div>
 
   <!-- Une marge vide : une annotation d'Aelys, à l'encre qui se réchauffe (texte brouillé, peint sur canevas) -->

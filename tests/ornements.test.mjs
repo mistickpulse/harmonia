@@ -109,11 +109,18 @@ test('frise en pixels : même lecture, des blocs 3×3', () => {
   assert.ok(s.includes('<rect'));
 });
 
-test('tour de bloc en pixels : le Z éparpillé se lit dans le sens des aiguilles d’une montre', () => {
+const lireEncre = s => s.split('class="rosace-tour').slice(1).map(r => { const m = [...r.matchAll(/class="(perle(?: pleine)?(?: pixel-encre)?)"/g)].slice(0, 9); const i = m.findIndex(x => x[1].includes('pixel-encre')); return i + 1; }).filter(Boolean);
+test('tour de bloc en pixels : le Z se lit dans les pixels d’encre, sens des aiguilles d’une montre', () => {
   const Z = [1, 2, 3, 5, 7, 8, 9];
-  const s = O.svgEncadre(420, 160, { graine: 6, rosaces: Z, style: 'pixel' });
-  const lu = [];
-  for (const r of s.split('class="rosace-tour').slice(1)) { const p = lirePerles(r); if (p.length === 1) lu.push(p[0]); }
-  assert.deepEqual(lu, Z);
+  const s = O.svgEncadre(420, 160, { graine: 6, rosaces: Z, style: 'pixel', motif: 'varie' });
+  assert.deepEqual(lireEncre(s), Z);
   assert.ok(s.split('rosace-decor').length - 1 > 30, 'une bande continue de décor');
+});
+test('tour de bloc à motif : le motif n’est jamais interrompu, le Z se lit dans l’encre', () => {
+  const Z = [1, 2, 3, 5, 7, 8, 9];
+  for (const motif of ['vague', 'creneau', 'varie']) {
+    const s = O.svgEncadre(420, 160, { graine: 6, rosaces: Z, style: 'pixel', motif });
+    assert.deepEqual(lireEncre(s), Z, motif);
+    for (const r of s.split('class="rosace-tour').slice(1)) assert.ok(lirePerles(r).length >= 2, 'aucun bloc à un seul pixel');
+  }
 });
