@@ -174,10 +174,12 @@
   // Frontispice (page de garde, tête de chapitre) : un grand dessin calligraphié, médaillon à la lune, rayons, rinceaux,
   // losanges et un ciel d'étoiles toutes différentes. Les étoiles-clés (branches = chiffre, points dorés = place) s'y
   // cachent : ce sont les seules qui ont des points à côté d'elles.
-  function svgFrontispice(largeur, hauteur, { cles = [], graine = 1, decor = 22 } = {}) {
+  function svgFrontispice(largeur, hauteur, { cles = [], graine = 1, decor } = {}) {
     if (!(largeur > 120) || !(hauteur > 60)) throw new RangeError('frontispice : trop petit');
     cles.forEach(([b, p]) => { entier(b, 1, 9, 'branches'); entier(p, 1, 4, 'points'); });
-    const W = r2(largeur), H = r2(hauteur), cx = W / 2, cy = H / 2, R = Math.min(H * .34, W * .12), rnd = alea(graine);
+    const W = r2(largeur), H = r2(hauteur), cx = W / 2, cy = H / 2, R = Math.min(H * .3, W * .16), rnd = alea(graine);
+    // autant d'étoiles que la place en laisse respirer (un dessin étroit en a moins, sinon il fait brouillon)
+    if (decor == null) decor = Math.max(8, Math.min(22, Math.round(W * H / 3200)));
     let s = `<svg class="orn-frontispice" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`;
     const trait = (d, w = 1, o = .8, c = OR) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
     // rayons autour du médaillon
@@ -206,7 +208,7 @@
     for (let essai = 0; places.length < decor + cles.length + 12 && essai < 4000; essai++) {
       const x = 14 + rnd() * (W - 28), y = 10 + rnd() * (H - 20);
       if (Math.hypot(x - cx, y - cy) < R + 14) continue;
-      if (places.some(([a, b]) => Math.hypot(a - x, b - y) < 30)) continue;
+      if (places.some(([a, b]) => Math.hypot(a - x, b - y) < 34)) continue;
       places.push([x, y]);
     }
     if (places.length < cles.length + 4) throw new RangeError('frontispice : pas assez de place pour les étoiles-clés');
