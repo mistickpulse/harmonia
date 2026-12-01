@@ -273,11 +273,9 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .cle-chiffre { display: flex; flex-direction: column; align-items: center; gap: .1rem; line-height: 1; }
 .cle-chiffre .fleuron svg { width: 1.5rem; height: 1.5rem; }
 .mot-chiffre { margin: 1.6rem .4rem 0; text-align: right; font-family: "Caveat", cursive; font-size: 1.5rem; letter-spacing: .18em; color: #6a4f33; }
-.renvoi { font-family: "IM Fell English", Georgia, serif; font-style: normal; font-size: .95rem; letter-spacing: 0; color: #8a6a44; align-self: flex-end; }
-.mot-chiffre .renvoi { margin-left: .4rem; vertical-align: super; }
+.renvoi { font-family: "IM Fell English", Georgia, serif; font-style: normal; font-size: .55em; letter-spacing: 0; color: #8a6a44; vertical-align: super; margin-left: .05em; line-height: 0; }
 /* Un mot chiffré glissé dans une phrase, comme un mot ordinaire ; son renvoi en exposant juste après */
 .mot-code { letter-spacing: .04em; }
-.mot-code + .renvoi { vertical-align: super; margin-left: .1rem; }
 
 /* La phrase couleur du papier (traine.js) : transparente au repos, sur n'importe quel papier, clair ou sombre.
    Ses lettres ne sont que peintes sur un canevas (traine.js) : rien à sélectionner, copier, chercher ni inspecter. */
