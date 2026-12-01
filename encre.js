@@ -50,7 +50,7 @@
     const halo = doc.createElement('div'); halo.className = 'halo-chaleur'; halo.setAttribute('aria-hidden', 'true');
     halo.style.cssText = 'position:fixed;left:0;top:0;width:96px;height:96px;pointer-events:none;z-index:2147483645;border-radius:50%;'
       + 'background:radial-gradient(circle, rgba(255,190,110,.32), rgba(255,170,90,.12) 45%, transparent 70%);opacity:0;';
-    const DUREE = 2000, FONDU = 500, RAYON = 46;
+    const DUREE = 1500, FONDU = 450, RAYON = 46;
     let dernier = null, chaudJusqua = 0, pos = null, anime = false, braise = 0, dernierTour = 0;
     // La chaleur qui monte ne baisse pas tant qu'on frotte ; après une pause d'une demi-seconde, elle retombe vite
     const refroidie = t => { const pause = (t - (dernierTour || t)) / 1000 - .5; return pause > 0 ? Math.max(0, braise - pause) : braise; };
