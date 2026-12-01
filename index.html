@@ -27,7 +27,12 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .table { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 40px) 14px 0; }
 
 /* Le livre : la couverture de cuir déborde des pages, l'épaisseur des feuilles se voit sur les tranches */
-.livre { position: relative; width: min(calc(100% - 11rem), 68rem, calc((100vh - 110px) * 1.46)); margin-right: 10rem; aspect-ratio: 1.46; perspective: 2800px; }
+/* Le format est fixe : le livre est dessiné à 880 × 786 (deux pages hautes de 440 × 786), puis mis à l'échelle
+   (.scene, --k posé par le script). Chaque rubrique a donc toujours la même taille, et le même nombre de pages,
+   sur un ordinateur comme sur un téléphone. Sur téléphone, --cam déplace la « caméra » d'une page à l'autre. */
+.livre { position: relative; width: min(calc(100% - 11rem), 68rem, calc((100vh - 110px) * 880 / 786)); margin-right: 10rem; aspect-ratio: 880 / 786; }
+.scene { position: absolute; left: 0; top: 0; width: 880px; height: 786px; transform-origin: 0 0; transform: translateX(var(--cam, 0px)) scale(var(--k, 1)); perspective: 2800px; }
+.scene.glisse-cam { transition: transform var(--duree-cam, .55s) cubic-bezier(.45,.05,.3,1); }
 .plateau { position: absolute; inset: 0; transform-style: preserve-3d; }
 .reliure { position: absolute; inset: -16px -18px -18px 50%; border-radius: 0 10px 10px 0;
   background: var(--grain), radial-gradient(ellipse at 50% 50%, #6b3b1e, var(--cuir) 55%, var(--cuir-sombre) 100%);
@@ -35,7 +40,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .reliure::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 17px;
   background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,220,170,.07) 50%, rgba(0,0,0,.45)); }
 .pages { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
-.page-c { position: relative; padding: clamp(1.1rem, 3vw, 2.6rem) clamp(1.1rem, 3.4vw, 3.1rem) clamp(1.6rem, 3vw, 2.6rem); color: var(--encre); overflow: hidden; isolation: isolate; }
+.page-c { position: relative; padding: 40px 36px 34px; color: var(--encre); overflow: hidden; isolation: isolate; }
 .page-c::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--grain), var(--fibres),
     var(--usure) var(--usure-cote, right) top / 200% 100% no-repeat,
@@ -46,8 +51,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   -1px 1px 0 #e2d2ae, -2px 2px 0 #cdb88d, -3px 3px 0 #e0cfa8, -4px 4px 0 #c4ad80, -5px 5px 0 #dccaa0, -6px 6px 0 #b89f72; }
 .droite { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.7), inset 3px 0 4px -2px rgba(0,0,0,.4),
   1px 1px 0 #e2d2ae, 2px 2px 0 #cdb88d, 3px 3px 0 #e0cfa8, 4px 4px 0 #c4ad80, 5px 5px 0 #dccaa0, 6px 6px 0 #b89f72; }
-.folio-bas { position: absolute; bottom: clamp(.6rem, 1.4vw, 1.1rem); font-family: var(--f-main); font-size: clamp(.9rem, 1.6vw, 1.15rem); color: var(--encre-pale); }
-.gauche .folio-bas { left: clamp(1rem, 3vw, 2.4rem); } .droite .folio-bas { right: clamp(1rem, 3vw, 2.4rem); }
+.folio-bas { position: absolute; bottom: 12px; font-family: var(--f-main); font-size: 1.15rem; color: var(--encre-pale); }
+.gauche .folio-bas { left: 34px; } .droite .folio-bas { right: 34px; }
 
 /* Le signet de tissu, glissé au creux du carnet */
 .signet { position: absolute; left: calc(50% + 10px); top: -18px; width: 13px; height: calc(100% + 64px); z-index: 4; pointer-events: none;
@@ -69,9 +74,9 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .couverture .dos-cuir::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 17px; background: linear-gradient(90deg, rgba(255,220,170,.07), rgba(0,0,0,.45)); }
 .dos-cuir > .gauche { position: absolute; top: 16px; bottom: 18px; left: 18px; right: 0; text-align: left; }
 .couverture, .plateau { will-change: transform; }
-.embleme { width: min(63%, 50vh); max-width: none; color: #c79c52; filter: drop-shadow(0 1px 0 rgba(255,220,160,.25)) drop-shadow(0 -1px 0 rgba(0,0,0,.6)); }
-.couverture .titre-cuir { margin-top: 1.2rem; font-family: var(--f-titre); font-size: clamp(1.8rem, 5vw, 3.6rem); color: transparent; background: linear-gradient(180deg, #f1d290, #a5722b); -webkit-background-clip: text; background-clip: text; letter-spacing: .05em; }
-.couverture .sous-cuir { font-family: var(--f-ui); font-size: clamp(.55rem, 1.2vw, .75rem); letter-spacing: .38em; text-transform: uppercase; color: #b58d4d; margin-top: .3rem; }
+.embleme { width: 63%; max-width: none; color: #c79c52; filter: drop-shadow(0 1px 0 rgba(255,220,160,.25)) drop-shadow(0 -1px 0 rgba(0,0,0,.6)); }
+.couverture .titre-cuir { margin-top: 1.2rem; font-family: var(--f-titre); font-size: 3.6rem; color: transparent; background: linear-gradient(180deg, #f1d290, #a5722b); -webkit-background-clip: text; background-clip: text; letter-spacing: .05em; }
+.couverture .sous-cuir { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .38em; text-transform: uppercase; color: #b58d4d; margin-top: .3rem; }
 .couverture .sangle { position: absolute; right: -4px; top: 44%; width: 16%; height: 11%; background: var(--grain), linear-gradient(180deg, #46260f, #24130a); border-radius: 5px 0 0 5px; box-shadow: 0 3px 6px rgba(0,0,0,.6); }
 .couverture .sangle::after { content: ""; position: absolute; left: 22%; top: 30%; width: 22%; height: 40%; border-radius: 3px; background: linear-gradient(180deg, #e0b766, #8a6224); }
 
@@ -89,36 +94,36 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 @keyframes ecrire { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
 
 /* Page de gauche : l'entrée du jour */
-.entree-date { margin: 0; font-family: var(--f-main); font-size: clamp(1rem, 1.9vw, 1.3rem); color: var(--encre-pale); }
-.gauche h1 { font-family: var(--f-recit); font-style: italic; font-weight: 400; color: var(--encre); font-size: clamp(2.3rem, 6.2vw, 4.6rem); line-height: .95; margin: .25rem 0 .1rem; letter-spacing: -.01em; }
-.devise { margin: 0 0 1rem; font-family: var(--f-main); font-size: clamp(1rem, 2vw, 1.35rem); color: var(--encre-bleue); }
-.note-main { margin: 0 0 .55rem; font-family: var(--f-main); font-size: clamp(1.1rem, 2.1vw, 1.5rem); line-height: 1.2; color: var(--encre); }
+.entree-date { margin: 0; font-family: var(--f-main); font-size: 1.3rem; color: var(--encre-pale); }
+.gauche h1 { font-family: var(--f-recit); font-style: italic; font-weight: 400; color: var(--encre); font-size: 4.2rem; line-height: .95; margin: .25rem 0 .1rem; letter-spacing: -.01em; }
+.devise { margin: 0 0 1rem; font-family: var(--f-main); font-size: 1.3rem; color: var(--encre-bleue); }
+.note-main { margin: 0 0 .55rem; font-family: var(--f-main); font-size: 1.45rem; line-height: 1.2; color: var(--encre); }
 .note-main .etiquette { color: var(--encre-pale); }
 .note-main a { color: var(--encre); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(47,33,20,.45); }
 .actions { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .9rem; align-items: center; }
-.actions a, .actions .bouton-notes { font-family: var(--f-main); font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
+.actions a, .actions .bouton-notes { font-family: var(--f-main); font-size: 1.4rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
   background: none; box-shadow: none; padding: 0; border: 0; border-bottom: 1.5px solid currentColor; border-radius: 0; text-decoration: none; display: inline-flex; gap: .35rem; align-items: center; }
 .actions .prendre-notes { margin: 0; }
 .croquis { position: absolute; right: 5%; bottom: 6%; width: 30%; max-width: 190px; color: var(--encre); opacity: .55; pointer-events: none; }
 .croquis .legende { font-family: "Caveat", cursive; font-size: 15px; fill: var(--encre-bleue); stroke: none; }
 
 /* Page de gauche : la dernière fois, et ce qu'il ne faut pas oublier */
-.bloc-note { margin-top: clamp(.8rem, 2vw, 1.4rem); max-width: 30rem; position: relative; z-index: 1; }
-.etiquette-main { margin: 0 0 .15rem; font-family: var(--f-main); font-weight: 700; font-size: clamp(1.1rem, 2vw, 1.45rem); color: var(--encre-rouge); }
-.extrait { margin: 0; font-family: var(--f-recit); font-size: clamp(.9rem, 1.45vw, 1.05rem); line-height: 1.45; color: var(--encre);
+.bloc-note { margin-top: 1.4rem; max-width: 30rem; position: relative; z-index: 1; }
+.etiquette-main { margin: 0 0 .15rem; font-family: var(--f-main); font-weight: 700; font-size: 1.45rem; color: var(--encre-rouge); }
+.extrait { margin: 0; font-family: var(--f-recit); font-size: 1.05rem; line-height: 1.45; color: var(--encre);
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.suite { font-family: var(--f-main); font-size: clamp(1rem, 1.7vw, 1.2rem); color: var(--encre-bleue); }
+.suite { font-family: var(--f-main); font-size: 1.2rem; color: var(--encre-bleue); }
 .a-faire { list-style: none; margin: .1rem 0 0; padding: 0; }
-.a-faire li { position: relative; padding-left: 1.5rem; font-family: var(--f-main); font-size: clamp(1rem, 1.8vw, 1.3rem); line-height: 1.25; margin-bottom: .2rem; }
+.a-faire li { position: relative; padding-left: 1.5rem; font-family: var(--f-main); font-size: 1.3rem; line-height: 1.25; margin-bottom: .2rem; }
 .a-faire li::before { content: ""; position: absolute; left: 0; top: .3em; width: .8em; height: .8em; border: 1.5px solid var(--encre); border-radius: 2px 1px 3px 1px; }
 .a-faire .jour { color: var(--encre-bleue); margin-right: .3rem; }
 :root { --encre-rouge: #8e2a1c; }
 /* Page de droite : le sommaire, écrit à la main */
-.droite h2 { font-family: var(--f-recit); font-style: italic; font-weight: 400; color: var(--encre); font-size: clamp(1.5rem, 3.2vw, 2.3rem); margin: 0 0 .5rem; }
+.droite h2 { font-family: var(--f-recit); font-style: italic; font-weight: 400; color: var(--encre); font-size: 2.3rem; margin: 0 0 .5rem; }
 .droite h2::after { content: ""; display: block; width: 46%; height: 6px; margin-top: .15rem;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'><path d='M2 4 C40 1 80 5 120 3 S180 2 198 4' fill='none' stroke='%232f2114' stroke-width='1.4' stroke-linecap='round'/></svg>") no-repeat center / 100% 100%; opacity: .7; }
 .sommaire { list-style: none; margin: 0; padding: 0; }
-.sommaire a, .sommaire .indispo { display: flex; align-items: baseline; gap: .35rem; padding: clamp(.02rem, .3vw, .2rem) 0; color: var(--encre); text-decoration: none; font-family: var(--f-main); font-size: clamp(1.15rem, 2.35vw, 1.65rem); line-height: 1.2; }
+.sommaire a, .sommaire .indispo { display: flex; align-items: baseline; gap: .35rem; padding: .2rem 0; color: var(--encre); text-decoration: none; font-family: var(--f-main); font-size: 1.6rem; line-height: 1.2; }
 .sommaire a:hover .nom, .sommaire a:focus-visible .nom { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .sommaire a:focus-visible { outline: none; }
 .sommaire .points { flex: 1; border-bottom: 2px dotted rgba(47,33,20,.32); transform: translateY(-.32em); min-width: .8rem; }
@@ -133,8 +138,11 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .gauche-vue { border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.7), -1px 1px 0 #e2d2ae, -2px 2px 0 #cdb88d, -3px 3px 0 #e0cfa8, -4px 4px 0 #c4ad80, -5px 5px 0 #dccaa0, -6px 6px 0 #b89f72; }
 .droite-vue { border-radius: 2px 4px 6px 2px; box-shadow: inset 42px 0 46px -30px rgba(70,40,12,.7), 1px 1px 0 #e2d2ae, 2px 2px 0 #cdb88d, 3px 3px 0 #e0cfa8, 4px 4px 0 #c4ad80, 5px 5px 0 #dccaa0, 6px 6px 0 #b89f72; }
 .reserve { position: fixed; left: -12000px; top: 0; width: 3000px; height: 2000px; visibility: hidden; pointer-events: none; }
-.instantane { position: absolute; left: clamp(1rem, 3vw, 2.6rem); top: clamp(1rem, 2.6vw, 2.2rem); container-type: inline-size; overflow: hidden; }
-.vue iframe, .etendue iframe { position: absolute; inset: clamp(1rem, 2.6vw, 2.2rem) clamp(1rem, 3vw, 2.6rem) clamp(.6rem, 1.4vw, 1rem); width: calc(100% - 2 * clamp(1rem, 3vw, 2.6rem)); height: calc(100% - clamp(1rem, 2.6vw, 2.2rem) - clamp(.6rem, 1.4vw, 1rem)); border: 0; background: transparent; }
+/* La rubrique écrite sur la double page : toujours 812 × 720 (deux colonnes de 378 et une gouttière de 56, voir carnet.css) */
+.instantane { position: absolute; left: 34px; top: 40px; container-type: inline-size; overflow: hidden; }
+.vue iframe, .etendue iframe { position: absolute; left: 34px; top: 40px; width: 812px; height: 720px; border: 0; background: transparent; }
+/* Une rubrique qui défile (non paginée), sur téléphone : sur la largeur d'une seule page */
+.vue iframe.seule { width: 378px; }
 .chargement { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); font-family: var(--f-main); font-size: 1.4rem; color: var(--encre-pale); }
 
 /* Le feuillet qui tourne d'un marque-page à l'autre */
@@ -146,7 +154,7 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .feuillet .verso { transform: rotateY(180deg); border-radius: 4px 2px 2px 6px; box-shadow: inset -42px 0 46px -30px rgba(70,40,12,.6); }
 .feuillet.vers-gauche { display: block; animation: tourne-g .7s cubic-bezier(.45,.05,.3,1) both; }
 .feuillet.vers-droite { display: block; animation: tourne-d .7s cubic-bezier(.45,.05,.3,1) both; }
-.titre-passe { position: absolute; left: 12%; top: 9%; font-family: var(--f-recit); font-style: italic; font-size: clamp(1.4rem, 3vw, 2.4rem); color: var(--encre); opacity: .85; }
+.titre-passe { position: absolute; left: 12%; top: 9%; font-family: var(--f-recit); font-style: italic; font-size: 2.3rem; color: var(--encre); opacity: .85; }
 .etendue { position: absolute; top: 0; bottom: 0; width: 200%; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
 .recto .etendue { left: -100%; } .verso .etendue { left: 0; }
 .etendue > .page-c { grid-row: 1; } .etendue > .gauche { grid-column: 1; } .etendue > .droite { grid-column: 2; }
@@ -166,7 +174,7 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 @media (max-width: 1180px) { .onglets .onglet::before { display: none; } }
 .onglet.actif { transform: translateX(9px); background: linear-gradient(90deg, #f3e7c8, #fffaf0); font-weight: 700; }
 .onglets-bas { position: absolute; left: 8%; bottom: -18px; transform: translateY(100%); display: flex; gap: 6px; z-index: 1; flex-wrap: wrap; max-width: 84%; }
-.onglets-bas .onglet { border-left: 0; border-top: 5px solid var(--c, #7a2e2e); border-radius: 0 0 4px 4px; font-size: clamp(.85rem, 1.3vw, 1rem); min-width: 0; }
+.onglets-bas .onglet { border-left: 0; border-top: 5px solid var(--c, #7a2e2e); border-radius: 0 0 4px 4px; font-size: .95rem; min-width: 0; }
 .onglets-bas .onglet:hover { transform: translateY(3px); }
 
 /* La rune gravée de chaque marque-page : un motif discret, toujours visible */
@@ -177,14 +185,14 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .onglets { position: absolute; right: -18px; top: 7%; display: flex; flex-direction: column; gap: 5px; transform: translateX(calc(100% - 3.2rem)); }
 .onglets .onglet { width: 13.8rem; max-width: none; padding: .34rem .9rem .34rem 4rem; border-left: 0; border-right: 0; border-radius: 0 6px 6px 0; position: relative;
   box-shadow: 1px 2px 3px rgba(0,0,0,.3), inset 5px 0 6px -5px rgba(0,0,0,.18); }
-.onglet { display: block; padding: .35rem .7rem .35rem .55rem; min-width: 5.5rem; max-width: 10rem; text-decoration: none; color: var(--encre); font-family: var(--f-main); font-size: clamp(.95rem, 1.5vw, 1.15rem); line-height: 1.1;
+.onglet { display: block; padding: .35rem .7rem .35rem .55rem; min-width: 5.5rem; max-width: 10rem; text-decoration: none; color: var(--encre); font-family: var(--f-main); font-size: 1.1rem; line-height: 1.1;
   background: linear-gradient(90deg, #eadbb7, #f8f0dc); border-left: 5px solid var(--c, #7a2e2e); border-radius: 0 4px 4px 0; box-shadow: 1px 2px 3px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .onglet.principal { --c: #a2742b; font-weight: 700; }
 .onglet:hover, .onglet:focus-visible { outline: none; transform: translateX(3px); }
 
 .passer { position: absolute; left: 50%; bottom: -3rem; transform: translateX(-50%); font-family: var(--f-ui); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cendre); background: none; border: 0; cursor: pointer; display: none; }
 .premiere .passer { display: block; }
-.remplissage { margin-top: 1.4rem; font-family: var(--f-main); font-size: clamp(1rem, 1.8vw, 1.3rem); color: #c9a25a; }
+.remplissage { margin-top: 1.4rem; font-family: var(--f-main); font-size: 1.3rem; color: #c9a25a; }
 .remplissage.bas { position: absolute; left: 50%; bottom: -3.2rem; transform: translateX(-50%); margin: 0; white-space: nowrap; }
 .premiere .remplissage.bas, .tout-pret .remplissage { display: none; }
 
@@ -202,69 +210,35 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
   .onglets .onglet .rune-onglet { position: static; transform: none; margin-right: .3rem; }
   .onglets .onglet:has(.rune-onglet) { padding-left: .5rem; }
   .table { padding-top: 130px; }
-  .livre { width: min(100%, 68rem, calc((100vh - 170px) * 1.46)); margin-right: 0; }
+  .livre { width: min(100%, 68rem, calc((100vh - 170px) * 880 / 786)); margin-right: 0; }
 }
-/* Petit écran : une page sous l'autre, la couverture se soulève vers le haut */
-/* Petit écran : la feuille se soulève, passe par-dessus les anneaux et redescend DERRIÈRE le carnet (qui la cache). */
-@keyframes tourne-haut { 0% { transform: translateZ(0) rotateX(0deg); } 50% { transform: translateZ(-4px) rotateX(180deg); } 100% { transform: translateZ(-40px) rotateX(360deg); } }
-@keyframes tourne-bas { 0% { transform: translateZ(-40px) rotateX(360deg); } 50% { transform: translateZ(-4px) rotateX(180deg); } 100% { transform: translateZ(0) rotateX(0deg); } }
-/* La spirale (petit écran seulement) : un fil d'acier fin qui passe par des trous percés dans la page */
-.anneaux { display: none; position: absolute; left: 2.5%; right: 2.5%; top: -12px; height: 34px; z-index: 12; pointer-events: none;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='34' viewBox='0 0 26 34'><defs><linearGradient id='m' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23565350'/><stop offset='.45' stop-color='%23d9d6d0'/><stop offset='.7' stop-color='%23888480'/><stop offset='1' stop-color='%233c3936'/></linearGradient><radialGradient id='t' cx='.45' cy='.4' r='.6'><stop offset='0' stop-color='%23080503'/><stop offset='.8' stop-color='%23241810'/><stop offset='1' stop-color='%236a5236' stop-opacity='.6'/></radialGradient></defs><ellipse cx='13' cy='25' rx='3.6' ry='3.9' fill='url(%23t)'/><path d='M12.2 26 C9.6 19 9.4 6.5 13.6 4.6 C17.6 3 19.4 8 18 12.6' fill='none' stroke='%23000' stroke-opacity='.35' stroke-width='3.4' stroke-linecap='round' transform='translate(.6 .9)'/><path d='M12.2 26 C9.6 19 9.4 6.5 13.6 4.6 C17.6 3 19.4 8 18 12.6' fill='none' stroke='url(%23m)' stroke-width='2.6' stroke-linecap='round'/><path d='M11.4 20 C10.6 14 11 8 13.4 6.2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='.7' stroke-linecap='round'/></svg>") repeat-x 0 0 / 26px 34px; }
-.anneaux i { display: none; }
 .onglet .court { display: none; }
+.camera-nav { display: none; }
 @media (max-width: 760px) {
-  /* Petit écran : un carnet à spirale, relié en haut par des anneaux. Les onglets sont sur la tranche droite ;
-     la couverture et les feuilles tournent par le haut et passent derrière le carnet. */
-  .table { padding: 34px 0 0 10px; align-items: flex-start; }
-  .livre { aspect-ratio: auto; perspective: 1500px; width: calc(100% - 46px); margin-right: 0; height: calc(100svh - 64px); min-height: 30rem; }
-  .reliure { inset: -8px -8px -10px -8px; border-radius: 8px; }
-  .reliure::after { display: none; }
-  /* Le signet pend aux anneaux, le long du bord droit du carnet (les onglets sont au-dehors, sur la tranche) */
-  .signet { left: auto; right: 2px; top: -4px; height: 58%; z-index: 11; }
-  .signet .orn-morse { margin-top: 30px; }
-  .anneaux { display: block; }
-  .pages { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .page-vide { display: none; }
-  .pages .gauche { border-radius: 4px 4px 0 0; box-shadow: none; padding-top: 1.8rem; padding-bottom: .3rem; }
-  .pages .droite { border-radius: 0 0 6px 6px; box-shadow: 1px 2px 0 #e2d2ae, 2px 4px 0 #cdb88d, 3px 6px 0 #b89f72; padding-top: .4rem; }
-  .pages .folio-bas, .croquis { display: none; }
-  .vue { grid-template-columns: 1fr; }
-  .vue .page-c + .page-c { display: none; }
-  .vue iframe { top: 1.9rem; }
-  .instantane { top: 1.9rem; }
-  /* Les feuilles : pivot sur le bord haut */
-  .feuillet { left: 0; width: 100%; transform-origin: center top; }
-  .calque { grid-template-columns: 1fr; }   /* une seule page : l'image de l'ancienne page couvre toute la largeur */
-  .feuillet .verso { display: block; transform: rotateX(180deg); border-radius: 6px 6px 4px 4px; box-shadow: 0 -3px 8px rgba(0,0,0,.3); }
-  .feuillet .recto { border-radius: 4px 4px 6px 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-  .feuillet.vers-gauche { animation-name: tourne-haut; }
-  .feuillet.vers-droite { animation-name: tourne-bas; }
-  .feuillet.depart-gauche { transform: translateZ(-40px) rotateX(360deg); }
-  .etendue { width: 100%; left: 0 !important; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .etendue > .page-c { grid-column: 1 !important; grid-row: auto; }
-  .etendue > .gauche { padding-top: 1.8rem; }
-  .onglets-bas { position: static; transform: none; margin-top: 30px; }
-  /* La couverture se rabat par le haut */
-  .couverture { left: -8px; right: -8px; width: auto; top: -8px; bottom: -10px; transform-origin: center top; transform: translateZ(-40px) rotateX(360deg); }
-  .couverture .dos-cuir { display: block; transform: rotateX(180deg); border-radius: 8px; }
-  .couverture .dos-cuir > * { display: none; }
-  .premiere .plateau { transform: none; }
-  .premiere .couverture { transform: translateZ(0) rotateX(0deg); }
-  .ouverture .couverture { transform: translateZ(-40px) rotateX(360deg); transition: transform 1.4s cubic-bezier(.45,.05,.3,1) .2s; }
+  /* Petit écran : le MÊME livre, vu de près. Une « caméra » (translation de .scene, --cam) montre la page de gauche
+     ou celle de droite ; les boutons du bas la déplacent, puis tournent la feuille comme sur ordinateur.
+     Pas de glissement du doigt : les pages ont leurs propres gestes (frotter l'encre, tracer). */
+  .table { padding: 26px 0 0 0; align-items: flex-start; overflow-x: clip; }
+  .livre { width: calc(100vw - 36px); margin: 0; aspect-ratio: 452 / 786; }
   .remplissage.bas { display: none; }
-  /* Les onglets, sur la tranche droite, écrits à la verticale */
-  .onglets { position: absolute; left: auto; right: -8px; top: 3%; bottom: 3%; transform: translateX(100%); flex-direction: column; flex-wrap: nowrap; gap: 3px; max-width: none; }
-  .onglets .onglet { flex: 1 1 0; min-height: 0; width: 34px; padding: .3rem 0; writing-mode: vertical-rl; text-align: center; font-size: .82rem; line-height: 1;
+  .premiere .plateau { transform: none; }   /* la couverture fermée reste à droite : la caméra la regarde */
+  /* Les onglets, hors de la scène (le script les y déplace), sur la tranche droite de l'écran, écrits à la verticale */
+  .onglets { position: absolute; left: auto; right: 0; top: 3%; bottom: 3%; transform: translateX(100%); flex-direction: column; flex-wrap: nowrap; gap: 3px; max-width: none; z-index: 12; }
+  .onglets .onglet { flex: 1 1 0; min-height: 0; width: 32px; padding: .3rem 0; writing-mode: vertical-rl; text-align: center; font-size: .82rem; line-height: 1;
     border: 0; border-left: 4px solid var(--c, #7a2e2e); border-radius: 0 5px 5px 0; box-shadow: 2px 2px 5px rgba(0,0,0,.5); overflow: hidden; white-space: nowrap; text-overflow: clip; }
   .onglets .onglet::before { display: none; }
-  .onglet.actif { transform: translateX(5px); }
+  .onglet.actif { transform: translateX(4px); }
   .onglet .court { display: inline; } .onglet .long { display: none; }
   /* La rune sur la même ligne que le nom, juste avant lui, couchée comme le texte */
   .onglets .onglet .rune-onglet { position: static; display: block; flex: none; width: 8px; height: 10px; margin: 0 0 .25rem 0; transform: rotate(90deg); }
-  /* Le nom et sa rune : centrés sur la longueur de l'onglet, et alignés sur le même axe */
   .onglets .onglet { display: flex; align-items: center; justify-content: center; }
   .onglets .onglet .court { display: block; }
+  /* Les boutons et le numéro de page, posés sur la marge basse de la page regardée */
+  .camera-nav { display: flex; position: absolute; left: 0; right: 0; bottom: 0; z-index: 14; align-items: flex-end; justify-content: space-between; padding: 0 12px 2px 24px; pointer-events: none; }
+  .premiere .camera-nav { visibility: hidden; }
+  .camera-nav button { pointer-events: auto; border: 0; background: none; cursor: pointer; padding: .25rem .3rem; font-family: var(--f-main); font-size: 1.15rem; color: var(--encre-pale); }
+  .camera-nav button[hidden] { visibility: hidden; display: block; }
+  .camera-nav .folio-c { font-family: var(--f-main); font-size: 1rem; color: var(--encre-pale); padding-bottom: .3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
@@ -284,7 +258,7 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .glisse.droite-b, .glisse.gauche-b { height: 17%; width: 38%; }
 .glisse.droite-b { right: 0; } .glisse.gauche-b { left: 0; }
 /* Le titre est écrit sur la partie qui dépasse */
-.glisse .nom { position: absolute; font-family: var(--f-main); font-size: clamp(.8rem, 1.05vw, .98rem); line-height: 1.1; color: var(--encre-doc, #2f2114);
+.glisse .nom { position: absolute; font-family: var(--f-main); font-size: .95rem; line-height: 1.1; color: var(--encre-doc, #2f2114);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .glisse.bas .nom { left: 9px; right: 9px; bottom: 5px; }
 .glisse.haut .nom { left: 9px; right: 9px; top: 5px; }
@@ -314,6 +288,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <body>
 <main class="table">
   <div class="livre" id="livre">
+    <div class="scene" id="scene">
     <div class="plateau">
       <nav class="onglets" id="onglets" aria-label="Marque-pages : les rubriques du carnet"></nav>
       <div class="reliure" aria-hidden="true"></div>
@@ -327,7 +302,6 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
         </section>
       </div>
       <div class="signet" aria-hidden="true" data-morse=".... .- -. -.. --- ..- - ... / -.. .. .- .--. .- ... --- -." data-sens="vertical"></div>
-      <div class="anneaux" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="vue" id="vue" aria-live="polite">
         <div class="page-c gauche-vue" aria-hidden="true"></div><div class="page-c droite-vue" aria-hidden="true"></div>
         <span class="chargement" id="chargement" hidden>…</span>
@@ -386,6 +360,12 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
         </div>
       </div>
     </div>
+    </div>
+    <nav class="camera-nav" id="cameraNav" aria-label="Tourner les pages">
+      <button class="precedente" id="camPrec" type="button">‹ page précédente</button>
+      <span class="folio-c" id="camFolio"></span>
+      <button class="suivante" id="camSuiv" type="button">page suivante ›</button>
+    </nav>
     <button class="passer" id="passer" type="button">Ouvrir le carnet</button>
     <p class="remplissage bas" aria-live="polite">Le carnet se remplit… <span class="compte"></span></p>
   </div>
@@ -403,27 +383,19 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=35"></script>
-<script src="sceaux-lecteur.js?v=35"></script>
-<script src="ornements.js?v=35"></script>
-<script src="trace.js?v=35"></script>
-<script src="traine.js?v=35"></script>
-<script src="encre.js?v=35"></script>
-<script src="reliure.js?v=35"></script>
+<script src="sceaux.js?v=36"></script>
+<script src="sceaux-lecteur.js?v=36"></script>
+<script src="ornements.js?v=36"></script>
+<script src="trace.js?v=36"></script>
+<script src="traine.js?v=36"></script>
+<script src="encre.js?v=36"></script>
+<script src="reliure.js?v=36"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
   const $ = id => document.getElementById(id);
   let signalPret; const pret = new Promise(r => { signalPret = r; });   // toutes les rubriques chargées
 
-  // Petit écran : la page de gauche reprend sa place au-dessus du sommaire
-  const petit = matchMedia('(max-width: 760px)');
-  const placer = () => {
-    const g = document.querySelector('.gauche');
-    if (petit.matches) document.querySelector('.pages').prepend(g);
-    else document.querySelector('.dos-cuir').appendChild(g);
-  };
-  placer(); petit.addEventListener('change', placer);
 
   // L'entrée du jour
   $('dateJeu').textContent = `${H.dateEnJeu}`;
@@ -468,7 +440,9 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   const ouvrir = () => {
     if (!document.body.classList.contains('premiere')) return;
     document.body.classList.replace('premiere', 'ouverture');
-    if (location.hash) depuisAdresse();
+    // Téléphone : la caméra suit la couverture qui s'ouvre vers la gauche, jusqu'à l'entrée du jour
+    if (etroit.matches) camTo(0, calme ? 0 : 1500);
+    if (location.hash) setTimeout(depuisAdresse, etroit.matches && !calme ? 1500 : 0);
   };
   $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) pret.then(ouvrir); });
   $('passer').addEventListener('click', () => pret.then(ouvrir));
@@ -497,7 +471,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '35';
+  const VERSION_RUBRIQUES = '36';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }, { destination: 'La table à calques', page: 'table-calques.html', sansOnglet: true }]);
@@ -556,7 +530,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     compter();
     await Promise.all(rubriques.map(async d => {
       const f = document.createElement('iframe'); f.title = 'Rubrique du carnet : ' + d.destination; f.className = 'cache';
-      f.addEventListener('load', () => { f.dataset.charge = 1; }, { once: true });
+      f.addEventListener('load', () => { f.dataset.charge = 1; habillerCadre(f); }, { once: true });
       f.src = d.page + '?carnet=1&v=' + VERSION_RUBRIQUES; $('vue').appendChild(f); cadres[d.page] = f;
       await Promise.race([ecrite(f), attendre(12000)]);
       faits++; compter();
@@ -572,6 +546,85 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   const lente = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const etroit = matchMedia('(max-width: 760px)');
   let pageCourante = '', cadreCourant = null, occupe = false, enAttente = null;
+
+  // L'échelle et la caméra. Le livre est dessiné à 880 × 786 (.scene) et mis à l'échelle de la place disponible.
+  // Sur téléphone, une page (440 de large) remplit l'écran et la caméra (--cam) montre la page de gauche ou de droite.
+  const scene = $('scene'), livre = $('livre');
+  const LARGEUR = 880, PAGE = 440, MARGE = 6;
+  let cam = 1, finCam = 0;          // téléphone : 0 = page de gauche, 1 = page de droite (à l'arrivée, la couverture fermée)
+  function caler() {
+    const k = etroit.matches ? livre.clientWidth / (PAGE + 2 * MARGE) : livre.clientWidth / LARGEUR;
+    if (!k) return;
+    scene.style.setProperty('--k', k);
+    scene.style.setProperty('--cam', etroit.matches ? (MARGE - PAGE * cam) * k + 'px' : '0px');
+  }
+  function camTo(p, duree = 550) {
+    cam = p;
+    if (!etroit.matches || lente) duree = 0;
+    clearTimeout(finCam);
+    if (duree) { scene.style.setProperty('--duree-cam', duree + 'ms'); scene.classList.add('glisse-cam'); finCam = setTimeout(() => scene.classList.remove('glisse-cam'), duree + 60); }
+    else scene.classList.remove('glisse-cam');
+    caler(); majNav();
+    return attendre(duree);
+  }
+  // Téléphone : les boutons et le folio de la rubrique sont ceux de l'accueil (html.camera les cache dans le cadre) ;
+  // une rubrique qui défile (non paginée) tient sur la largeur d'une seule page (iframe.seule)
+  function habillerCadre(f) {
+    const d = f.contentDocument; if (!d || !d.documentElement) return;
+    d.documentElement.classList.toggle('camera', etroit.matches);
+    f.classList.toggle('seule', etroit.matches && d.documentElement.classList.contains('defile'));
+  }
+  // La position dans une rubrique paginée : double page i sur n (null si elle défile)
+  function etatRubrique(f) {
+    const d = f && f.contentDocument, m = d && d.querySelector('main.page');
+    if (!m || d.documentElement.classList.contains('defile')) return null;
+    const pas = m.clientWidth + (parseFloat(getComputedStyle(m).columnGap) || 0);
+    const max = Math.max(0, m.scrollWidth - m.clientWidth);
+    const n = Math.round(max / pas) + 1;
+    return { i: Math.min(n - 1, Math.round(m.scrollLeft / pas)), n };
+  }
+  function majNav() {
+    if (!etroit.matches) return;
+    const prec = $('camPrec'), suiv = $('camSuiv'), folio = $('camFolio');
+    let k, total;
+    if (!pageCourante) { k = cam + 1; total = 2; }
+    else {
+      const e = etatRubrique(cadreCourant);
+      if (!e) { prec.hidden = suiv.hidden = true; folio.textContent = ''; return; }
+      k = 2 * e.i + cam + 1; total = 2 * e.n;
+    }
+    prec.hidden = k <= 1; suiv.hidden = k >= total;
+    folio.textContent = `page ${k} / ${total}`;
+  }
+  // Téléphone : « page suivante » glisse de la page de gauche à celle de droite ; sur celle de droite, la feuille tourne
+  // (comme sur ordinateur) et la caméra revient sur la page de gauche. L'inverse pour reculer.
+  async function avancer(sens) {
+    if (occupe || document.body.classList.contains('premiere')) return;
+    if (!pageCourante) { if (sens === 'g' && cam === 0) camTo(1); else if (sens === 'd' && cam === 1) camTo(0); return; }
+    const e = etatRubrique(cadreCourant); if (!e) return;
+    if (sens === 'g') { if (cam === 0) camTo(1); else if (e.i < e.n - 1) await tournerPage('g', null, () => camTo(0, 750)); }
+    else { if (cam === 1) camTo(0); else if (e.i > 0) await tournerPage('d', null, () => camTo(1, 750)); }
+    majNav();
+  }
+  $('camPrec').addEventListener('click', () => avancer('d'));
+  $('camSuiv').addEventListener('click', () => avancer('g'));
+  // Les marque-pages : sur le livre (ordinateur), ou sur la tranche droite de l'écran, hors de la caméra (téléphone)
+  const placerOnglets = () => {
+    const o = $('onglets');
+    if (etroit.matches) { if (o.parentNode !== livre) livre.appendChild(o); }
+    else if (o.parentNode === livre) document.querySelector('.plateau').prepend(o);
+    ajusterOnglets();
+  };
+  placerOnglets(); caler(); majNav();
+  new ResizeObserver(() => { scene.classList.remove('glisse-cam'); caler(); }).observe(livre);
+  etroit.addEventListener('change', () => {
+    placerOnglets();
+    Object.values(cadres).forEach(habillerCadre);
+    cam = document.body.classList.contains('premiere') ? 1 : 0;
+    scene.classList.remove('glisse-cam'); caler(); majNav();
+    // les premières pages (pour les feuilles qu'on traverse) sont refaites à la nouvelle taille, sauf la rubrique ouverte
+    setTimeout(() => rubriques.forEach(d => { if (d.page !== pageCourante) preparerPremiere(d.page); }), 400);
+  });
 
   const attendre = ms => new Promise(r => setTimeout(r, ms));
   const charge = f => new Promise(r => { if (f.dataset.charge) r(); else f.addEventListener('load', () => { f.dataset.charge = 1; r(); }, { once: true }); });
@@ -675,9 +728,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
     const e = document.createElement('div'); e.className = 'etendue'; el.appendChild(e);
     if (!page) {
-      const modeles = etroit.matches ? [document.querySelector('.gauche'), document.querySelector('.pages .droite')]
-        : [cote === 'droite' ? document.querySelector('.pages .droite') : document.querySelector('.gauche')];
-      modeles.forEach(modele => {
+      [cote === 'droite' ? document.querySelector('.pages .droite') : document.querySelector('.gauche')].forEach(modele => {
         const c = modele.cloneNode(true); c.removeAttribute('aria-label'); c.removeAttribute('aria-labelledby');
         c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('.ecrit').forEach(x => x.classList.remove('ecrit'));
         e.appendChild(c);
@@ -685,6 +736,8 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     } else if (auDepart) premiere(page, e); else instantane(cadre, e);
   }
   const moitie = c => c === 'gauche' ? 'inset(0 50% 0 0)' : c === 'droite' ? 'inset(0 0 0 50%)' : 'none';
+  // (un cadre sur une seule page, à gauche : il est tout entier dans la moitié gauche)
+  const moitieDe = (f, c) => !f.classList.contains('seule') ? moitie(c) : c === 'droite' ? 'inset(0 0 0 100%)' : 'none';
 
   // Les feuilles : la première est #feuillet, les autres en sont des copies
   function feuillets(n) {
@@ -697,12 +750,10 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
     if (cote === 'gauche') { const t = document.createElement('div'); t.className = 'titre-passe'; t.textContent = titre; el.appendChild(t); }
   }
-  async function animer(liste, sens, avant) {
+  async function animer(liste, sens, avant, pendant) {
     // 1. Les feuilles se posent à leur place de départ (elles couvrent l'ancienne page) ;
     // 2. seulement alors on prépare le dessous (avant) ; 3. on laisse dessiner, puis le mouvement part.
-    const depart = etroit.matches
-      ? (sens === 'g' ? 'translateZ(0) rotateX(0deg)' : 'translateZ(-40px) rotateX(360deg)')
-      : (sens === 'g' ? 'rotateY(0deg)' : 'rotateY(-180deg)');
+    const depart = sens === 'g' ? 'rotateY(0deg)' : 'rotateY(-180deg)';
     liste.forEach(f => { f.style.display = 'block'; f.style.transform = depart; });
     liste.forEach((f, i) => { f.style.zIndex = String(100 - i); });
     liste.forEach(f => f.offsetHeight);
@@ -722,6 +773,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       f.classList.add(sens === 'g' ? 'vers-gauche' : 'vers-droite'); f.style.display = ''; f.style.transform = '';
       setTimeout(() => { f.style.zIndex = String(100 + i); }, i * ecart + duree / 2);   // une fois retournée, elle passe dessus
     });
+    if (pendant) setTimeout(pendant, duree * .25);       // (téléphone : la caméra accompagne la feuille)
     await attendre((liste.length - 1) * ecart + duree + 30);
     liste.forEach(f => { if (f !== feuillet) f.remove(); });
     feuillet.className = 'feuillet'; feuillet.style.zIndex = ''; feuillet.style.animationDelay = '';
@@ -749,36 +801,22 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       else { vue.classList.remove('ouverte'); vue.style.clipPath = ''; }
       cadreCourant = cadre; pageCourante = page;
       document.body.classList.toggle('sur-rubrique', !!page);   // le signet ne marque que la première page
+      if (etroit.matches) { if (cam !== (page ? 0 : 1)) camTo(page ? 0 : 1); else majNav(); }
       if (ancienne && ancienne !== page) setTimeout(() => { if (pageCourante !== ancienne) preparerPremiere(ancienne); }, 400);
       document.title = page ? `Harmonia · ${rubriques.find(x => x.page === page).destination}` : 'Harmonia · Le carnet';
       feuillet.className = 'feuillet'; feuillet.querySelector('.recto').innerHTML = ''; feuillet.querySelector('.verso').innerHTML = '';
       occupe = false;
       if (enAttente) { const [p, a] = enAttente; enAttente = null; afficher(p, a); }
     };
-    // Petit écran : une seule page. En avant, chaque feuille (l'ancienne page, puis celles qu'on traverse) s'en va
-    // vers la gauche et découvre la suivante ; en arrière, les feuilles reviennent et la dernière porte la nouvelle page.
-    async function afficherEtroit() {
-      const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
-      const pageDe = k => k === 0 ? '' : rubriques[k - 1].page;
-      const liste = feuillets(n);
-      await Promise.all(liste.map((f, i) => {
-        const k = sens === 'g' ? a + i : a - i - 1;                   // le sujet porté par cette feuille
-        const recto = f.querySelector('.recto'), dos = f.querySelector('.verso');
-        dos.innerHTML = ''; dos.className = 'verso page-c gauche-vue';      // le dos de la feuille : du papier, vu quand elle passe derrière
-        if (sens === 'g' && i === 0) return face(recto, 'droite', ancienne, ancienCadre);
-        if (sens === 'd' && i === n - 1) return face(recto, 'droite', page, cadre, !ancre);
-        const p = pageDe(k); return face(recto, 'droite', p, p ? cadres[p] : null, true);
-      }));
-      await animer(liste, sens, () => {
-        if (sens === 'g') {           // dessous : déjà la nouvelle page
-          if (ancienCadre) ancienCadre.classList.add('cache');
-          if (cadre) { cadre.style.clipPath = ''; cadre.classList.remove('cache'); vue.classList.add('ouverte'); }
-          else vue.classList.remove('ouverte');
-        }                             // en arrière : l'ancienne reste dessous jusqu'à ce que la dernière feuille se pose
-      });
-    }
     if (lente) { fin(); return; }
-    if (etroit.matches) { await afficherEtroit(); fin(); return; }
+    // Téléphone : la caméra se place d'abord là où la feuille part (en avant : la page de droite ; en arrière : la page
+    // de gauche, ou celle de droite pour revenir au sommaire), puis accompagne la feuille jusqu'à la première page
+    let pendant = null;
+    if (etroit.matches) {
+      const avant = sens === 'g' || !page ? 1 : 0;
+      if (cam !== avant) await camTo(avant, 450);
+      if (sens === 'g' && page) pendant = () => camTo(0, 750);
+    }
 
     // 2. Une feuille par sujet entre l'ancienne page et la nouvelle (Sommaire = 0, puis les rubriques dans l'ordre)
     const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
@@ -800,42 +838,24 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     // la nouvelle page du côté qui se découvre, l'ancienne de l'autre.
     const coteNouveau = sens === 'g' ? 'droite' : 'gauche', coteAncien = sens === 'g' ? 'gauche' : 'droite';
     await animer(liste, sens, () => {
-      if (cadre) { cadre.style.clipPath = moitie(coteNouveau); cadre.classList.remove('cache'); }
-      if (ancienCadre) ancienCadre.style.clipPath = moitie(coteAncien);
+      if (cadre) { cadre.style.clipPath = moitieDe(cadre, coteNouveau); cadre.classList.remove('cache'); }
+      if (ancienCadre) ancienCadre.style.clipPath = moitieDe(ancienCadre, coteAncien);
       vue.style.clipPath = cadre && ancienCadre ? '' : moitie(cadre ? coteNouveau : coteAncien);
       vue.classList.add('ouverte');
-    });
+    }, pendant);
     fin();
   }
   // Tourner une page À L'INTÉRIEUR d'une rubrique (demandé par carnet.js) : même feuillet, mêmes instantanés
-  async function tournerPage(sens, etape) {
+  async function tournerPage(sens, etape, pendant) {
     if (occupe || !cadreCourant) return;
     const f = cadreCourant, d = f.contentDocument, m = d && d.querySelector('main.page');
     if (!m) return;
-    if (etape) return tournerEtape(f, sens, etape);
+    if (etape) return tournerEtape(f, sens, etape, pendant);
     const pas = m.clientWidth + parseFloat(getComputedStyle(m).columnGap || 0);
     const max = Math.max(0, m.scrollWidth - m.clientWidth);
     const cible = Math.max(0, Math.min(max, Math.round(m.scrollLeft / pas) * pas + (sens === 'g' ? pas : -pas)));
     if (Math.abs(cible - m.scrollLeft) < 2) return;
-    if (lente) { m.scrollLeft = cible; relire(f); return; }
-    if (etroit.matches) {
-      occupe = true;
-      const recto = feuillet.querySelector('.recto'), dos = feuillet.querySelector('.verso');
-      dos.innerHTML = ''; dos.className = 'verso page-c gauche-vue';
-      const calque = document.createElement('div'); calque.className = 'calque';
-      calque.innerHTML = '<div class="page-c gauche-vue"></div>'; vue.appendChild(calque);
-      if (sens === 'g') {             // la page actuelle s'en va et découvre la suivante
-        await face(recto, 'droite', pageCourante, f);
-        instantane(f, calque); m.scrollLeft = cible; relire(f);
-        await animer([feuillet], 'g', () => calque.remove());
-      } else {                        // la page précédente revient se poser
-        instantane(f, calque); m.scrollLeft = cible; relire(f);
-        await face(recto, 'droite', pageCourante, f);
-        await animer([feuillet], 'd');
-        calque.remove();
-      }
-      occupe = false; return;
-    }
+    if (lente) { m.scrollLeft = cible; relire(f); if (pendant) pendant(); return; }
     occupe = true;
     const recto = feuillet.querySelector('.recto'), verso = feuillet.querySelector('.verso');
     const ancienne = document.createElement('div'); ancienne.className = 'calque';
@@ -847,26 +867,24 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     ancienne.style.clipPath = '';                         // le calque couvre toute la double page le temps de l'opération
     m.scrollLeft = cible; relire(f);
     await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
-    await animer([feuillet], sens, () => { ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); });
+    await animer([feuillet], sens, () => { ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); }, pendant);
     ancienne.remove();
     occupe = false;
   }
   // Le carnet du scribe : passer des paramètres à l'écriture (et retour) en tournant une vraie page
-  async function tournerEtape(f, sens, etape) {
+  async function tournerEtape(f, sens, etape, pendant) {
     const changer = () => { f.contentWindow.HarmoniaEtape(etape); relire(f); };
-    if (lente) { changer(); return; }
+    if (lente) { changer(); if (pendant) pendant(); return; }
     occupe = true;
     const recto = feuillet.querySelector('.recto'), verso = feuillet.querySelector('.verso');
     const ancienne = document.createElement('div'); ancienne.className = 'calque';
-    ancienne.innerHTML = etroit.matches ? '<div class="page-c gauche-vue"></div>' : '<div class="page-c gauche-vue"></div><div class="page-c droite-vue"></div>';
+    ancienne.innerHTML = '<div class="page-c gauche-vue"></div><div class="page-c droite-vue"></div>';
     vue.appendChild(ancienne);
-    if (etroit.matches) { verso.innerHTML = ''; verso.className = 'verso page-c gauche-vue'; }
-    const avantFace = sens === 'g' ? face(recto, 'droite', pageCourante, f) : (etroit.matches ? null : face(verso, 'gauche', pageCourante, f));
+    const avantFace = sens === 'g' ? face(recto, 'droite', pageCourante, f) : face(verso, 'gauche', pageCourante, f);
     await Promise.all([avantFace, instantane(f, ancienne)]);
     changer(); await attendre(30);
-    if (etroit.matches) { if (sens === 'd') await face(recto, 'droite', pageCourante, f); }
-    else await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
-    await animer([feuillet], sens, () => { ancienne.style.clipPath = etroit.matches ? (sens === 'g' ? 'inset(0 0 100% 0)' : '') : moitie(sens === 'g' ? 'gauche' : 'droite'); });
+    await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
+    await animer([feuillet], sens, () => { ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); }, pendant);
     ancienne.remove(); occupe = false;
   }
   const depuisAdresse = () => {
@@ -879,7 +897,11 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   addEventListener('hashchange', () => { if (!document.body.classList.contains('premiere')) depuisAdresse(); });
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
-    if (e.data.harmonia === 'tourner') { tournerPage(e.data.sens, e.data.etape); return; }
+    if (e.data.harmonia === 'tourner') {
+      if (etroit.matches && !e.data.etape) avancer(e.data.sens);
+      else tournerPage(e.data.sens, e.data.etape, etroit.matches ? () => camTo(0, 750) : null).then(majNav);
+      return;
+    }
     if (e.data.harmonia !== 'ouvrir') return;
     const page = e.data.page === 'index.html' ? '' : e.data.page;
     location.hash = page ? page.replace(/\.html$/, '') + (e.data.ancre ? '/' + e.data.ancre.slice(1) : '') : '';

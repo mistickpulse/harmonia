@@ -5,7 +5,7 @@ html.dans-carnet {
   --encre: #2f2114; --encre-pale: #6a4f33; --encre-bleue: #24425a;
   --parchemin: #2f2114; --cendre: #6a4f33; --laiton: #8a5d1c;
   --f-main: "Caveat", "Segoe Print", "Bradley Hand", cursive;
-  --gouttiere: clamp(56px, 8vw, 96px);
+  --gouttiere: 56px;   /* fixe : la rubrique est toujours dessinée à 812 × 720 (deux pages de 378), voir index.html */
   background: transparent; height: 100%;
 }
 html.dans-carnet body { background: transparent; color: var(--encre); height: 100%; overflow: hidden; min-height: 0; }
@@ -47,7 +47,8 @@ html.dans-carnet .doc { box-shadow: 1px 2px 6px rgba(60,35,10,.35); }
 .tourner.precedente { left: 0; } .tourner.suivante { right: 0; }
 .folio-rubrique { position: fixed; bottom: .2rem; left: 50%; transform: translateX(-50%); font-family: var(--f-main); font-size: 1.1rem; color: var(--encre-pale); pointer-events: none; }
 
-@media (max-width: 640px) { html.dans-carnet main.page { columns: 1; } }
+/* Téléphone : boutons et numéro de page sont ceux de l'accueil, par-dessus la caméra (index.html) */
+html.camera .tourner, html.camera .folio-rubrique { display: none !important; }
 
 /* Boutons et sélecteurs des rubriques : à l'encre, sur le papier */
 html.dans-carnet .bouton-notes { font-family: var(--f-main); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
@@ -91,7 +92,7 @@ html.dans-carnet .onglets a[aria-current] { color: var(--encre-bleue); backgroun
    et les rares objets (billet, reçu) collés avec un morceau de ruban adhésif.
    ================================================================ */
 html.dans-carnet { --main-ui: var(--f-main); --encre-rouge: #8e2a1c; }
-html.dans-carnet body, html.dans-carnet main.page { font-family: "IM Fell English", Georgia, serif; font-size: clamp(1rem, 1.55vw, 1.12rem); line-height: 1.5; }
+html.dans-carnet body, html.dans-carnet main.page { font-family: "IM Fell English", Georgia, serif; font-size: 17px; line-height: 1.5; }
 html.dans-carnet h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
 html.dans-carnet h3 { font-family: var(--f-main) !important; font-size: 1.35rem !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--encre-bleue) !important; font-weight: 700 !important; }
 /* Tout ce qui était en caractères d'interface s'écrit à la main */
@@ -194,12 +195,6 @@ html.dans-carnet .papier table td { border-bottom: 1px dashed rgba(47,33,20,.25)
 html.dans-carnet .marque-paye { font-family: var(--f-main) !important; font-size: 1rem !important; letter-spacing: 0 !important; text-transform: none !important; background: none !important; }
 html.dans-carnet .encours { background: rgba(36,66,90,.07) !important; }
 
-/* Petit écran : le numéro de page au-dessus des boutons, pour qu'ils ne se chevauchent pas */
-@media (max-width: 640px) {
-  .tourner { bottom: 1.5rem; }
-  .folio-rubrique { bottom: .1rem; font-size: 1rem; }
-  html.dans-carnet main.page { padding-bottom: 3.2rem; }
-}
 
 /* Petit écran : le registre de Progression passe en fiches ; un seul trait sous chaque ligne (pas sous chaque case) */
 @media (max-width: 560px) {
