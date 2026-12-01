@@ -246,6 +246,8 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .or { color: #a87a26; text-shadow: 0 .5px 0 rgba(255,230,170,.55), 0 -.5px 0 rgba(60,35,10,.35); }
 .fleuron, .etoile { display: inline-block; vertical-align: middle; line-height: 0; }
 .fleuron svg { width: 2.4rem; height: 2.4rem; }
+.rosace { display: inline-block; vertical-align: middle; line-height: 0; }
+.rosace svg { width: 1.9rem; height: 1.9rem; }
 .etoile svg { width: 1.7rem; height: 1.2rem; }
 .frise-morse { display: block; line-height: 0; margin: .6rem auto; text-align: center; color: #a87a26; }
 .frise-morse svg { height: .8rem; width: auto; max-width: 100%; }

@@ -32,3 +32,10 @@ test('morse : points et tirets, rien d’autre', () => {
   assert.ok(!/[A-Z]{2}/.test(O.svgMorse('-.-. .... .. ..-. ..-. .-. . ...').replace(/<[^>]*>/g, '')));
 });
 test('empreinte : un SVG', () => { assert.ok(O.svgEmpreinte().startsWith('<svg')); });
+
+test('rosace : une perle pleine, aucune ou toutes', () => {
+  for (let i = 1; i <= 9; i++) { const r = O.svgRosace(i); assert.equal(compter(r, 'perle pleine'), 1); assert.equal(compter(r, 'perle'), 8); }
+  assert.equal(compter(O.svgRosace(0), 'perle pleine'), 0); assert.equal(compter(O.svgRosace(0), 'perle'), 9);
+  assert.equal(compter(O.svgRosace(10), 'perle pleine'), 9);
+  assert.throws(() => O.svgRosace(11)); assert.throws(() => O.svgRosace(-1)); assert.throws(() => O.svgRosace(2.5));
+});

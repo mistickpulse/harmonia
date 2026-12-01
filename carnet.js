@@ -3,6 +3,7 @@
    Une rubrique peut demander un autre rangement : <html data-carnet="defile"> (défilement vertical, pour les pages
    interactives) ou <html data-carnet="une-page"> (une seule colonne). */
 (() => {
+  const ICI = (document.currentScript && document.currentScript.src) || location.href;   // l'adresse de carnet.js
   const dansCadre = window.self !== window.top;
   const dansLeCarnet = dansCadre || /[?&]carnet\b/.test(location.search);
   // L'encre cachée ne doit JAMAIS se voir avant ses scripts : règles posées tout de suite, avant que la page soit lue.
@@ -17,7 +18,7 @@
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
   const VERSION = '18';   // la même pour carnet.css et les petits scripts du carnet (cache)
-  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=' + VERSION;
+  const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = new URL('carnet.css', ICI).href + '?v=' + VERSION;
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
   police.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
@@ -56,7 +57,10 @@
 
   // Les effets du carnet : ornements, traînée de paillettes, encre qui se réchauffe, figures tracées.
   // Les scripts sont chargés dans l'ordre (async = false), puis branchés une fois la page lue.
-  const EFFETS = ['sceaux.js', 'sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'encre.js'];
+  // Les scripts sont pris à côté de carnet.js ; une page d'essai peut demander d'autres sceaux (<html data-sceaux="…">)
+  const BASE = new URL('.', ICI);
+  const EFFETS = [html.dataset.sceaux ? new URL(html.dataset.sceaux, location.href).href : new URL('sceaux.js', BASE).href]
+    .concat(['sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'encre.js'].map(f => new URL(f, BASE).href));
   const effetsCharges = Promise.all(EFFETS.map(f => new Promise(r => {
     const s = document.createElement('script'); s.src = f + '?v=' + VERSION; s.async = false;
     s.onload = r; s.onerror = () => { console.warn('Carnet : ' + f + ' introuvable'); r(); };

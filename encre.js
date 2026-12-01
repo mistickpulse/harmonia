@@ -9,11 +9,34 @@
   const REFROIDIT = 0.35;      // puis perd 35 % de sa chaleur par seconde
   const CHAMP = 'input, textarea, select, [contenteditable], [contenteditable] *';
 
+  // Une annotation écrite (data-texte, brouillée comme la phrase cachée) n'est jamais du texte dans la page :
+  // elle est peinte à la plume sur un canevas, à l'intérieur de l'encre.
+  function ecrire(e) {
+    const doc = e.ownerDocument, win = doc.defaultView;
+    const dec = win.HarmoniaTraine && win.HarmoniaTraine.decoder;
+    let texte = ''; try { texte = dec ? dec(e.dataset.texte) : ''; } catch (err) { texte = ''; }
+    e.removeAttribute('data-texte');
+    const toile = doc.createElement('canvas'); e.appendChild(toile);
+    const peindre = () => {
+      const cs = win.getComputedStyle(e), taille = parseFloat(cs.fontSize) || 18;
+      const police = `${cs.fontStyle} 600 ${taille}px ${e.dataset.police || '"Caveat", cursive'}`;
+      const ctx = toile.getContext('2d'); ctx.font = police;
+      const lignes = texte.split('\n'), haut = taille * 1.15;
+      const w = Math.ceil(Math.max(...lignes.map(l => ctx.measureText(l).width)) + 4), h = Math.ceil(haut * lignes.length + 4);
+      const dpr = Math.min(2, win.devicePixelRatio || 1);
+      toile.width = w * dpr; toile.height = h * dpr; toile.style.width = w + 'px'; toile.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = police; ctx.fillStyle = e.dataset.couleur || '#24425a'; ctx.textBaseline = 'top';
+      lignes.forEach((l, i) => ctx.fillText(l, 2, 2 + i * haut));
+    };
+    peindre(); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(peindre);
+  }
+
   function preparer(zone) {
     const win = zone.ownerDocument.defaultView;
     zone.querySelectorAll('.encre:not([data-prete])').forEach(e => {
       e.dataset.prete = '1'; e.setAttribute('aria-hidden', 'true');
       const p = e.parentElement; if (p && win.getComputedStyle(p).position === 'static') p.style.position = 'relative';
+      if (e.dataset.texte) ecrire(e);
     });
   }
 

@@ -1,6 +1,19 @@
 {
   "enigmes": [
-    { "id": "banc-trace", "reponse": "trace:banc:1-2-3-5-7-8-9", "code": "ESSAICODE1" },
-    { "id": "banc-runes", "reponse": "runes:fil-monde-seance-calendrier", "code": "ESSAICODE2" }
+    {
+      "id": "banc-trace",
+      "reponse": "trace:banc:1-2-3-5-7-8-9",
+      "code": "ESSAICODE1"
+    },
+    {
+      "id": "banc-runes",
+      "reponse": "runes:fil-monde-seance-calendrier",
+      "code": "ESSAICODE2"
+    },
+    {
+      "id": "demo-trace",
+      "reponse": "trace:demo-carnet:1-2-3-5-7-8-9",
+      "code": "ESSAICODE3"
+    }
   ]
 }

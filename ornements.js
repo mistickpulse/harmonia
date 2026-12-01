@@ -1,4 +1,4 @@
-/* Les ornements du carnet, dessinés à l'encre et à l'or : fleurons, étoiles, frises brodées (points et tirets), empreinte.
+/* Les ornements du carnet, dessinés à l'encre et à l'or : fleurons, étoiles, rosaces, frises brodées (points et tirets), empreinte.
    Ce ne sont que des dessins : aucun texte lisible. Module UMD : window.HarmoniaOrnements dans le navigateur, module.exports dans Node. */
 (function (racine, fabrique) {
   const m = fabrique();
@@ -71,6 +71,19 @@
     return s + '</g></svg>';
   }
 
+  // Rosace à neuf perles (3×3) : une perle pleine (1 à 9, ligne par ligne) ; 0 = aucune, 10 = toutes (leurres)
+  function svgRosace(perle) {
+    entier(perle, 0, 10, 'perle');
+    let s = `<svg class="orn-rosace" viewBox="-15 -15 30 30" width="30" height="30" aria-hidden="true" focusable="false">`
+      + `<circle r="14" fill="none" stroke="${OR}" stroke-width=".8" stroke-opacity=".8"/>`
+      + `<circle r="11.5" fill="none" stroke="${ENCRE}" stroke-width=".4" stroke-opacity=".35" stroke-dasharray="1 1.6"/>`;
+    for (let i = 1; i <= 9; i++) {
+      const x = ((i - 1) % 3 - 1) * 6.2, y = (Math.floor((i - 1) / 3) - 1) * 6.2, pleine = perle === 10 || perle === i;
+      s += `<circle class="${pleine ? 'perle pleine' : 'perle'}" cx="${r2(x)}" cy="${r2(y)}" r="2.1" fill="${pleine ? OR : 'none'}" stroke="${pleine ? ENCRE : OR}" stroke-width="${pleine ? .6 : .8}" stroke-opacity=".85"/>`;
+    }
+    return s + '</svg>';
+  }
+
   // Remplace les marques posées dans une page par leurs dessins
   function ornerDocument(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null); if (!doc) return;
@@ -78,6 +91,7 @@
     const paire = v => String(v).split(',').map(n => parseInt(n, 10));
     doc.querySelectorAll('[data-fleuron]:not([data-orne])').forEach(el => { try { poser(el, svgFleuron(...paire(el.dataset.fleuron))); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-etoile]:not([data-orne])').forEach(el => { try { poser(el, svgEtoile(...paire(el.dataset.etoile))); } catch (e) { console.warn(e); } });
+    doc.querySelectorAll('[data-rosace]:not([data-orne])').forEach(el => { try { poser(el, svgRosace(parseInt(el.dataset.rosace, 10))); el.classList.add('rosace'); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
       try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
     });
@@ -88,5 +102,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, ornerDocument };
 });
