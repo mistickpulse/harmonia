@@ -44,7 +44,9 @@
 </header>
 
 <main class="page">
-  <div style="position: relative; break-inside: avoid;"><div class="frontispice" data-cles="2,1;8,2;1,3;4,4" data-graine="13" style="height: 11rem;"></div><span class="renvoi" style="position: absolute; right: .2rem; top: .2rem; font-size: 1rem;">‡</span></div>
+  <!-- Le frontispice court sur toute la double page (posé par-dessus, en haut) ; deux cales lui gardent sa place en haut de chaque page -->
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: calc(2 * var(--page-l, 378px) + var(--gouttiere, 56px)); height: 11rem; pointer-events: none;"><div class="frontispice" data-cles="2,1;8,2;1,3;4,4" data-graine="13" style="height: 100%; margin: 0;"></div><span class="renvoi" style="position: absolute; right: .2rem; top: .2rem; font-size: 1rem;">‡</span></div>
+  <div class="cale-frontispice" aria-hidden="true" style="height: 11.6rem;"></div>
   <span class="kicker">Page 9</span>
   <h1>Progression</h1>
   <p class="chapeau">Tout ce que le groupe a gagné en plus des stats de base, séance après séance.</p>
@@ -55,6 +57,7 @@
     <ul class="cumul" id="cumul"></ul>
   </section>
 
+  <div class="cale-frontispice" aria-hidden="true" style="break-before: column; height: 11.6rem;"></div>
   <section class="registre" aria-labelledby="titreRegistre">
     <h2 id="titreRegistre">L<span class="or">e</span> registre</h2>
     <table>
