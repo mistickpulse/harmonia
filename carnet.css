@@ -19,7 +19,10 @@ html.dans-carnet b, html.dans-carnet strong { color: var(--encre); font-weight: 
 
 /* La double page : deux colonnes, la gouttière au milieu, défilement horizontal page par page */
 html.dans-carnet main.page {
-  max-width: none; margin: 0; height: 100%; padding: 0 0 2rem;
+  max-width: none; margin: 0; height: 100%; padding: 0 0 2rem; position: relative;
+  /* Une page = une colonne, en px de conception (le cadre fait toujours 812 × 720, padding bas de 2rem compris) :
+     pour dessiner autour de la page k, un élément absolu de --page-l × --page-h décalé de k × (--page-l + --gouttiere) */
+  --page-l: 378px; --page-h: 688px;
   columns: 2; column-gap: var(--gouttiere); column-fill: auto;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
