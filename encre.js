@@ -1,12 +1,9 @@
-/* L'encre qui se réchauffe : on FROTTE le papier (va-et-vient de la souris SANS cliquer, ou du doigt) là où l'encre est
+/* L'encre qui se réchauffe : on FROTTE le papier (va-et-vient de la souris SANS cliquer, ou du doigt) pour réchauffer le doigt ; chaud, il révèle l'encre là où il passe, pendant 2 s. Anciennement : là où l'encre est
    cachée (.encre) ; elle chauffe peu à peu, apparaît, reste un moment, puis refroidit et s'efface.
    Un simple passage ne suffit pas : il faut repasser plusieurs fois au même endroit.
    Sur l'encre, le doigt ne fait pas défiler la page (touch-action: none sur la seule zone de l'encre). */
 (function (racine) {
   const MARGE = 24;            // on chauffe l'encre jusqu'à 24 px autour d'elle
-  const PASSAGES = 3;          // environ 3 allers-retours sur sa longueur pour la révéler entièrement
-  const TENUE = 4000;          // une fois chaude, elle reste visible 4 s
-  const REFROIDIT = 0.35;      // puis perd 35 % de sa chaleur par seconde
   const CHAMP = 'input, textarea, select, [contenteditable], [contenteditable] *';
 
   // Une annotation écrite (data-texte, brouillée comme la phrase cachée) n'est jamais du texte dans la page :
@@ -47,75 +44,58 @@
     preparer(zone);
     new win.MutationObserver(() => preparer(zone)).observe(zone, { childList: true, subtree: true });
 
-    // La lueur chaude sous le pointeur, quand on frotte
+    // Le doigt (ou la souris) se réchauffe en frottant le papier : de petits allers-retours répétés, n'importe où.
+    // Chaud, il révèle l'encre cachée SEULEMENT autour de lui, pendant 2 secondes ; ensuite il refroidit, et il
+    // faut le réchauffer en frottant de nouveau.
     const halo = doc.createElement('div'); halo.className = 'halo-chaleur'; halo.setAttribute('aria-hidden', 'true');
-    halo.style.cssText = 'position:fixed;left:0;top:0;width:90px;height:90px;pointer-events:none;z-index:2147483645;border-radius:50%;'
-      + 'background:radial-gradient(circle, rgba(255,190,110,.30), rgba(255,170,90,.10) 45%, transparent 70%);opacity:0;transition:opacity .5s ease;';
+    halo.style.cssText = 'position:fixed;left:0;top:0;width:96px;height:96px;pointer-events:none;z-index:2147483645;border-radius:50%;'
+      + 'background:radial-gradient(circle, rgba(255,190,110,.32), rgba(255,170,90,.12) 45%, transparent 70%);opacity:0;';
+    const DUREE = 2000, FONDU = 500, RAYON = 46;
+    let dernier = null, chaudJusqua = 0, pos = null, anime = false;
 
-    const chaleur = new Map();   // .encre → { c: 0..1, pleine: instant où elle a été pleine }
-    let dernier = null, anime = false, derniereFrotte = 0;
-
-    const rendre = () => {
-      const t = performance.now();
-      let encore = false;
-      for (const [e, s] of chaleur) {
-        if (s.pleine && t - s.pleine < TENUE) { encore = true; }
-        else if (t - s.touche > 600) s.c = Math.max(0, s.c - REFROIDIT * (t - (s.vu || t)) / 1000);
-        s.vu = t;
-        const o = Math.max(0, Math.min(1, (s.c - .15) / .7));
-        e.style.setProperty('--vu', o.toFixed(3));
-        if (s.c > 0) encore = true; else chaleur.delete(e);
-        if (s.c < 1 && s.pleine && t - s.pleine >= TENUE) s.pleine = 0;
-      }
-      if (t - derniereFrotte > 300) halo.style.opacity = '0';
-      if (encore) win.requestAnimationFrame(rendre); else anime = false;
-    };
-
-    const frotter = (x, y, d) => {
-      let chauffe = false;
+    const peindre = () => {
+      const t = performance.now(), reste = chaudJusqua - t;
+      const o = reste > 0 ? Math.min(1, reste / FONDU) : 0;
       for (const e of zone.querySelectorAll('.encre')) {
-        const b = e.getBoundingClientRect();
-        if (x < b.left - MARGE || x > b.right + MARGE || y < b.top - MARGE || y > b.bottom + MARGE) continue;
-        const s = chaleur.get(e) || { c: 0, pleine: 0, touche: 0 };
-        const longueur = Math.max(60, b.width + b.height + 2 * MARGE);
-        s.c = Math.min(1, s.c + d / (longueur * PASSAGES));
-        s.touche = performance.now();
-        if (s.c >= 1 && !s.pleine) s.pleine = s.touche;
-        chaleur.set(e, s); chauffe = true;
+        if (o > 0 && pos) {
+          const b = e.getBoundingClientRect();
+          const m = `radial-gradient(circle ${RAYON}px at ${(pos.x - b.left).toFixed(1)}px ${(pos.y - b.top).toFixed(1)}px, #000 55%, transparent 100%)`;
+          e.style.webkitMaskImage = m; e.style.maskImage = m; e.style.setProperty('--vu', o.toFixed(3));
+        } else { e.style.webkitMaskImage = ''; e.style.maskImage = ''; e.style.setProperty('--vu', '0'); }
       }
-      if (chauffe) {
-        derniereFrotte = performance.now();
-        if (!halo.isConnected) doc.body.appendChild(halo);
-        halo.style.transform = `translate(${x - 45}px, ${y - 45}px)`; halo.style.opacity = '1';
-        if (!anime) { anime = true; win.requestAnimationFrame(rendre); }
-      }
+      if (pos) { if (!halo.isConnected) doc.body.appendChild(halo); halo.style.transform = `translate(${pos.x - 48}px, ${pos.y - 48}px)`; }
+      halo.style.opacity = (o * .9).toFixed(3);
+      if (o > 0) win.requestAnimationFrame(peindre); else anime = false;
     };
+    const lancer = () => { if (!anime) { anime = true; win.requestAnimationFrame(peindre); } };
+    const dansZone = (x, y) => { const b = zone.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; };
 
-    const surEncre = (x, y) => [...zone.querySelectorAll('.encre')].some(e => { const b = e.getBoundingClientRect(); return x >= b.left - MARGE && x <= b.right + MARGE && y >= b.top - MARGE && y <= b.bottom + MARGE; });
     const bouge = e => {
       if (e.isPrimary === false) return;
       // À la souris, on frotte SANS cliquer : bouton enfoncé, c'est un tracé (trace.js) ou une sélection, pas de chaleur
       if (e.pointerType === 'mouse' && e.buttons) { dernier = null; return; }
       if (e.target && e.target.closest && e.target.closest(CHAMP)) { dernier = null; return; }
       const p = { x: e.clientX, y: e.clientY }, t = performance.now();
+      if (!dansZone(p.x, p.y)) { dernier = null; return; }
+      pos = p;
       if (dernier && dernier.id === e.pointerId) {
         const dx = p.x - dernier.x, dy = p.y - dernier.y, d = Math.hypot(dx, dy);
-        if (d >= 200) { course.x = { sens: 0, ampl: 0 }; course.y = { sens: 0, ampl: 0 }; demiTours.length = 0; }   // un saut : on repart de zéro
+        if (d >= 200) { course.x = { sens: 0, ampl: 0 }; course.y = { sens: 0, ampl: 0 }; demiTours.length = 0; }
         else {
-          // Un vrai frottement : de petits allers-retours (demi-tours de 8 à 140 px) répétés SUR l'encre.
-          // Passer dessus, même plusieurs fois, ou bouger la souris à côté, ne chauffe rien.
+          // un frottement : des demi-tours de 8 à 140 px, au moins trois en moins d'une seconde
           for (const [k, v] of [['x', dx], ['y', dy]]) {
             if (Math.abs(v) < .5) continue;
             const sens = Math.sign(v), c = course[k];
-            if (c.sens && sens !== c.sens && Math.abs(c.ampl) >= 8 && Math.abs(c.ampl) <= 140 && surEncre(p.x, p.y)) demiTours.push(t);
+            if (c.sens && sens !== c.sens && Math.abs(c.ampl) >= 8 && Math.abs(c.ampl) <= 140) demiTours.push(t);
             if (sens !== c.sens) { c.sens = sens; c.ampl = 0; }
             c.ampl += v;
           }
           while (demiTours.length && t - demiTours[0] > 900) demiTours.shift();
-          if (d > 0 && demiTours.length >= 3) frotter(p.x, p.y, d);
+          if (demiTours.length >= 3) chaudJusqua = t + DUREE;   // le doigt (re)chauffe
         }
       }
       dernier = { x: p.x, y: p.y, id: e.pointerId };
+      if (chaudJusqua > t) lancer();
     };
     const course = { x: { sens: 0, ampl: 0 }, y: { sens: 0, ampl: 0 } }, demiTours = [];
     doc.addEventListener('pointermove', bouge, { capture: true, passive: true });
