@@ -7,7 +7,8 @@
 <meta name="description" content="Le site de la campagne Harmonia : le carnet d'aventure du groupe, la dernière séance, le fil d'Ariane, le calendrier, le monde et les handouts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Overpass+Mono:wght@600&display=swap">
+<!-- Les polices ne bloquent pas l'affichage de la couverture (elles arrivent ensuite, display=swap) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Overpass+Mono:wght@600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 <style>
 /* L'accueil : le carnet d'aventure, ouvert sur la table comme celui d'Aelys Vhorian.
@@ -197,7 +198,7 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
 .premiere .passer { display: block; }
 .remplissage { margin-top: 1.4rem; font-family: var(--f-main); font-size: 1.3rem; color: #c9a25a; }
 .remplissage.bas { position: absolute; left: 50%; bottom: -3.2rem; transform: translateX(-50%); margin: 0; white-space: nowrap; }
-.premiere .remplissage.bas, .tout-pret .remplissage { display: none; }
+.remplissage { display: none !important; }   /* (plus rien n'attend le chargement : le carnet s'ouvre tout de suite) */
 
 /* La prière, sous le carnet */
 .priere { width: min(100%, 46rem); margin: 5rem auto 2rem; text-align: center; }
@@ -394,16 +395,14 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   </footer>
 </main>
 <script src="donnees.js"></script>
-<script src="handouts.js"></script>
-<script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=46"></script>
-<script src="sceaux-lecteur.js?v=46"></script>
-<script src="ornements.js?v=46"></script>
-<script src="trace.js?v=46"></script>
-<script src="traine.js?v=46"></script>
-<script src="encre.js?v=46"></script>
-<script src="reliure.js?v=46"></script>
+<script src="sceaux.js?v=47"></script>
+<script src="sceaux-lecteur.js?v=47"></script>
+<script src="ornements.js?v=47"></script>
+<script src="trace.js?v=47"></script>
+<script src="traine.js?v=47"></script>
+<script src="encre.js?v=47"></script>
+<script src="reliure.js?v=47"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -459,8 +458,8 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     if (etroit.matches) camTo(0, calme ? 0 : 1500);
     if (location.hash) setTimeout(depuisAdresse, etroit.matches && !calme ? 1500 : 0);
   };
-  $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) pret.then(ouvrir); });
-  $('passer').addEventListener('click', () => pret.then(ouvrir));
+  $('couverture').addEventListener('click', () => { if (!gesteSurCouverture()) ouvrir(); });
+  $('passer').addEventListener('click', ouvrir);
 
   // Les effets : traînée de paillettes partout, encre sous la main sur la couverture,
   // et sur la couverture FERMÉE, une figure tracée (rubrique « couverture »).
@@ -486,7 +485,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '46';
+  const VERSION_RUBRIQUES = '47';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   // L'ordre de lecture : celui du sommaire, avec une page cachée (sans onglet ni ligne au sommaire) après L'histoire ;
@@ -542,22 +541,47 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   // Le sommaire ouvre aussi les rubriques dans le carnet
   $('sommaire').querySelectorAll('a').forEach(a => a.setAttribute('href', '#' + a.getAttribute('href').replace(/\.html$/, '')));
 
-  // Le grand chargement : toutes les rubriques sont chargées une fois, puis restent ouvertes (cachées)
-  const cadres = {};
-  setTimeout(async () => {   // (après la lecture de tout le script : ecrite, attendre… sont alors définis)
-    let faits = 0;
-    const compter = () => document.querySelectorAll('.compte').forEach(c => { c.textContent = `${faits} / ${rubriques.length}`; });
-    compter();
-    await Promise.all(rubriques.map(async d => {
-      const f = document.createElement('iframe'); f.title = 'Rubrique du carnet : ' + d.destination; f.className = 'cache';
-      f.addEventListener('load', () => { f.dataset.charge = 1; });
-      f.addEventListener('load', () => habillerCadre(f));   // (aussi quand la rubrique se recharge)
-      f.src = d.page + '?carnet=1&v=' + VERSION_RUBRIQUES; $('vue').appendChild(f); cadres[d.page] = f;
+  // Le chargement des rubriques : à la demande et en tâche de fond, sans jamais bloquer l'arrivée. La couverture s'ouvre
+  // tout de suite. Passent devant : la rubrique de l'adresse (ou la première du sommaire), puis les voisines de la page
+  // ouverte (pour les tours préparés) et celle qu'on ouvre ; les autres suivent, deux à la fois, quand le navigateur est
+  // libre. Chaque rubrique chargée reste ouverte, cachée. (tout-pret : toutes les rubriques sont là)
+  const cadres = {}, chargements = {}, enFile = [];
+  let faits = 0, enCours = 0;
+  const auRepos = fn => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200);
+  const estPret = p => !!(cadres[p] && cadres[p].dataset.pret);
+  function charger(page) {
+    if (chargements[page]) return chargements[page];
+    const d = rubriques.find(x => x.page === page); if (!d) return Promise.resolve();
+    const f = document.createElement('iframe'); f.title = 'Rubrique du carnet : ' + d.destination; f.className = 'cache';
+    f.addEventListener('load', () => { f.dataset.charge = 1; });
+    f.addEventListener('load', () => habillerCadre(f));   // (aussi quand la rubrique se recharge)
+    f.src = d.page + '?carnet=1&v=' + VERSION_RUBRIQUES; $('vue').appendChild(f); cadres[page] = f;
+    enCours++;
+    return chargements[page] = (async () => {
       await Promise.race([ecrite(f), attendre(12000)]);
-      faits++; compter();
-    }));
-    for (const d of rubriques) { preparerPremiere(d.page); await attendre(0); }
-    document.body.classList.add('tout-pret'); signalPret(); majNav(); preparerTours();
+      f.dataset.pret = 1; faits++; enCours--;
+      if (faits === rubriques.length) document.body.classList.add('tout-pret');
+      majNav(); preparerTours();
+      auRepos(() => { if (page !== pageCourante) preparerPremiere(page); pomper(); });
+    })();
+  }
+  function pomper() {
+    while (enCours < 2 && enFile.length) { const p = enFile.shift(); if (!chargements[p]) charger(p); }
+  }
+  setTimeout(() => {   // (après la lecture de tout le script : ecrite, attendre… sont alors définis)
+    signalPret();
+    const voulue = decodeURIComponent(location.hash.slice(1)).split('/')[0];
+    const premiere = rubriques.some(d => d.page === voulue + '.html') ? voulue + '.html' : (lecture()[1] || '');
+    if (premiere) charger(premiere);
+    enFile.push(...rubriques.map(d => d.page).filter(p => p !== premiere));
+    const fond = () => auRepos(pomper);
+    if (document.readyState === 'complete') fond(); else addEventListener('load', fond, { once: true });
+    // Les handouts glissés dans le carnet (handouts.js est lourd, et ses codes coûtent du calcul) : une fois au repos
+    const script = src => new Promise(r => { const e = document.createElement('script'); e.src = src; e.onload = e.onerror = r; document.body.appendChild(e); });
+    addEventListener('load', () => setTimeout(() => auRepos(async () => {
+      await script('handouts.js'); await script('coffre.js');
+      if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => liste.filter(h => h.important).forEach(h => glisser(h)));
+    }), 1500), { once: true });
   }, 0);
   const aLaFin = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = m.scrollWidth; m.dispatchEvent(new Event('scroll')); } };
   const auDebut = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = 0; m.scrollTop = 0; m.dispatchEvent(new Event('scroll')); } };
@@ -611,7 +635,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     return etatRubrique(cadreCourant) || { i: 0, n: 1, defile: true };
   }
   // La page voisine dans l'ordre de lecture ('' = l'accueil, null = aucune) ; une page absente (non chargée) est sautée
-  const lisible = p => !p || !!(cadres[p] && cadres[p].contentDocument && cadres[p].contentDocument.querySelector('main.page'));
+  const lisible = p => !p || !estPret(p) || !!cadres[p].contentDocument.querySelector('main.page');   // (pas encore chargée : on verra)
   const lecture = () => [''].concat(rubriques.filter(r => !r.horsLecture).map(r => r.page)).filter(lisible);
   function voisine(page, d) {
     const L = lecture(), i = L.indexOf(page); if (i < 0) return null;
@@ -685,8 +709,11 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   const attendre = ms => new Promise(r => setTimeout(r, ms));
   const charge = f => new Promise(r => { if (f.dataset.charge) r(); else f.addEventListener('load', () => { f.dataset.charge = 1; r(); }, { once: true }); });
   // Une page est « écrite » quand sa taille ne bouge plus (certaines rubriques chargent leurs données après coup)
+  // (on n'attend pas les grosses images : le document lu, puis une taille qui ne bouge plus)
+  const lu = f => new Promise(r => { const t = setInterval(() => { const d = f.contentDocument;
+    if (d && d.readyState !== 'loading' && d.location.href !== 'about:blank') { clearInterval(t); r(); } }, 40); });
   async function ecrite(f) {
-    await charge(f);
+    await Promise.race([charge(f), lu(f).then(() => attendre(300))]);
     let avant = -1;
     for (let t = 0; t < 12; t++) {
       await attendre(120);
@@ -759,7 +786,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     }
   }
   function preparerPremiere(page) {
-    const f = cadres[page]; if (!f || !f.contentDocument) return;
+    const f = cadres[page]; if (!f || !f.contentDocument || !estPret(page)) return;
     auDebut(f);
     const zone = document.createElement('div'); zone.className = 'reserve'; document.body.appendChild(zone);
     const hote = instantane(f, zone); hote.style.left = '0'; hote.style.top = '0';
@@ -853,6 +880,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     $('onglets').querySelectorAll('.onglet').forEach(a => a.classList.toggle('actif', a.dataset.page === page));
 
     // 1. La nouvelle rubrique se charge et s'écrit, cachée
+    if (page && !estPret(page)) { $('chargement').hidden = false; await charger(page); $('chargement').hidden = true; }
     const cadre = page ? cadres[page] : null;
     if (cadre) { if (parLaFin) aLaFin(cadre); else auDebut(cadre); if (ancre) { cadre.contentWindow.location.hash = ancre; await attendre(80); } }
 
@@ -886,7 +914,9 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
     const tour = n === 1 && !ancre ? prendreTour(sens, page, parLaFin) : null;
     const pageDe = k => k === 0 ? '' : rubriques[k - 1].page;
-    const vraie = (el, cote, k) => { const p = pageDe(k); return face(el, cote, p, p ? cadres[p] : null, true); };
+    const vraie = (el, cote, k) => { const p = pageDe(k);   // (une rubrique traversée pas encore chargée : du papier et son titre)
+      if (p && !estPret(p)) return faceTitre(el, cote, rubriques[k - 1].cachee ? '' : rubriques[k - 1].destination);
+      return face(el, cote, p, p ? cadres[p] : null, true); };
     const liste = tour ? [tour.f] : feuillets(n);
     const prets = tour ? [] : liste.map((f, i) => {
       const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
@@ -953,6 +983,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       const v = voisine(pageCourante, avance ? 1 : -1); if (v === null) return null;
       cible = { page: v, i: avance || !v ? 0 : doubles(v) - 1, fin: !avance && !!v };
     }
+    if (cible.page && !estPret(cible.page)) { charger(cible.page); return null; }   // (préparé dès qu'elle est là)
     const actuelle = copieDouble(pageCourante, e.i, true), arrivee = copieDouble(cible.page, cible.i, false);
     const f = feuillet.cloneNode(true); f.removeAttribute('id'); f.classList.add('prete');
     const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
@@ -981,7 +1012,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   function preparerTours(delai = 120) {
     clearTimeout(toursPrevus);
     toursPrevus = setTimeout(() => {
-      if (lente || occupe || document.body.classList.contains('premiere') || !document.body.classList.contains('tout-pret')) return preparerTours(400);
+      if (lente || occupe || document.body.classList.contains('premiere') || (pageCourante && !estPret(pageCourante))) return preparerTours(400);
       if (window.harmoniaSansAvance) { jeterTour('g'); jeterTour('d'); return; }   // (essais : comparer sans préparation)
       const cle = cleEtat();
       for (const sens of ['g', 'd']) {
@@ -1114,7 +1145,8 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     if (volantOuvert) { if (!h.mj) setTimeout(() => { if (!volantOuvert) sortir(h); }, 900); return; }
     const f = cadres['handouts.html'];
     // Carnet encore en train de s'ouvrir ou de tourner ses pages : le document attend son tour
-    if (!f || !f.contentDocument || !f.contentDocument.querySelector('main.page') || occupe || document.body.classList.contains('premiere')) {
+    if (!estPret('handouts.html')) charger('handouts.html');
+    if (!f || !estPret('handouts.html') || !f.contentDocument.querySelector('main.page') || occupe || document.body.classList.contains('premiere')) {
       if ((h.essais = (h.essais || 0) + 1) < 40) setTimeout(() => sortir(h), 400);
       return;
     }
@@ -1187,7 +1219,6 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     });
   }
   window.HarmoniaSortir = sortir;
-  if (window.HarmoniaCoffre) window.HarmoniaCoffre.debloques().then(liste => liste.filter(h => h.important).forEach(h => glisser(h)));
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.harmonia !== 'sortir' || !e.data.h) return;
     sortir(e.data.h);
