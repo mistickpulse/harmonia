@@ -505,6 +505,19 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   };
   marque('Sommaire', '', '#a2742b').classList.add('principal');
   rubriques.filter(d => !d.sansOnglet).forEach((d, k) => marque(d.destination, d.page, COULEURS[k % COULEURS.length]));
+  // Sur téléphone, les onglets sont écrits à la verticale et leur hauteur dépend de l'écran : si un nom (avec sa rune)
+  // ne tient pas, on réduit sa police jusqu'à ce qu'il tienne en entier, plutôt que de le couper.
+  const ajusterOnglets = () => {
+    for (const o of document.querySelectorAll('.onglets .onglet')) {
+      o.style.fontSize = '';
+      if (getComputedStyle(o).writingMode !== 'vertical-rl') continue;
+      let taille = parseFloat(getComputedStyle(o).fontSize);
+      while (o.scrollHeight > o.clientHeight + 1 && taille > 8) { taille -= .5; o.style.fontSize = taille + 'px'; }
+    }
+  };
+  ajusterOnglets();
+  addEventListener('resize', ajusterOnglets);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterOnglets);
 
   // Les marque-pages touchés : après une pause, la suite peut ouvrir un sceau. Une tentative vide l'historique.
   if (window.HarmoniaReliure && window.HarmoniaSceaux) {
