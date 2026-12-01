@@ -257,9 +257,8 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .onglets .onglet::before { display: none; }
   .onglet.actif { transform: translateX(5px); }
   .onglet .court { display: inline; } .onglet .long { display: none; }
-  .onglets .onglet .rune-onglet { position: absolute; left: 3px; top: 5px; margin: 0; width: 8px; height: 11px; transform: rotate(-90deg); }
-  .onglets .onglet:has(.rune-onglet) .court { display: inline-block; transform: translateX(3px); }
-  .onglets .onglet:has(.rune-onglet) { padding: .3rem 0; }
+  /* La rune sur la même ligne que le nom, juste avant lui, couchée comme le texte */
+  .onglets .onglet .rune-onglet { position: static; display: inline-block; width: 8px; height: 10px; margin: 0 0 .15rem 0; vertical-align: middle; transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
