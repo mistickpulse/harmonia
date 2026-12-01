@@ -397,13 +397,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=41"></script>
-<script src="sceaux-lecteur.js?v=41"></script>
-<script src="ornements.js?v=41"></script>
-<script src="trace.js?v=41"></script>
-<script src="traine.js?v=41"></script>
-<script src="encre.js?v=41"></script>
-<script src="reliure.js?v=41"></script>
+<script src="sceaux.js?v=42"></script>
+<script src="sceaux-lecteur.js?v=42"></script>
+<script src="ornements.js?v=42"></script>
+<script src="trace.js?v=42"></script>
+<script src="traine.js?v=42"></script>
+<script src="encre.js?v=42"></script>
+<script src="reliure.js?v=42"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -454,6 +454,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   const ouvrir = () => {
     if (!document.body.classList.contains('premiere')) return;
     document.body.classList.replace('premiere', 'ouverture');
+    preparerTours(1600);
     // Téléphone : la caméra suit la couverture qui s'ouvre vers la gauche, jusqu'à l'entrée du jour
     if (etroit.matches) camTo(0, calme ? 0 : 1500);
     if (location.hash) setTimeout(depuisAdresse, etroit.matches && !calme ? 1500 : 0);
@@ -485,7 +486,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '41';
+  const VERSION_RUBRIQUES = '42';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   // L'ordre de lecture : celui du sommaire, avec une page cachée (sans onglet ni ligne au sommaire) après L'histoire ;
@@ -556,7 +557,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       faits++; compter();
     }));
     for (const d of rubriques) { preparerPremiere(d.page); await attendre(0); }
-    document.body.classList.add('tout-pret'); signalPret(); majNav();
+    document.body.classList.add('tout-pret'); signalPret(); majNav(); preparerTours();
   }, 0);
   const aLaFin = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = m.scrollWidth; m.dispatchEvent(new Event('scroll')); } };
   const auDebut = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = 0; m.scrollTop = 0; m.dispatchEvent(new Event('scroll')); } };
@@ -639,7 +640,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   let empreinte = '';
   setInterval(() => {
     const e = lecture().map(doubles).join(',');
-    if (e !== empreinte) { empreinte = e; majNav(); }
+    if (e !== empreinte) { empreinte = e; versionContenu++; majNav(); preparerTours(); }
   }, 800);
   // « Page suivante » : la page de droite (téléphone : la caméra y glisse), puis la feuille tourne ; à la dernière page
   // d'une rubrique, on passe à la première page de la suivante (et l'inverse pour reculer : dernière page de la précédente)
@@ -676,7 +677,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     placerOnglets();
     Object.values(cadres).forEach(habillerCadre);
     cam = document.body.classList.contains('premiere') ? 1 : 0;
-    scene.classList.remove('glisse-cam'); caler(); majNav();
+    scene.classList.remove('glisse-cam'); caler(); majNav(); versionContenu++; preparerTours(700);
     // les premières pages (pour les feuilles qu'on traverse) sont refaites à la nouvelle taille, sauf la rubrique ouverte
     setTimeout(() => rubriques.forEach(d => { if (d.page !== pageCourante) preparerPremiere(d.page); }), 400);
   });
@@ -805,17 +806,20 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
     if (cote === 'gauche') { const t = document.createElement('div'); t.className = 'titre-passe'; t.textContent = titre; el.appendChild(t); }
   }
-  async function animer(liste, sens, avant, pendant) {
+  async function animer(liste, sens, avant, pendant, deja) {
     // 1. Les feuilles se posent à leur place de départ (elles couvrent l'ancienne page) ;
     // 2. seulement alors on prépare le dessous (avant) ; 3. on laisse dessiner, puis le mouvement part.
+    // (deja : une feuille préparée à l'avance, déjà posée et dessinée : tout se fait dans la même image, sans attente)
     const depart = sens === 'g' ? 'rotateY(0deg)' : 'rotateY(-180deg)';
-    liste.forEach(f => { f.style.display = 'block'; f.style.transform = depart; });
+    liste.forEach(f => { f.style.display = 'block'; f.style.transform = depart; f.style.visibility = ''; });
     liste.forEach((f, i) => { f.style.zIndex = String(100 - i); });
-    liste.forEach(f => f.offsetHeight);
-    liste.forEach(f => f.querySelectorAll('.instantane').forEach(recaler));
-    document.querySelectorAll('.calque .instantane').forEach(recaler);
+    if (!deja) {
+      liste.forEach(f => f.offsetHeight);
+      liste.forEach(f => f.querySelectorAll('.instantane').forEach(recaler));
+      document.querySelectorAll('.calque .instantane').forEach(recaler);
+    }
     if (avant) avant();
-    await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), attendre(150)]);   // (onglet caché : pas d'images)
+    if (!deja) await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), attendre(150)]);   // (onglet caché : pas d'images)
 
     const duree = window.harmoniaRalenti ? 5000 : (liste.length > 1 ? 520 : 680);
     const ecart = liste.length > 1 ? Math.min(150, 1100 / liste.length) : 0;
@@ -856,7 +860,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       if (ancienCadre && ancienCadre !== cadre) { ancienCadre.classList.add('cache'); ancienCadre.style.clipPath = ''; }
       if (cadre) { cadre.classList.remove('cache'); cadre.style.clipPath = ''; vue.style.clipPath = ''; vue.classList.add('ouverte'); }
       else { vue.classList.remove('ouverte'); vue.style.clipPath = ''; }
-      cadreCourant = cadre; pageCourante = page;
+      cadreCourant = cadre; pageCourante = page; suivreContenu();
       document.body.classList.toggle('sur-rubrique', !!page);   // le signet ne marque que la première page
       const c = !page || (parLaFin && etatRubrique(cadre)) ? 1 : 0;   // téléphone : la page de gauche, ou la dernière page
       if (etroit.matches && cam !== c) camTo(c); else majNav();
@@ -878,11 +882,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     }
 
     // 2. Une feuille par sujet entre l'ancienne page et la nouvelle (Sommaire = 0, puis les rubriques dans l'ordre)
+    //    (la rubrique voisine, page par page : la feuille est déjà prête, voir preparerTours)
     const a = rang(ancienne) + 1, b = rang(page) + 1, n = Math.max(1, Math.abs(b - a));
+    const tour = n === 1 && !ancre ? prendreTour(sens, page, parLaFin) : null;
     const pageDe = k => k === 0 ? '' : rubriques[k - 1].page;
     const vraie = (el, cote, k) => { const p = pageDe(k); return face(el, cote, p, p ? cadres[p] : null, true); };
-    const liste = feuillets(n);
-    const prets = liste.map((f, i) => {
+    const liste = tour ? [tour.f] : feuillets(n);
+    const prets = tour ? [] : liste.map((f, i) => {
       const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
       if (sens === 'g') return Promise.all([   // feuille i : la page droite du sujet a+i, la page gauche du sujet a+i+1
         i === 0 ? face(recto, 'droite', ancienne, ancienCadre) : vraie(recto, 'droite', a + i),
@@ -901,9 +907,100 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       if (ancienCadre) ancienCadre.style.clipPath = moitieDe(ancienCadre, coteAncien);
       vue.style.clipPath = cadre && ancienCadre ? '' : moitie(cadre ? coteNouveau : coteAncien);
       vue.classList.add('ouverte');
-    }, pendant);
+    }, pendant, !!tour);
     fin();
+    preparerTours();
   }
+  // Les tours de page préparés à l'avance. Pour la double page affichée, la suivante ET la précédente sont prêtes à
+  // tourner : une feuille déjà remplie (recto et verso) et posée à sa place de départ, invisible, et, pour un tour dans
+  // la même rubrique, le calque de la double page actuelle. Au clic, il n'y a plus qu'à les montrer : la feuille part
+  // dans la même image. La voisine peut être dans la rubrique précédente ou suivante (page cachée comprise) ; rien
+  // avant l'accueil, rien après la dernière page. Refait après chaque tour, et quand une rubrique change.
+  const tours = { g: null, d: null };
+  let toursPrevus = 0, versionContenu = 0;
+  // Une double page d'une rubrique, recopiée et élaguée (rien au-delà d'elle) : { page, html, w, h, defilement }
+  function copieDouble(page, i, courante) {
+    if (!page) return { page: '' };
+    const f = cadres[page], zone = document.createElement('div'); zone.className = 'reserve'; document.body.appendChild(zone);
+    const hote = instantane(f, zone); hote.style.left = '0'; hote.style.top = '0';
+    const main = hote.shadowRoot.querySelector('main.page');
+    if (main && !main.closest('.defile')) {
+      const g = parseFloat(getComputedStyle(main).columnGap) || 0;
+      hote.defilement = [i * (main.clientWidth + g), 0]; recaler(hote);
+      elaguer(main, main.getBoundingClientRect().left + main.clientWidth + g / 2);
+    } else if (!courante) hote.defilement = [0, 0];
+    const c = { page, html: hote.shadowRoot.querySelector('.racine').outerHTML, w: f.clientWidth, h: f.clientHeight, defilement: hote.defilement };
+    zone.remove(); return c;
+  }
+  function poserCopie(c, conteneur) {
+    const hote = document.createElement('div'); hote.className = 'instantane';
+    hote.style.width = c.w + 'px'; hote.style.height = c.h + 'px'; conteneur.appendChild(hote);
+    const ombre = hote.attachShadow({ mode: 'open' }); ombre.adoptedStyleSheets = [styleDe(cadres[c.page])];
+    ombre.innerHTML = c.html; hote.defilement = c.defilement; return hote;
+  }
+  function faceCopie(el, cote, c) {
+    if (!c.page) return face(el, cote, '');
+    el.innerHTML = ''; el.className = (cote === 'droite' ? 'recto droite-vue' : 'verso gauche-vue') + ' page-c';
+    const e = document.createElement('div'); e.className = 'etendue'; el.appendChild(e); poserCopie(c, e);
+  }
+  const cleEtat = () => { const e = etat(); return [pageCourante, e.i, e.n, versionContenu, etroit.matches].join('|'); };
+  function jeterTour(sens) { const t = tours[sens]; if (t) { t.f.remove(); if (t.calque) t.calque.remove(); } tours[sens] = null; }
+  function construireTour(sens) {
+    const e = etat(), avance = sens === 'g';
+    let cible;
+    if (avance ? e.i < e.n - 1 : e.i > 0) cible = { page: pageCourante, i: e.i + (avance ? 1 : -1), dedans: true };
+    else {
+      const v = voisine(pageCourante, avance ? 1 : -1); if (v === null) return null;
+      cible = { page: v, i: avance || !v ? 0 : doubles(v) - 1, fin: !avance && !!v };
+    }
+    const actuelle = copieDouble(pageCourante, e.i, true), arrivee = copieDouble(cible.page, cible.i, false);
+    const f = feuillet.cloneNode(true); f.removeAttribute('id'); f.classList.add('prete');
+    const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
+    faceCopie(avance ? recto : verso, avance ? 'droite' : 'gauche', actuelle);
+    faceCopie(avance ? verso : recto, avance ? 'gauche' : 'droite', arrivee);
+    Object.assign(f.style, { display: 'block', visibility: 'hidden', transform: avance ? 'rotateY(0deg)' : 'rotateY(-180deg)' });
+    feuillet.after(f);
+    let calque = null;
+    if (cible.dedans) {
+      calque = document.createElement('div'); calque.className = 'calque'; calque.style.visibility = 'hidden';
+      calque.innerHTML = '<div class="page-c gauche-vue"></div><div class="page-c droite-vue"></div>';
+      poserCopie(actuelle, calque); vue.appendChild(calque);
+    }
+    f.querySelectorAll('.instantane').forEach(recaler); if (calque) calque.querySelectorAll('.instantane').forEach(recaler);
+    return { cle: cleEtat(), cible, f, calque };
+  }
+  // Le tour prêt dans ce sens, s'il mène bien là où l'on va (sinon : null, et on tourne comme avant)
+  function prendreTour(sens, page, parLaFin, i) {
+    const t = tours[sens]; tours[sens] = null;
+    jeterTour(sens === 'g' ? 'd' : 'g');
+    if (!t) return null;
+    const bon = t.cle === cleEtat() && t.cible.page === page && (i === undefined ? !t.cible.dedans && !!t.cible.fin === !!parLaFin : t.cible.dedans && t.cible.i === i);
+    if (bon) return t;
+    t.f.remove(); if (t.calque) t.calque.remove(); return null;
+  }
+  function preparerTours(delai = 120) {
+    clearTimeout(toursPrevus);
+    toursPrevus = setTimeout(() => {
+      if (lente || occupe || document.body.classList.contains('premiere') || !document.body.classList.contains('tout-pret')) return preparerTours(400);
+      if (window.harmoniaSansAvance) { jeterTour('g'); jeterTour('d'); return; }   // (essais : comparer sans préparation)
+      const cle = cleEtat();
+      for (const sens of ['g', 'd']) {
+        if (tours[sens] && tours[sens].cle === cle) continue;
+        jeterTour(sens);
+        try { tours[sens] = construireTour(sens); } catch (err) { console.warn('Carnet : tour non préparé', err); tours[sens] = null; }
+      }
+    }, delai);
+  }
+  // La rubrique ouverte change (une case cochée, une séance choisie…) : ses tours sont refaits
+  let suivie = null;
+  const changement = new MutationObserver(() => { versionContenu++; preparerTours(400); });
+  function suivreContenu() {
+    const m = cadreCourant && cadreCourant.contentDocument && cadreCourant.contentDocument.querySelector('main.page');
+    if (m === suivie) return;
+    changement.disconnect(); suivie = m;
+    if (m) changement.observe(m, { childList: true, subtree: true, characterData: true });
+  }
+
   // Tourner une page À L'INTÉRIEUR d'une rubrique (demandé par carnet.js) : même feuillet, mêmes instantanés
   async function tournerPage(sens, etape, pendant) {
     if (occupe || !cadreCourant) return;
@@ -915,6 +1012,14 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     const cible = Math.max(0, Math.min(max, Math.round(m.scrollLeft / pas) * pas + (sens === 'g' ? pas : -pas)));
     if (Math.abs(cible - m.scrollLeft) < 2) return;
     if (lente) { m.scrollLeft = cible; relire(f); if (pendant) pendant(); return; }
+    const tour = prendreTour(sens, pageCourante, false, Math.round(cible / pas));
+    if (tour) {                     // la feuille et le calque sont prêts : la rubrique avance dessous, et tout part
+      occupe = true;
+      m.scrollLeft = cible; relire(f);
+      tour.calque.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); tour.calque.style.visibility = '';
+      await animer([tour.f], sens, null, pendant, true);
+      tour.calque.remove(); occupe = false; preparerTours(); return;
+    }
     occupe = true;
     const recto = feuillet.querySelector('.recto'), verso = feuillet.querySelector('.verso');
     const ancienne = document.createElement('div'); ancienne.className = 'calque';
@@ -928,7 +1033,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     await (sens === 'g' ? face(verso, 'gauche', pageCourante, f) : face(recto, 'droite', pageCourante, f));
     await animer([feuillet], sens, () => { ancienne.style.clipPath = moitie(sens === 'g' ? 'gauche' : 'droite'); }, pendant);
     ancienne.remove();
-    occupe = false;
+    occupe = false; preparerTours();
   }
   // Le carnet du scribe : passer des paramètres à l'écriture (et retour) en tournant une vraie page
   async function tournerEtape(f, sens, etape, pendant) {
