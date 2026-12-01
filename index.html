@@ -233,6 +233,7 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .instantane { top: 1.9rem; }
   /* Les feuilles : pivot sur le bord haut */
   .feuillet { left: 0; width: 100%; transform-origin: center top; }
+  .calque { grid-template-columns: 1fr; }   /* une seule page : l'image de l'ancienne page couvre toute la largeur */
   .feuillet .verso { display: block; transform: rotateX(180deg); border-radius: 6px 6px 4px 4px; box-shadow: 0 -3px 8px rgba(0,0,0,.3); }
   .feuillet .recto { border-radius: 4px 4px 6px 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
   .feuillet.vers-gauche { animation-name: tourne-haut; }
