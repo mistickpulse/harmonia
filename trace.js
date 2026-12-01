@@ -1,5 +1,8 @@
 /* Les figures tracées au doigt ou à la souris sur une grille 3×3 invisible (points 1 à 9, ligne par ligne).
    Règles du déverrouillage Android : chaque point ne sert qu'une fois ; un point survolé entre deux autres est pris.
+   La grille se pose sur la figure elle-même (son encombrement), pas sur la page : on peut la tracer n'importe où,
+   petite ou grande. Une figure doit donc toucher les trois lignes et les trois colonnes ; un trait, un gribouillis
+   ou un défilement (moins de 40 px dans un sens) ne comptent pas.
    Aucun preventDefault, aucun touch-action : le défilement reste intact. Au doigt, le navigateur envoie pointercancel
    dès qu'il défile : la figure est alors suivie par les événements tactiles (passifs) jusqu'au doigt levé.
    Module UMD : window.HarmoniaTrace dans le navigateur, module.exports dans Node. */
@@ -8,10 +11,24 @@
   if (typeof module === 'object' && module.exports) module.exports = m;
   else racine.HarmoniaTrace = m;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
-  const RAYON = 0.3;            // un point est pris à moins de 30 % de la taille d'une case de son centre
+  const RAYON = 0.35;           // un point est pris à moins de 35 % de la taille d'une case de son centre
+  const ENCOMBREMENT = 40;      // une figure fait au moins 40 px de large et de haut
   const MINIMUM = 5;            // une figure compte à partir de 5 points
 
+  // La figure, ramenée à sa grille : les points extrêmes de la figure tombent sur les colonnes et lignes extrêmes
   function pointsDuTrace(chemin, cadre) {
+    if (!chemin || !chemin.length) return [];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of chemin) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    if (cadre && (x1 < cadre.left || y1 < cadre.top || x0 > cadre.left + cadre.width || y0 > cadre.top + cadre.height)) return [];
+    const w = x1 - x0, h = y1 - y0;
+    if (w < ENCOMBREMENT || h < ENCOMBREMENT) return [];
+    // les centres des cases extrêmes sont sur les bords de la figure : chaque case fait la moitié de la figure
+    return pointsDansGrille(chemin, { left: x0 - w / 4, top: y0 - h / 4, width: w * 1.5, height: h * 1.5 });
+  }
+
+  // Les points pris sur une grille donnée (cadre découpé en 3×3 cases)
+  function pointsDansGrille(chemin, cadre) {
     const pris = [];
     if (!chemin || !chemin.length || !cadre || !(cadre.width > 0) || !(cadre.height > 0)) return pris;
     const cw = cadre.width / 3, ch = cadre.height / 3;
@@ -44,7 +61,9 @@
     return pris;
   }
 
-  // Un tracé va du doigt posé au doigt levé. Le rappel ne vient que pour une figure de 5 points ou plus.
+  // Un tracé va du bouton (ou du doigt) enfoncé au relâchement : on trace en cliquant, alors que l'encre, elle,
+  // se chauffe en frottant SANS cliquer (encre.js) ; les deux gestes ne se mélangent pas.
+  // Le rappel ne vient que pour une figure de 5 points ou plus.
   function suivreTraces(element, rappel) {
     const doc = element.ownerDocument || element;
     let encours = null;
@@ -92,5 +111,5 @@
     return () => { element.removeEventListener('pointerdown', debut); if (encours) lacher(); };
   }
 
-  return { pointsDuTrace, suivreTraces, MINIMUM };
+  return { pointsDuTrace, pointsDansGrille, suivreTraces, MINIMUM };
 });

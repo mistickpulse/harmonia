@@ -4,23 +4,64 @@
 (function (racine) {
   const DUREE = 400, DISTANCE = 28, LUEUR = 600;
 
-  // Les lettres de la phrase cachée : écrites par la feuille de style (::before), jamais dans le texte de la page,
-  // donc introuvables par Ctrl+A, par la recherche, ou par un copier-coller.
+  // La phrase cachée n'existe jamais en clair dans la page : ni dans la source (data-texte, brouillée puis en base64),
+  // ni dans le document (des cases vides de la largeur de chaque lettre). Les lettres ne vivent qu'en mémoire et ne sont
+  // peintes que sur un canevas, au passage de la poussière. Ctrl+A, Ctrl+F, copier-coller et l'inspecteur n'y voient rien.
+  const CLE = [104, 97, 114, 109, 111, 110, 105, 97];
+  const decoder = b64 => { const o = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).map((x, i) => x ^ CLE[i % CLE.length]); return new TextDecoder().decode(o); };
+  const lettres = new WeakMap(), allumees = new WeakMap(), blocs = new Set();
+
   function decouper(doc) {
     doc.querySelectorAll('.encre-fond:not([data-decoupe])').forEach(el => {
-      // data-texte : la phrase encodée en base64 (UTF-8), pour qu'elle ne soit lisible ni dans la source ni dans la page
       let texte = el.textContent;
-      if (el.dataset.texte) { try { texte = new TextDecoder().decode(Uint8Array.from(atob(el.dataset.texte), c => c.charCodeAt(0))); } catch (e) { texte = ''; } el.removeAttribute('data-texte'); }
+      if (el.dataset.texte) { try { texte = decoder(el.dataset.texte); } catch (e) { texte = ''; } el.removeAttribute('data-texte'); }
       el.textContent = ''; el.dataset.decoupe = '1';
       el.setAttribute('aria-hidden', 'true');
+      const win = doc.defaultView;
+      if (win.getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      const toile = doc.createElement('canvas'); toile.className = 'encre-fond-toile';
+      toile.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;';
       texte.split(/(\s+)/).forEach(bout => {
         if (!bout) return;
         if (/^\s+$/.test(bout)) { el.appendChild(doc.createTextNode(' ')); return; }
         const mot = doc.createElement('span'); mot.className = 'mot';
-        for (const l of bout) { const s = doc.createElement('span'); s.className = 'lettre'; s.dataset.l = l; mot.appendChild(s); }
+        for (const l of bout) { const s = doc.createElement('span'); s.className = 'lettre'; lettres.set(s, l); mot.appendChild(s); }
         el.appendChild(mot);
       });
+      el.appendChild(toile); blocs.add(el);
+      const mesurer = () => {
+        const cs = win.getComputedStyle(el), ctx = toile.getContext('2d');
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        el.querySelectorAll('.lettre').forEach(s => { s.style.width = ctx.measureText(lettres.get(s)).width + 'px'; });
+        peindreBloc(el);
+      };
+      mesurer();
+      if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(mesurer);
     });
+  }
+
+  // Peint les lettres allumées (et toutes, en rouge pâle, en mode MJ « voir l'encre »)
+  function peindreBloc(el) {
+    const doc = el.ownerDocument, win = doc.defaultView, toile = el.querySelector('.encre-fond-toile');
+    if (!toile) return false;
+    const dpr = Math.min(2, win.devicePixelRatio || 1), b = el.getBoundingClientRect();
+    const w = Math.ceil(b.width), h = Math.ceil(b.height);
+    if (toile.width !== w * dpr || toile.height !== h * dpr) { toile.width = w * dpr; toile.height = h * dpr; toile.style.width = w + 'px'; toile.style.height = h + 'px'; }
+    const ctx = toile.getContext('2d'), cs = win.getComputedStyle(el), mj = doc.documentElement.classList.contains('voir-encre');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; ctx.textBaseline = 'alphabetic';
+    const t = performance.now(); let vivant = false;
+    el.querySelectorAll('.lettre').forEach(s => {
+      const r = s.getBoundingClientRect(), x = r.left - b.left, y = r.top - b.top + r.height * .8;
+      const depuis = t - (allumees.get(s) || -1e9), a = Math.max(0, 1 - depuis / LUEUR);
+      if (a > 0) {
+        vivant = true;
+        ctx.globalAlpha = a; ctx.shadowColor = 'rgba(255,214,130,.95)'; ctx.shadowBlur = 6; ctx.fillStyle = '#c8973a';
+        ctx.fillText(lettres.get(s), x, y);
+      } else if (mj) { ctx.globalAlpha = .55; ctx.shadowBlur = 0; ctx.fillStyle = 'rgb(180,30,30)'; ctx.fillText(lettres.get(s), x, y); }
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    return vivant;
   }
 
   function demarrer(doc) {
@@ -62,20 +103,29 @@
       if (grains.length) win.requestAnimationFrame(peindre); else { anime = false; ctx.clearRect(0, 0, toile.width, toile.height); }
     }
 
-    // Les lettres proches du passage luisent 600 ms
-    const minuteries = new WeakMap();
+    // Les lettres proches du passage luisent 600 ms (peintes sur le canevas de leur phrase)
+    let peint = false;
+    const repeindre = () => {
+      let vivant = false;
+      for (const el of blocs) if (el.ownerDocument === doc && el.isConnected && peindreBloc(el)) vivant = true;
+      if (vivant) win.requestAnimationFrame(repeindre); else peint = false;
+    };
     const reveiller = (x, y) => {
+      let touche = false;
       for (const bloc of doc.querySelectorAll('.encre-fond')) {
         const b = bloc.getBoundingClientRect();
         if (x < b.left - DISTANCE || x > b.right + DISTANCE || y < b.top - DISTANCE || y > b.bottom + DISTANCE) continue;
         for (const l of bloc.querySelectorAll('.lettre')) {
           const r = l.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
           if (dx * dx + dy * dy > DISTANCE * DISTANCE) continue;
-          l.classList.add('luit'); clearTimeout(minuteries.get(l));
-          minuteries.set(l, setTimeout(() => l.classList.remove('luit'), LUEUR));
+          allumees.set(l, performance.now()); touche = true;
         }
       }
+      if (touche && !peint) { peint = true; win.requestAnimationFrame(repeindre); }
     };
+    // Mode MJ : quand « voir l'encre » change, on repeint
+    new win.MutationObserver(() => { for (const el of blocs) if (el.ownerDocument === doc) peindreBloc(el); })
+      .observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
     const suivre = e => {
       const p = { x: e.clientX, y: e.clientY };
       if (dernier) {   // entre deux événements, on sème le long du trajet
@@ -90,5 +140,5 @@
     doc.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') dernier = null; }, true);
   }
 
-  racine.HarmoniaTraine = { demarrer, decouper };
+  racine.HarmoniaTraine = { demarrer, decouper, decoder };
 })(window);

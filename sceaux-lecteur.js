@@ -39,7 +39,7 @@
   // Le code apparaît sur un bout de papier posé sur la page ; un clic le referme
   function montrer(code, doc) {
     doc = doc || racine.document; if (!doc) return;
-    const ancien = doc.querySelector('.sceau-ouvert'); if (ancien) ancien.remove();
+    const ancien = doc.querySelector('.sceau-ouvert'); if (ancien) ancien.querySelector('button:last-child').click();
     const note = doc.createElement('div'); note.className = 'sceau-ouvert'; note.setAttribute('role', 'dialog'); note.setAttribute('aria-live', 'polite');
     note.style.cssText = 'position:fixed;left:50%;top:50%;z-index:2147483000;transform:translate(-50%,-50%) rotate(-1.5deg);max-width:min(22rem,86vw);padding:1.1rem 1.4rem 1rem;'
       + 'background:#f3e6c6;color:#2f2114;border-radius:2px 4px 3px 2px;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 22px -8px rgba(110,70,25,.45);'
@@ -54,10 +54,19 @@
       e.stopPropagation();
       const nav = doc.defaultView && doc.defaultView.navigator;
       const fait = () => { b.textContent = 'Copié'; };
-      if (nav && nav.clipboard) nav.clipboard.writeText(code).then(fait, () => {}); else fait();
+      const choisir = () => { const sel = doc.getSelection && doc.getSelection(); if (sel) { sel.removeAllRanges(); const r = doc.createRange(); r.selectNodeContents(c); sel.addRange(r); } };
+      if (nav && nav.clipboard) nav.clipboard.writeText(code).then(fait, choisir); else choisir();
     });
-    note.append(p, b);
-    note.addEventListener('click', () => note.remove());
+    const x = doc.createElement('button'); x.type = 'button'; x.textContent = 'Fermer'; x.style.cssText = b.style.cssText + ';margin-left:1.2rem;color:#6a4f33';
+    note.append(p, b, x);
+    // La note se ferme : bouton Fermer, Échap, ou un clic n'importe où ailleurs que sur le code et « Copier »
+    const fermer = () => { note.remove(); doc.removeEventListener('keydown', clavier, true); doc.removeEventListener('pointerdown', dehors, true); };
+    const clavier = e => { if (e.key === 'Escape') fermer(); };
+    const dehors = e => { if (!note.contains(e.target)) fermer(); };
+    x.addEventListener('click', e => { e.stopPropagation(); fermer(); });
+    note.addEventListener('click', e => { if (e.target !== b && e.target !== c) fermer(); });
+    doc.addEventListener('keydown', clavier, true);
+    setTimeout(() => doc.addEventListener('pointerdown', dehors, true), 0);
     doc.body.appendChild(note);
     b.focus({ preventScroll: true });
     return note;

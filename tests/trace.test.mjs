@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { pointsDuTrace, suivreTraces } = require('../trace.js');
+const { pointsDuTrace, pointsDansGrille, suivreTraces } = require('../trace.js');
 
 const CADRE = { left: 0, top: 0, width: 300, height: 300 };
 const C = n => ({ x: 50 + ((n - 1) % 3) * 100, y: 50 + Math.floor((n - 1) / 3) * 100 });   // centre du point n
@@ -23,19 +23,34 @@ test('un Z', () => {
   assert.deepEqual(pointsDuTrace(Z, CADRE), [1, 2, 3, 5, 7, 8, 9]);
 });
 test('sauts directs : le point du milieu est pris', () => {
-  assert.deepEqual(pointsDuTrace([C(1), C(3)], CADRE), [1, 2, 3]);
-  assert.deepEqual(pointsDuTrace([C(1), C(9)], CADRE), [1, 5, 9]);
-  assert.deepEqual(pointsDuTrace([C(3), C(7)], CADRE), [3, 5, 7]);
+  assert.deepEqual(pointsDansGrille([C(1), C(3)], CADRE), [1, 2, 3]);
+  assert.deepEqual(pointsDansGrille([C(1), C(9)], CADRE), [1, 5, 9]);
+  assert.deepEqual(pointsDansGrille([C(3), C(7)], CADRE), [3, 5, 7]);
 });
 test('un point déjà pris ne compte qu’une fois', () => {
-  assert.deepEqual(pointsDuTrace([C(1), C(2), C(1), C(4), C(5), C(2)], CADRE), [1, 2, 4, 5]);
+  assert.deepEqual(pointsDansGrille([C(1), C(2), C(1), C(4), C(5), C(2)], CADRE), [1, 2, 4, 5]);
 });
 test('lentement ou vite, même résultat', () => {
   const l = lent(Z, 133); assert.ok(l.length >= 400);
   assert.deepEqual(pointsDuTrace(l, CADRE), pointsDuTrace(Z, CADRE));
 });
-test('une ligne verticale (défilement) : 3 points', () => {
-  assert.deepEqual(pointsDuTrace(lent([{ x: 150, y: 0 }, { x: 150, y: 300 }], 50), CADRE), [2, 5, 8]);
+test('une ligne verticale (défilement) : rien', () => {
+  assert.deepEqual(pointsDuTrace(lent([{ x: 150, y: 0 }, { x: 150, y: 300 }], 50), CADRE), []);
+  assert.deepEqual(pointsDansGrille(lent([{ x: 150, y: 0 }, { x: 150, y: 300 }], 50), CADRE), [2, 5, 8]);
+});
+test('un Z tracé n’importe où, de n’importe quelle taille, sans viser les centres', () => {
+  const zDe = (x, y, l, hh) => lent([{ x, y }, { x: x + l, y }, { x, y: y + hh }, { x: x + l, y: y + hh }], 30);
+  assert.deepEqual(pointsDuTrace(zDe(5, 5, 290, 290), CADRE), [1, 2, 3, 5, 7, 8, 9]);      // bord à bord
+  assert.deepEqual(pointsDuTrace(zDe(180, 200, 70, 60), CADRE), [1, 2, 3, 5, 7, 8, 9]);    // petit, dans un coin
+  const large = { left: 0, top: 0, width: 700, height: 288 };
+  assert.deepEqual(pointsDuTrace(zDe(10, 8, 680, 270), large), [1, 2, 3, 5, 7, 8, 9]);    // zone très large
+  // tremblé : ±8 px de bruit
+  const bruit = zDe(20, 20, 200, 180).map((p, i) => ({ x: p.x + ((i * 7) % 17) - 8, y: p.y + ((i * 11) % 17) - 8 }));
+  assert.deepEqual(pointsDuTrace(bruit, CADRE), [1, 2, 3, 5, 7, 8, 9]);
+});
+test('frotter (va-et-vient sur 30 px) : rien', () => {
+  const frotte = []; for (let i = 0; i < 20; i++) frotte.push({ x: 100 + (i % 2) * 30, y: 100 + (i % 3) * 4 });
+  assert.deepEqual(pointsDuTrace(frotte, CADRE), []);
 });
 test('hors du cadre : rien', () => {
   assert.deepEqual(pointsDuTrace([{ x: 400, y: 400 }, { x: 600, y: 420 }], CADRE), []);
@@ -96,3 +111,4 @@ test('suivreTraces au doigt : la figure survit au défilement (pointercancel pui
   tracer(lent(Z, 20), 'touchcancel');
   assert.equal(recus.length, 1);                 // touchcancel : rien
 });
+

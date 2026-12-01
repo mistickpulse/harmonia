@@ -297,12 +297,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 .volant-legende .mj { color: #f0a090; }
 @media (max-width: 760px) { .glisses { display: none; } }
 /* L'encre cachée de la couverture (encre.js) : les mêmes règles que carnet.css */
-.encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; pointer-events: none; opacity: 0; line-height: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  -webkit-mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%);
-  mask-image: radial-gradient(circle var(--hr, 0px) at var(--lx, -999px) var(--ly, -999px), #000 55%, transparent 100%); transition: opacity 1.5s ease; }
-.chauffe .encre { opacity: 1; transition: opacity .3s ease; }
-html.appui-encre, html.appui-encre * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-html.voir-encre .encre { -webkit-mask-image: none; mask-image: none; opacity: 1; outline: 1px dashed red; }
+.encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; opacity: var(--vu, 0); line-height: 0;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; transition: opacity .25s linear; }
+.encre::before { content: ""; position: absolute; inset: -24px; }   /* la zone où l'on frotte (le doigt n'y fait pas défiler la page) */
+html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 </style>
 </head>
 <body>
@@ -394,13 +392,13 @@ html.voir-encre .encre { -webkit-mask-image: none; mask-image: none; opacity: 1;
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=17"></script>
-<script src="sceaux-lecteur.js?v=17"></script>
-<script src="ornements.js?v=17"></script>
-<script src="trace.js?v=17"></script>
-<script src="traine.js?v=17"></script>
-<script src="encre.js?v=17"></script>
-<script src="reliure.js?v=17"></script>
+<script src="sceaux.js?v=18"></script>
+<script src="sceaux-lecteur.js?v=18"></script>
+<script src="ornements.js?v=18"></script>
+<script src="trace.js?v=18"></script>
+<script src="traine.js?v=18"></script>
+<script src="encre.js?v=18"></script>
+<script src="reliure.js?v=18"></script>
 <script>
 (() => {
   const H = window.HARMONIA;

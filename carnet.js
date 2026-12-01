@@ -16,7 +16,7 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const VERSION = '17';   // la même pour carnet.css et les petits scripts du carnet (cache)
+  const VERSION = '18';   // la même pour carnet.css et les petits scripts du carnet (cache)
   const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = 'carnet.css?v=' + VERSION;
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
