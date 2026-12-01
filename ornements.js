@@ -88,8 +88,9 @@
   // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
   // rosaces : un symbole écrit dans la guirlande, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche
   // (seules les rosaces à une perle comptent ; des rosaces de décor aux perles variées s'y mêlent).
-  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [] } = {}) {
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs' } = {}) {
     if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
+    if (style === 'pixel') return encadrePixels(largeur, hauteur, { graine, rosaces });
     cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
     const W = r2(largeur), H = r2(hauteur), m = taille / 2 + 2, rnd = alea(graine);
     let s = `<svg class="orn-encadre" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
@@ -118,6 +119,31 @@
       if (cle.has(i)) { const [p, c] = cle.get(i); s += fleurEn(x, y, taille, p, c, 'fleur fleur-cle'); }
       else if (rosace.has(i)) { const r = rosace.get(i); s += rosaceEn(x, y, taille, r.decor || [r.point], r.decor ? 'rosace-tour rosace-decor' : 'rosace-tour'); }
       else s += fleurEn(x, y, taille, 4 + Math.floor(rnd() * 5), 0, 'fleur');
+    });
+    return s + '</svg>';
+  }
+
+  // Tour de bloc en pixels : une bande continue de blocs 3×3 tout autour ; le symbole (blocs à un seul pixel plein) y est
+  // éparpillé, à lire dans le sens des aiguilles d'une montre depuis le coin en haut à gauche ; tout le reste est du décor
+  // aux pixels variés.
+  function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.4, ecart = 1.6 } = {}) {
+    rosaces.forEach(p => entier(p, 1, 9, 'point'));
+    const W = r2(largeur), H = r2(hauteur), bloc = px * 3, pas = bloc + ecart, rnd = alea(graine);
+    const nx = Math.floor((W + ecart) / pas), ny = Math.floor((H + ecart) / pas);
+    const dx = (W - (nx * pas - ecart)) / 2, dy = (H - (ny * pas - ecart)) / 2;
+    const places = [];
+    for (let i = 0; i < nx; i++) places.push([dx + i * pas, dy]);                                 // haut, de gauche à droite
+    for (let j = 1; j < ny; j++) places.push([dx + (nx - 1) * pas, dy + j * pas]);                // droite, de haut en bas
+    for (let i = nx - 2; i >= 0; i--) places.push([dx + i * pas, dy + (ny - 1) * pas]);           // bas, de droite à gauche
+    for (let j = ny - 2; j >= 1; j--) places.push([dx, dy + j * pas]);                            // gauche, de bas en haut
+    if (places.length < rosaces.length * 2) throw new RangeError('tour de bloc : pas assez de place');
+    // les places du symbole, éparpillées dans tout le tour, dans l'ordre
+    const choisies = places.map((_, i) => i).sort(() => rnd() - .5).slice(0, rosaces.length).sort((a, b) => a - b);
+    const symbole = new Map(choisies.map((i, k) => [i, rosaces[k]]));
+    let s = `<svg class="orn-encadre orn-encadre-pixels" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">`;
+    places.forEach(([x, y], i) => {
+      // le décor ne tombe jamais sur un seul pixel plein (sinon il se lirait comme un point du symbole)
+      s += symbole.has(i) ? blocPixels(x, y, px, [symbole.get(i)], 'rosace-tour') : blocPixels(x, y, px, perlesVariees(rnd), 'rosace-tour rosace-decor');
     });
     return s + '</svg>';
   }
@@ -198,6 +224,10 @@
   // Frise de rosaces : le symbole (une perle pleine par rosace, dans l'ordre) noyé parmi des rosaces décoratives
   // toutes pleines, à ignorer. graine : fixe où tombent les rosaces décoratives ; leurres : leur nombre.
   // decor : 'pleine' (rosaces de décor toutes pleines) ou 'variee' (2 à 7 perles au hasard : seule une perle unique compte)
+  // Un pixel (carré presque jointif) et un bloc 3×3 de pixels
+  const pixel = (x, y, px, plein) => `<rect class="${plein ? 'perle pleine' : 'perle'}" x="${r2(x + .15)}" y="${r2(y + .15)}" width="${r2(px - .3)}" height="${r2(px - .3)}" fill="${OR}" fill-opacity="${plein ? .95 : .12}"/>`;
+  const blocPixels = (x0, y0, px, pleines, classe) => { let t = `<g class="${classe}">`; for (let k = 1; k <= 9; k++) t += pixel(x0 + ((k - 1) % 3) * px, y0 + Math.floor((k - 1) / 3) * px, px, pleines.includes(k)); return t + '</g>'; };
+
   // style 'pixel' : chaque rosace devient un bloc 3×3 de pixels carrés, les blocs se suivent avec un léger espace :
   // la frise ressemble à une bande de pixel art (des lignes, des motifs), sans rosace visible.
   function svgFriseRosaces(points, { graine = 1, leurres, decor = 'pleine', style = 'rosace' } = {}) {
@@ -208,14 +238,14 @@
     const suite = points.slice();
     for (let i = 0; i < n; i++) suite.splice(Math.floor(rnd() * (suite.length + 1)), 0, decor === 'variee' ? perlesVariees(rnd) : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     if (style === 'pixel') {
-      const px = 4, ecart = 3, bloc = px * 3, Wp = suite.length * (bloc + ecart) - ecart;
+      const px = 4, ecart = 2, bloc = px * 3, Wp = suite.length * (bloc + ecart) - ecart;
       let t = `<svg class="orn-frise-pixels" viewBox="0 0 ${Wp} ${bloc}" width="${Wp}" height="${bloc}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">`;
       suite.forEach((p, i) => {
         const pleines = Array.isArray(p) ? p : [p], x0 = i * (bloc + ecart);
         t += `<g class="rosace-place">`;
         for (let k = 1; k <= 9; k++) {
           const x = x0 + ((k - 1) % 3) * px, y = Math.floor((k - 1) / 3) * px, plein = pleines.includes(k);
-          t += `<rect class="${plein ? 'perle pleine' : 'perle'}" x="${x + .3}" y="${y + .3}" width="${px - .6}" height="${px - .6}" fill="${OR}" fill-opacity="${plein ? .95 : .12}"/>`;
+          t += pixel(x, y, px, plein);
         }
         t += '</g>';
       });
@@ -242,7 +272,7 @@
       const graine = parseInt(el.dataset.graine || '1', 10) || 1;
       const rosaces = (el.dataset.rosaces || '').split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
       const fond = doc.createElement('span'); fond.className = 'encadre-dessin'; fond.setAttribute('aria-hidden', 'true'); el.prepend(fond);
-      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces }); } catch (e) { console.warn(e); } } };
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces, style: el.dataset.style || 'fleurs' }); } catch (e) { console.warn(e); } } };
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
