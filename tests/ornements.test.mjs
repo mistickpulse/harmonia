@@ -112,7 +112,7 @@ test('frise en pixels : même lecture, des blocs 3×3', () => {
 const lireUn = s => s.split('class="rosace-tour').slice(1).map(lirePerles).filter(p => p.length === 1).map(p => p[0]);
 test('tour de bloc en pixels sur deux rangées : le Z se lit dans les blocs à un seul pixel', () => {
   const Z = [1, 2, 3, 5, 7, 8, 9];
-  for (const motif of ['losanges', 'tresse', 'creneau', 'meandre', 'vague']) {
+  for (const motif of ['losanges', 'tresse', 'creneau', 'meandre']) {
     const s = O.svgEncadre(460, 200, { graine: 6, rosaces: Z, style: 'pixel', motif });
     assert.deepEqual(lireUn(s), Z, motif);
   }

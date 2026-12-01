@@ -140,7 +140,6 @@
       const m = ['######..', '.....#..', '.###.#..', '.#...#..', '.#####..', '........'];
       return m[v][u % 8] === '#';
     },
-    vague: (u, v) => v === Math.abs((u % 6) - 3) + 1,
   };
   function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.2, ecart = 1.2, motif = 'losanges' } = {}) {
     rosaces.forEach(p => entier(p, 1, 9, 'point'));
