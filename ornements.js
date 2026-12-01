@@ -26,17 +26,18 @@
     return s + '</svg>';
   }
 
-  // Étoile dorée : des branches fines ; 1 branche = un rayon, 2 = un trait. Les points dorés sont posés à côté.
+  // Étoile dorée : des branches fines ; 1 branche = un rayon, 2 = un trait. Les points dorés sont toujours posés
+  // juste au-dessus de l'étoile, en rang centré (même place pour toutes les étoiles).
   function svgEtoile(branches, point) {
     entier(branches, 1, 9, 'branches'); entier(point, 0, 4, 'points');   // 0 : une étoile de décor
-    let s = `<svg class="orn-etoile" viewBox="-14 -14 40 28" width="40" height="28" aria-hidden="true" focusable="false">`;
+    let s = `<svg class="orn-etoile" viewBox="-14 -22 28 36" width="28" height="36" aria-hidden="true" focusable="false">`;
     for (let i = 0; i < branches; i++) {
       const a = branches === 2 ? i * 180 - 90 + 35 : i * 360 / branches - 90;
       const d = branches === 1 ? 'M-1.2 6 L0 -13 L1.2 6 Z' : 'M-1.5 0 L0 -12 L1.5 0 Z';
       s += `<path class="branche" d="${d}" transform="rotate(${r2(a + 90)})" fill="${OR}" stroke="${OR}" stroke-width=".5" stroke-linejoin="round"/>`;
     }
     if (branches > 2) s += `<circle r="2" fill="${OR_CLAIR}"/>`;
-    for (let i = 0; i < point; i++) s += `<circle class="point" cx="${17 + (i % 2) * 4}" cy="${r2(-6 + Math.floor(i / 2) * 4 + (i % 2) * 2)}" r="1.3" fill="${OR}"/>`;
+    for (let i = 0; i < point; i++) s += `<circle class="point" cx="${r2((i - (point - 1) / 2) * 4)}" cy="-18" r="1.3" fill="${OR}"/>`;
     return s + '</svg>';
   }
 
@@ -213,8 +214,8 @@
     }
     if (places.length < cles.length + 4) throw new RangeError('frontispice : pas assez de place pour les étoiles-clés');
     const cle = new Map(places.map((_, i) => i).sort(() => rnd() - .5).slice(0, cles.length).map((i, k) => [i, cles[k]]));
-    const etoileEn = (x, y, b, p, classe) => `<g class="${classe}" transform="translate(${r2(x - 7)} ${r2(y - 6)}) scale(.5)">`
-      + svgEtoile(b, p).replace(/^<svg[^>]*>/, '<g transform="translate(14 14)">').replace(/<\/svg>$/, '</g>') + '</g>';
+    const etoileEn = (x, y, b, p, classe) => `<g class="${classe}" transform="translate(${r2(x)} ${r2(y)}) scale(.5)">`
+      + svgEtoile(b, p).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') + '</g>';
     places.forEach(([x, y], i) => {
       if (cle.has(i)) { const [b, p] = cle.get(i); s += etoileEn(x, y, b, p, 'etoile etoile-cle'); }
       else if (i % 3 === 2) s += `<path class="losange" d="M${r2(x)} ${r2(y - 3.5)} L${r2(x + 2.4)} ${r2(y)} L${r2(x)} ${r2(y + 3.5)} L${r2(x - 2.4)} ${r2(y)} Z" fill="${OR}" fill-opacity=".75"/>`;
