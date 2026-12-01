@@ -53,3 +53,21 @@ test('encadré : les fleurs-clés se noient parmi des fleurs au cœur vide', () 
   assert.notEqual(O.svgEncadre(320, 120, { cles, graine: 13 }), s);
   assert.throws(() => O.svgEncadre(60, 40, { cles }));        // trop petit pour 4 fleurs-clés
 });
+
+test('frise de rosaces : le symbole se lit en ignorant les rosaces pleines', () => {
+  const Z = [1, 2, 3, 5, 7, 8, 9];
+  const s = O.svgFriseRosaces(Z, { graine: 4 });
+  const rosaces = s.split('class="rosace-place"').slice(1);
+  assert.equal(rosaces.length, 14);                              // autant de rosaces décoratives que de points
+  const lu = [];
+  for (const r of rosaces) {
+    const perles = [...r.matchAll(/class="(perle(?: pleine)?)"/g)].map(m => m[1]).slice(0, 9);
+    const pleines = perles.map((c, i) => c === 'perle pleine' ? i + 1 : 0).filter(Boolean);
+    if (pleines.length === 9) continue;                          // décorative : à ignorer
+    assert.equal(pleines.length, 1); lu.push(pleines[0]);
+  }
+  assert.deepEqual(lu, Z);
+  assert.equal(O.svgFriseRosaces(Z, { graine: 4 }), s);
+  assert.throws(() => O.svgFriseRosaces([]));
+  assert.equal(O.svgFriseRosaces([], { leurres: 6 }).split('class="rosace-place"').length - 1, 6);   // frise de décor
+});

@@ -124,6 +124,22 @@
     return s + '</svg>';
   }
 
+  // Frise de rosaces : le symbole (une perle pleine par rosace, dans l'ordre) noyé parmi des rosaces décoratives
+  // toutes pleines, à ignorer. graine : fixe où tombent les rosaces décoratives ; leurres : leur nombre.
+  function svgFriseRosaces(points, { graine = 1, leurres } = {}) {
+    if (!Array.isArray(points)) throw new RangeError('frise de rosaces : une liste de points');
+    points.forEach(p => entier(p, 1, 9, 'point'));
+    const rnd = alea(graine), n = leurres == null ? points.length : leurres;
+    if (!points.length && !(n > 0)) throw new RangeError('frise de rosaces : vide');   // sans points : une frise de décor
+    const suite = points.slice();
+    for (let i = 0; i < n; i++) suite.splice(Math.floor(rnd() * (suite.length + 1)), 0, 10);
+    const pas = 34, W = suite.length * pas;
+    let s = `<svg class="orn-frise-rosaces" viewBox="0 0 ${W} 34" width="${W}" height="34" aria-hidden="true" focusable="false">`
+      + `<path d="M0 17 H${W}" stroke="${OR}" stroke-width=".6" stroke-opacity=".6" stroke-dasharray="2 3"/>`;
+    suite.forEach((p, i) => { s += `<g class="rosace-place" transform="translate(${i * pas + 2} 2)">${svgRosace(p).replace(/^<svg[^>]*>/, '<g transform="translate(15 15)">').replace(/<\/svg>$/, '</g>')}</g>`; });
+    return s + '</svg>';
+  }
+
   // Remplace les marques posées dans une page par leurs dessins
   function ornerDocument(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null); if (!doc) return;
@@ -141,6 +157,15 @@
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
+    doc.querySelectorAll('[data-frise-rosaces]:not([data-orne])').forEach(el => {
+      try {
+        const pts = el.dataset.friseRosaces.split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
+        const opts = { graine: parseInt(el.dataset.graine || '1', 10) || 1 };
+        if (el.dataset.leurres) opts.leurres = parseInt(el.dataset.leurres, 10);
+        poser(el, svgFriseRosaces(pts, opts));
+        el.classList.add('frise-rosaces-orn');
+      } catch (e) { console.warn(e); }
+    });
     doc.querySelectorAll('[data-rosace]:not([data-orne])').forEach(el => { try { poser(el, svgRosace(parseInt(el.dataset.rosace, 10))); el.classList.add('rosace'); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
       try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
@@ -152,5 +177,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgEncadre, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, ornerDocument };
 });

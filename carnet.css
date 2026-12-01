@@ -253,6 +253,8 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .encadre { position: relative; padding: 1.3rem 1.5rem; margin: 1rem 0; }
 .encadre > .encadre-dessin { position: absolute; inset: 0; pointer-events: none; line-height: 0; }
 .encadre > .encadre-dessin svg { width: 100%; height: 100%; overflow: visible; }
+.frise-rosaces-orn { display: block; line-height: 0; margin: .8rem auto; text-align: center; }
+.frise-rosaces-orn svg { height: 1.7rem; width: auto; max-width: 100%; }
 .rosace { display: inline-block; vertical-align: middle; line-height: 0; }
 .rosace svg { width: 1.9rem; height: 1.9rem; }
 .etoile svg { width: 1.7rem; height: 1.2rem; }

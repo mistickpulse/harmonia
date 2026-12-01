@@ -49,14 +49,10 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
   </ul>
   </div>
 
-  <!-- Le symbole écrit en rosaces (une perle pleine = un point, de gauche à droite), mêlées de petits fleurons qui ne comptent pas -->
-  <div class="frise-rosaces">
-    <span data-rosace="1"></span><span data-fleuron="3,1"></span><span data-rosace="2"></span><span data-rosace="3"></span>
-    <span data-fleuron="8,2"></span><span data-rosace="5"></span><span data-rosace="7"></span><span data-fleuron="5,1"></span>
-    <span data-rosace="8"></span><span data-rosace="9"></span>
-  </div>
-  <!-- Un leurre : des rosaces sans perle pleine ou toutes pleines -->
-  <div class="frise-rosaces"><span data-rosace="0"></span><span data-rosace="10"></span><span data-rosace="0"></span></div>
+  <!-- Le symbole écrit en rosaces (une perle pleine = un point, de gauche à droite), noyé parmi des rosaces décoratives toutes pleines, à ignorer -->
+  <span data-frise-rosaces="1-2-3-5-7-8-9" data-graine="4"></span>
+  <!-- Des frises de décor : seulement des rosaces pleines -->
+  <span data-frise-rosaces="" data-leurres="9" data-graine="2"></span>
 
   <!-- Une marge vide : une annotation d'Aelys, à l'encre qui se réchauffe (texte brouillé, peint sur canevas) -->
   <div class="marge-vide">
