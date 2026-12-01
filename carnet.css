@@ -47,8 +47,8 @@ html.dans-carnet .doc { box-shadow: 1px 2px 6px rgba(60,35,10,.35); }
 .tourner.precedente { left: 0; } .tourner.suivante { right: 0; }
 .folio-rubrique { position: fixed; bottom: .2rem; left: 50%; transform: translateX(-50%); font-family: var(--f-main); font-size: 1.1rem; color: var(--encre-pale); pointer-events: none; }
 
-/* Téléphone : boutons et numéro de page sont ceux de l'accueil, par-dessus la caméra (index.html) */
-html.camera .tourner, html.camera .folio-rubrique { display: none !important; }
+/* Dans le carnet, boutons et numéro de page sont ceux de l'accueil, en bas de l'écran (index.html) */
+html.nav-accueil .tourner, html.nav-accueil .folio-rubrique { display: none !important; }
 
 /* Boutons et sélecteurs des rubriques : à l'encre, sur le papier */
 html.dans-carnet .bouton-notes { font-family: var(--f-main); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);

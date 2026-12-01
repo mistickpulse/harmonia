@@ -213,7 +213,16 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
   .livre { width: min(100%, 68rem, calc((100vh - 170px) * 880 / 786)); margin-right: 0; }
 }
 .onglet .court { display: none; }
-.camera-nav { display: none; }
+/* Tourner les pages : toujours en bas de l'écran, sur ordinateur comme sur téléphone (les boutons des rubriques sont cachés) */
+.camera-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 1.4rem;
+  padding: 1.1rem 1rem calc(.3rem + env(safe-area-inset-bottom)); background: linear-gradient(rgba(7,5,6,0), rgba(7,5,6,.88) 55%); pointer-events: none; }
+.premiere .camera-nav { visibility: hidden; }
+.camera-nav button { pointer-events: auto; border: 0; background: none; cursor: pointer; padding: .2rem .3rem; font-family: var(--f-main); font-size: 1.3rem; color: #e3cf9f; }
+.camera-nav button:hover, .camera-nav button:focus-visible { color: #fff3d6; outline: none; }
+.camera-nav .precedente { justify-self: end; } .camera-nav .suivante { justify-self: start; }
+.camera-nav button[hidden] { visibility: hidden; display: block; }
+.camera-nav .folio-c { font-family: var(--f-main); font-size: 1.1rem; color: #b89b66; white-space: nowrap; }
+.table { padding-bottom: 3.2rem; }
 @media (max-width: 760px) {
   /* Petit écran : le MÊME livre, vu de près. Une « caméra » (translation de .scene, --cam) montre la page de gauche
      ou celle de droite ; les boutons du bas la déplacent, puis tournent la feuille comme sur ordinateur.
@@ -233,12 +242,9 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
   .onglets .onglet .rune-onglet { position: static; display: block; flex: none; width: 8px; height: 10px; margin: 0 0 .25rem 0; transform: rotate(90deg); }
   .onglets .onglet { display: flex; align-items: center; justify-content: center; }
   .onglets .onglet .court { display: block; }
-  /* Les boutons et le numéro de page, posés sur la marge basse de la page regardée */
-  .camera-nav { display: flex; position: absolute; left: 0; right: 0; bottom: 0; z-index: 14; align-items: flex-end; justify-content: space-between; padding: 0 12px 2px 24px; pointer-events: none; }
-  .premiere .camera-nav { visibility: hidden; }
-  .camera-nav button { pointer-events: auto; border: 0; background: none; cursor: pointer; padding: .25rem .3rem; font-family: var(--f-main); font-size: 1.15rem; color: var(--encre-pale); }
-  .camera-nav button[hidden] { visibility: hidden; display: block; }
-  .camera-nav .folio-c { font-family: var(--f-main); font-size: 1rem; color: var(--encre-pale); padding-bottom: .3rem; }
+  .camera-nav { gap: .6rem; padding-left: .4rem; padding-right: .4rem; }
+  .camera-nav button { font-size: 1.15rem; }
+  .camera-nav .folio-c { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
@@ -383,13 +389,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=36"></script>
-<script src="sceaux-lecteur.js?v=36"></script>
-<script src="ornements.js?v=36"></script>
-<script src="trace.js?v=36"></script>
-<script src="traine.js?v=36"></script>
-<script src="encre.js?v=36"></script>
-<script src="reliure.js?v=36"></script>
+<script src="sceaux.js?v=37"></script>
+<script src="sceaux-lecteur.js?v=37"></script>
+<script src="ornements.js?v=37"></script>
+<script src="trace.js?v=37"></script>
+<script src="traine.js?v=37"></script>
+<script src="encre.js?v=37"></script>
+<script src="reliure.js?v=37"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -471,10 +477,15 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '36';
+  const VERSION_RUBRIQUES = '37';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
-  const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }, { destination: 'La table à calques', page: 'table-calques.html', sansOnglet: true }]);
+  // L'ordre de lecture : celui du sommaire, avec une page cachée (sans onglet ni ligne au sommaire) après L'histoire ;
+  // on ne l'atteint qu'en tournant les pages. Le scribe et la table à calques sont hors de l'ordre de lecture.
+  const prets = H.departs.filter(d => d.pret), apresHistoire = prets.findIndex(d => d.page === 'histoire.html') + 1;
+  const CACHEE = { destination: 'Le carnet', page: 'esquisse.html', sansOnglet: true, cachee: true };
+  const rubriques = prets.slice(0, apresHistoire).concat([CACHEE], prets.slice(apresHistoire),
+    [{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true, horsLecture: true }, { destination: 'La table à calques', page: 'table-calques.html', sansOnglet: true, horsLecture: true }]);
   window.HarmoniaCarnet = page => { location.hash = page.replace(/\.html$/, ''); };   // utilisé par « Prendre des notes »
   const marque = (texte, cible, c) => {
     const a = document.createElement('a'); a.className = 'onglet'; a.href = cible ? '#' + cible.replace(/\.html$/, '') : '#';
@@ -536,8 +547,9 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       faits++; compter();
     }));
     for (const d of rubriques) { preparerPremiere(d.page); await attendre(0); }
-    document.body.classList.add('tout-pret'); signalPret();
+    document.body.classList.add('tout-pret'); signalPret(); majNav();
   }, 0);
+  const aLaFin = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = m.scrollWidth; m.dispatchEvent(new Event('scroll')); } };
   const auDebut = f => { const m = f && f.contentDocument && f.contentDocument.querySelector('main.page'); if (m) { m.scrollLeft = 0; m.scrollTop = 0; m.dispatchEvent(new Event('scroll')); } };
 
   // Ouvrir une rubrique. La nouvelle page est d'abord chargée et écrite, PUIS le feuillet tourne :
@@ -567,11 +579,11 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     caler(); majNav();
     return attendre(duree);
   }
-  // Téléphone : les boutons et le folio de la rubrique sont ceux de l'accueil (html.camera les cache dans le cadre) ;
-  // une rubrique qui défile (non paginée) tient sur la largeur d'une seule page (iframe.seule)
+  // Les boutons et le folio sont ceux de l'accueil, en bas de l'écran (html.nav-accueil cache ceux du cadre) ;
+  // téléphone : une rubrique qui défile (non paginée) tient sur la largeur d'une seule page (iframe.seule)
   function habillerCadre(f) {
     const d = f.contentDocument; if (!d || !d.documentElement) return;
-    d.documentElement.classList.toggle('camera', etroit.matches);
+    d.documentElement.classList.add('nav-accueil');
     f.classList.toggle('seule', etroit.matches && d.documentElement.classList.contains('defile'));
   }
   // La position dans une rubrique paginée : double page i sur n (null si elle défile)
@@ -583,31 +595,49 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     const n = Math.round(max / pas) + 1;
     return { i: Math.min(n - 1, Math.round(m.scrollLeft / pas)), n };
   }
-  function majNav() {
-    if (!etroit.matches) return;
-    const prec = $('camPrec'), suiv = $('camSuiv'), folio = $('camFolio');
-    let k, total;
-    if (!pageCourante) { k = cam + 1; total = 2; }
-    else {
-      const e = etatRubrique(cadreCourant);
-      if (!e) { prec.hidden = suiv.hidden = true; folio.textContent = ''; return; }
-      k = 2 * e.i + cam + 1; total = 2 * e.n;
-    }
-    prec.hidden = k <= 1; suiv.hidden = k >= total;
-    folio.textContent = `page ${k} / ${total}`;
+  // Où l'on est : double page i sur n (l'accueil compte pour une double page ; une rubrique qui défile aussi)
+  function etat() {
+    if (!pageCourante) return { i: 0, n: 1, defile: false };
+    return etatRubrique(cadreCourant) || { i: 0, n: 1, defile: true };
   }
-  // Téléphone : « page suivante » glisse de la page de gauche à celle de droite ; sur celle de droite, la feuille tourne
-  // (comme sur ordinateur) et la caméra revient sur la page de gauche. L'inverse pour reculer.
+  // La page voisine dans l'ordre de lecture ('' = l'accueil, null = aucune) ; une page absente (non chargée) est sautée
+  const lisible = p => !p || !!(cadres[p] && cadres[p].contentDocument && cadres[p].contentDocument.querySelector('main.page'));
+  function voisine(page, d) {
+    const L = [''].concat(rubriques.filter(r => !r.horsLecture).map(r => r.page)).filter(lisible);
+    const i = L.indexOf(page); if (i < 0) return null;
+    return i + d >= 0 && i + d < L.length ? L[i + d] : null;
+  }
+  let versLaFin = '';          // la rubrique qu'on ouvre par la fin (en reculant depuis la suivante)
+  const aller = (page, parLaFin) => { versLaFin = parLaFin ? page : ''; location.hash = page ? page.replace(/\.html$/, '') : ''; };
+  function majNav() {
+    const prec = $('camPrec'), suiv = $('camSuiv'), folio = $('camFolio'), tel = etroit.matches, e = etat();
+    const debut = e.i === 0 && (!tel || cam === 0 || e.defile), fin = e.i === e.n - 1 && (!tel || cam === 1 || e.defile);
+    prec.hidden = debut && voisine(pageCourante, -1) === null;
+    suiv.hidden = fin && voisine(pageCourante, 1) === null;
+    folio.textContent = e.defile ? '' : tel ? `page ${2 * e.i + cam + 1} / ${2 * e.n}` : `pages ${2 * e.i + 1}–${2 * e.i + 2} / ${2 * e.n}`;
+  }
+  // « Page suivante » : la page de droite (téléphone : la caméra y glisse), puis la feuille tourne ; à la dernière page
+  // d'une rubrique, on passe à la première page de la suivante (et l'inverse pour reculer : dernière page de la précédente)
   async function avancer(sens) {
     if (occupe || document.body.classList.contains('premiere')) return;
-    if (!pageCourante) { if (sens === 'g' && cam === 0) camTo(1); else if (sens === 'd' && cam === 1) camTo(0); return; }
-    const e = etatRubrique(cadreCourant); if (!e) return;
-    if (sens === 'g') { if (cam === 0) camTo(1); else if (e.i < e.n - 1) await tournerPage('g', null, () => camTo(0, 750)); }
-    else { if (cam === 1) camTo(0); else if (e.i > 0) await tournerPage('d', null, () => camTo(1, 750)); }
+    const tel = etroit.matches, e = etat();
+    if (sens === 'g') {
+      if (tel && cam === 0 && !e.defile) camTo(1);
+      else if (e.i < e.n - 1) await tournerPage('g', null, tel ? () => camTo(0, 750) : null);
+      else { const v = voisine(pageCourante, 1); if (v !== null) aller(v); }
+    } else {
+      if (tel && cam === 1) camTo(0);
+      else if (e.i > 0) await tournerPage('d', null, tel ? () => camTo(1, 750) : null);
+      else { const v = voisine(pageCourante, -1); if (v !== null) aller(v, true); }
+    }
     majNav();
   }
   $('camPrec').addEventListener('click', () => avancer('d'));
   $('camSuiv').addEventListener('click', () => avancer('g'));
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowRight') avancer('g'); else if (e.key === 'ArrowLeft') avancer('d');
+  });
   // Les marque-pages : sur le livre (ordinateur), ou sur la tranche droite de l'écran, hors de la caméra (téléphone)
   const placerOnglets = () => {
     const o = $('onglets');
@@ -785,6 +815,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     if (page === pageCourante && !ancre) return;
     if (occupe) { enAttente = [page, ancre]; return; }
     occupe = true;
+    const parLaFin = !!page && versLaFin === page; versLaFin = '';
     await pret;
     const ancienne = pageCourante, ancienCadre = cadreCourant;
     const rang = p => p ? rubriques.findIndex(d => d.page === p) : -1;
@@ -793,7 +824,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
     // 1. La nouvelle rubrique se charge et s'écrit, cachée
     const cadre = page ? cadres[page] : null;
-    if (cadre) { auDebut(cadre); if (ancre) { cadre.contentWindow.location.hash = ancre; await attendre(80); } }
+    if (cadre) { if (parLaFin) aLaFin(cadre); else auDebut(cadre); if (ancre) { cadre.contentWindow.location.hash = ancre; await attendre(80); } }
 
     const fin = () => {
       if (ancienCadre && ancienCadre !== cadre) { ancienCadre.classList.add('cache'); ancienCadre.style.clipPath = ''; }
@@ -801,7 +832,8 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       else { vue.classList.remove('ouverte'); vue.style.clipPath = ''; }
       cadreCourant = cadre; pageCourante = page;
       document.body.classList.toggle('sur-rubrique', !!page);   // le signet ne marque que la première page
-      if (etroit.matches) { if (cam !== (page ? 0 : 1)) camTo(page ? 0 : 1); else majNav(); }
+      const c = !page || (parLaFin && etatRubrique(cadre)) ? 1 : 0;   // téléphone : la page de gauche, ou la dernière page
+      if (etroit.matches && cam !== c) camTo(c); else majNav();
       if (ancienne && ancienne !== page) setTimeout(() => { if (pageCourante !== ancienne) preparerPremiere(ancienne); }, 400);
       document.title = page ? `Harmonia · ${rubriques.find(x => x.page === page).destination}` : 'Harmonia · Le carnet';
       feuillet.className = 'feuillet'; feuillet.querySelector('.recto').innerHTML = ''; feuillet.querySelector('.verso').innerHTML = '';
@@ -813,7 +845,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     // de gauche, ou celle de droite pour revenir au sommaire), puis accompagne la feuille jusqu'à la première page
     let pendant = null;
     if (etroit.matches) {
-      const avant = sens === 'g' || !page ? 1 : 0;
+      const avant = sens === 'g' || !page || parLaFin ? 1 : 0;
       if (cam !== avant) await camTo(avant, 450);
       if (sens === 'g' && page) pendant = () => camTo(0, 750);
     }
@@ -827,10 +859,10 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       const recto = f.querySelector('.recto'), verso = f.querySelector('.verso');
       if (sens === 'g') return Promise.all([   // feuille i : la page droite du sujet a+i, la page gauche du sujet a+i+1
         i === 0 ? face(recto, 'droite', ancienne, ancienCadre) : vraie(recto, 'droite', a + i),
-        i === n - 1 ? face(verso, 'gauche', page, cadre, !ancre) : vraie(verso, 'gauche', a + i + 1)]);
+        i === n - 1 ? face(verso, 'gauche', page, cadre, !ancre && !parLaFin) : vraie(verso, 'gauche', a + i + 1)]);
       return Promise.all([                     // en arrière : la page gauche du sujet a-i, la page droite du sujet a-i-1
         i === 0 ? face(verso, 'gauche', ancienne, ancienCadre) : vraie(verso, 'gauche', a - i),
-        i === n - 1 ? face(recto, 'droite', page, cadre, !ancre) : vraie(recto, 'droite', a - i - 1)]);
+        i === n - 1 ? face(recto, 'droite', page, cadre, !ancre && !parLaFin) : vraie(recto, 'droite', a - i - 1)]);
     });
     await Promise.all(prets);
 
@@ -898,7 +930,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.harmonia === 'tourner') {
-      if (etroit.matches && !e.data.etape) avancer(e.data.sens);
+      if (!e.data.etape) avancer(e.data.sens);
       else tournerPage(e.data.sens, e.data.etape, etroit.matches ? () => camTo(0, 750) : null).then(majNav);
       return;
     }

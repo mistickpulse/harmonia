@@ -305,9 +305,9 @@
       else elems.push(['_', 13]);
     }
     elems.push(['_', 13]);   // l'espace qui referme le tour
-    const plein = elems.filter(e => e[0] !== '_').reduce((t, e) => t + e[1], 0);
-    const vide = elems.filter(e => e[0] === '_').reduce((t, e) => t + e[1], 0);
-    const k = Math.max(.6, (L - plein) / vide);   // on étire les blancs
+    // tout le morse (signes ET blancs) grandit d'un même facteur pour faire juste le tour : le rythme reste serré et naturel
+    const total = elems.reduce((t, e) => t + e[1], 0);
+    const f = L / total;
     // une distance le long du tour → un point et une direction
     const pt = d => {
       d = ((d % L) + L) % L;
@@ -319,11 +319,13 @@
     };
     let s = `<svg class="orn-bordure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false"><g fill="${couleur}" stroke="rgba(0,0,0,.35)" stroke-width=".4">`;
     let d = 0;
-    for (const [t, l] of elems) {
-      if (t === '_') { d += l * k; continue; }
+    const ep = Math.min(3 * f, 4.2), rp = Math.min(1.6 * f, 2.2);   // épaisseur des tirets, rayon des points
+    for (const [t, l0] of elems) {
+      const l = l0 * f;
+      if (t === '_') { d += l; continue; }
       const [x, y, a] = pt(d + l / 2);
-      s += t === '.' ? `<circle class="m-point" cx="${r2(x)}" cy="${r2(y)}" r="1.6"/>`
-        : `<rect class="m-tiret" x="${r2(x - 4.5)}" y="${r2(y - 1.5)}" width="9" height="3" rx="1.5" transform="rotate(${a} ${r2(x)} ${r2(y)})"/>`;
+      s += t === '.' ? `<circle class="m-point" cx="${r2(x)}" cy="${r2(y)}" r="${r2(rp)}"/>`
+        : `<rect class="m-tiret" x="${r2(x - l / 2)}" y="${r2(y - ep / 2)}" width="${r2(l)}" height="${r2(ep)}" rx="${r2(ep / 2)}" transform="rotate(${a} ${r2(x)} ${r2(y)})"/>`;
       d += l;
     }
     // le fil qui court dessous, en pointillé
