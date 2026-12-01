@@ -15,14 +15,14 @@
 
   // Fleuron : des pétales dorés en rosace, le cœur porte des points d'encre
   function svgFleuron(petales, coeur) {
-    entier(petales, 1, 9, 'pétales'); entier(coeur, 1, 4, 'points du cœur');
+    entier(petales, 1, 9, 'pétales'); entier(coeur, 0, 4, 'points du cœur');   // 0 : un cœur vide (fleur de décor)
     let s = `<svg class="orn-fleuron" viewBox="-24 -24 48 48" width="48" height="48" aria-hidden="true" focusable="false">`;
     for (let i = 0; i < petales; i++) {
       const a = r2(i * 360 / petales - 90);
       s += `<path class="petale" d="M0 -6 C6 -9 6 -18 0 -22 C-6 -18 -6 -9 0 -6 Z" transform="rotate(${a + 90})" fill="${OR}" stroke="${ENCRE}" stroke-width=".9" stroke-opacity=".7"/>`;
     }
     s += `<circle r="6.4" fill="${OR_CLAIR}" stroke="${ENCRE}" stroke-width=".9" stroke-opacity=".7"/>`;
-    for (const [x, y] of POSITIONS[coeur]) s += `<circle class="point" cx="${r2(x * 2.6)}" cy="${r2(y * 2.6)}" r="1.25" fill="${ENCRE}"/>`;
+    for (const [x, y] of (POSITIONS[coeur] || [])) s += `<circle class="point" cx="${r2(x * 2.6)}" cy="${r2(y * 2.6)}" r="1.25" fill="${ENCRE}"/>`;
     return s + '</svg>';
   }
 
@@ -71,6 +71,46 @@
     return s + '</g></svg>';
   }
 
+  // Un petit générateur pseudo-aléatoire, toujours le même pour une même graine : l'encadré ne bouge pas d'une visite à l'autre
+  const alea = graine => () => { graine = (graine * 1664525 + 1013904223) >>> 0; return graine / 4294967296; };
+
+  // Une fleur dessinée en place (dans un encadré) : même dessin que le fleuron, à l'échelle voulue
+  function fleurEn(x, y, taille, petales, coeur, classe) {
+    const k = r2(taille / 48);
+    // en petit, le cœur et ses points sont grossis pour rester comptables à la loupe
+    const corps = svgFleuron(petales, coeur).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')
+      .replace('r="6.4"', 'r="8.2"').replace(/r="1\.25"/g, 'r="2.2"').replace(/c([xy])="(-?[\d.]+)"/g, (m, a, v) => `c${a}="${r2(parseFloat(v) * 1.45)}"`);
+    return `<g class="${classe}" transform="translate(${r2(x)} ${r2(y)}) scale(${k})">${corps}</g>`;
+  }
+
+  // Encadré calligraphique : un double filet, des volutes aux coins et une guirlande de petites fleurs toutes pareilles,
+  // au cœur vide. Les fleurs-clés (pétales, points du cœur) s'y noient : seul leur cœur pointé les distingue.
+  // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32 } = {}) {
+    if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
+    cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
+    const W = r2(largeur), H = r2(hauteur), m = taille / 2 + 2, rnd = alea(graine);
+    let s = `<svg class="orn-encadre" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
+      + `<rect x="${m}" y="${m}" width="${r2(W - 2 * m)}" height="${r2(H - 2 * m)}" rx="3" fill="none" stroke="${OR}" stroke-width="1" stroke-opacity=".8"/>`
+      + `<rect x="${m + 3.5}" y="${m + 3.5}" width="${r2(W - 2 * m - 7)}" height="${r2(H - 2 * m - 7)}" rx="2" fill="none" stroke="${ENCRE}" stroke-width=".5" stroke-opacity=".35"/>`;
+    // des volutes aux quatre coins
+    const volute = `<path d="M0 0 c 8 -2 12 4 8 8 c -3 3 -7 0 -5 -3 c 1 -2 4 -1 3 1" fill="none" stroke="${OR}" stroke-width="1" stroke-linecap="round"/>`;
+    [[m, m, 0], [W - m, m, 90], [W - m, H - m, 180], [m, H - m, 270]].forEach(([x, y, a]) => { s += `<g transform="translate(${r2(x)} ${r2(y)}) rotate(${a}) translate(3 3)">${volute}</g>`; });
+    // les places des fleurs, le long du cadre (sans les coins)
+    const places = [];
+    const cote = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.floor(L / pas)); for (let i = 1; i < n; i++) places.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
+    cote(m, m, W - m, m); cote(W - m, m, W - m, H - m); cote(W - m, H - m, m, H - m); cote(m, H - m, m, m);
+    if (places.length < cles.length) throw new RangeError('encadré : pas assez de place pour les fleurs-clés');
+    // les fleurs-clés prennent des places tirées au sort (toujours les mêmes pour une graine), bien réparties
+    const ordre = places.map((_, i) => i).sort(() => rnd() - .5).slice(0, cles.length);
+    const cle = new Map(ordre.map((i, k) => [i, cles[k]]));
+    places.forEach(([x, y], i) => {
+      if (cle.has(i)) { const [p, c] = cle.get(i); s += fleurEn(x, y, taille, p, c, 'fleur fleur-cle'); }
+      else s += fleurEn(x, y, taille, 4 + Math.floor(rnd() * 5), 0, 'fleur');
+    });
+    return s + '</svg>';
+  }
+
   // Rosace à neuf perles (3×3) : une perle pleine (1 à 9, ligne par ligne) ; 0 = aucune, 10 = toutes (leurres)
   function svgRosace(perle) {
     entier(perle, 0, 10, 'perle');
@@ -91,6 +131,16 @@
     const paire = v => String(v).split(',').map(n => parseInt(n, 10));
     doc.querySelectorAll('[data-fleuron]:not([data-orne])').forEach(el => { try { poser(el, svgFleuron(...paire(el.dataset.fleuron))); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-etoile]:not([data-orne])').forEach(el => { try { poser(el, svgEtoile(...paire(el.dataset.etoile))); } catch (e) { console.warn(e); } });
+    // Encadrés : le dessin épouse la taille de l'élément et se refait si elle change
+    doc.querySelectorAll('.encadre:not([data-orne])').forEach(el => {
+      el.dataset.orne = '1';
+      const cles = (el.dataset.cles || '').split(';').filter(Boolean).map(paire);
+      const graine = parseInt(el.dataset.graine || '1', 10) || 1;
+      const fond = doc.createElement('span'); fond.className = 'encadre-dessin'; fond.setAttribute('aria-hidden', 'true'); el.prepend(fond);
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine }); } catch (e) { console.warn(e); } } };
+      dessiner();
+      const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
+    });
     doc.querySelectorAll('[data-rosace]:not([data-orne])').forEach(el => { try { poser(el, svgRosace(parseInt(el.dataset.rosace, 10))); el.classList.add('rosace'); } catch (e) { console.warn(e); } });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
       try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
@@ -102,5 +152,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgEncadre, ornerDocument };
 });

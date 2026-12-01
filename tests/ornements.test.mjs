@@ -16,7 +16,7 @@ test('fleuron : pétales et points du cœur', () => {
 });
 test('fleuron : hors limites', () => {
   assert.throws(() => O.svgFleuron(0, 1)); assert.throws(() => O.svgFleuron(10, 1));
-  assert.throws(() => O.svgFleuron(3, 0)); assert.throws(() => O.svgFleuron(3, 5)); assert.throws(() => O.svgFleuron(2.5, 1));
+  assert.throws(() => O.svgFleuron(3, 5)); assert.throws(() => O.svgFleuron(2.5, 1));
 });
 test('étoile : branches et points', () => {
   const s = O.svgEtoile(7, 2);
@@ -38,4 +38,18 @@ test('rosace : une perle pleine, aucune ou toutes', () => {
   assert.equal(compter(O.svgRosace(0), 'perle pleine'), 0); assert.equal(compter(O.svgRosace(0), 'perle'), 9);
   assert.equal(compter(O.svgRosace(10), 'perle pleine'), 9);
   assert.throws(() => O.svgRosace(11)); assert.throws(() => O.svgRosace(-1)); assert.throws(() => O.svgRosace(2.5));
+});
+
+test('fleur de décor : un cœur vide', () => {
+  const s = O.svgFleuron(6, 0); assert.equal(compter(s, 'petale'), 6); assert.equal(compter(s, 'point'), 0);
+});
+test('encadré : les fleurs-clés se noient parmi des fleurs au cœur vide', () => {
+  const cles = [[7, 1], [6, 2], [5, 3], [4, 4]];
+  const s = O.svgEncadre(320, 120, { cles, graine: 12 });
+  assert.equal(compter(s, 'fleur fleur-cle'), 4);
+  assert.ok(compter(s, 'fleur') >= 10, 'assez de fleurs de décor');
+  assert.equal(compter(s, 'point'), 1 + 2 + 3 + 4);          // seuls les cœurs des fleurs-clés ont des points
+  assert.equal(O.svgEncadre(320, 120, { cles, graine: 12 }), s);   // même graine, même dessin
+  assert.notEqual(O.svgEncadre(320, 120, { cles, graine: 13 }), s);
+  assert.throws(() => O.svgEncadre(60, 40, { cles }));        // trop petit pour 4 fleurs-clés
 });

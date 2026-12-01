@@ -14,8 +14,6 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
 .fils { list-style: none; margin: .4rem 0 0; padding: 0; }
 .fils li { position: relative; padding: .45rem 0 .45rem 1.7rem; border-bottom: 1px dashed rgba(168,138,85,.5); }
 .fils li::before { content: ""; position: absolute; left: 0; top: .8rem; width: .85rem; height: .85rem; border: 2px solid #7a5a22; border-radius: 2px; }
-.cadre-frise { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 1rem 0; flex-wrap: wrap; }
-.cadre-frise .frise-morse { margin: 0; flex: 0 1 12rem; }
 .frise-rosaces { display: flex; align-items: center; justify-content: center; gap: .35rem; margin: 1.2rem 0 .6rem; flex-wrap: wrap; }
 .frise-rosaces .fleuron svg { width: 1.3rem; height: 1.3rem; }
 .coin { display: flex; align-items: flex-end; gap: 1rem; min-height: 6rem; margin-top: 1.4rem; }
@@ -30,11 +28,9 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
   <h1>F<span class="or">i</span>l d’Ariane <span data-etoile="1,2"></span></h1>
   <p class="chapeau">Une rubrique d’essai qui porte toutes les marques à la fois, avec des données factices.</p>
 
-  <!-- Clé 1 : la frise de morse chiffrée, encadrée de 4 fleurons (pétales = chiffre, points du cœur = place) -->
-  <div class="cadre-frise">
-    <span data-fleuron="5,3"></span><span data-fleuron="7,1"></span>
+  <!-- Clé 1 : la frise de morse chiffrée, dans un encadré dont la guirlande cache 4 fleurs-clés (pétales = chiffre, points du cœur = place) -->
+  <div class="encadre" data-cles="7,1;6,2;5,3;4,4" data-graine="12">
     <span data-morse="...- -..-"></span>
-    <span data-fleuron="4,4"></span><span data-fleuron="6,2"></span>
   </div>
 
   <h2>Les <span class="or">p</span><span class="or">r</span>omesses tenues <span data-etoile="4,3"></span></h2>
@@ -44,11 +40,14 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
   </ul>
 
   <h2>Les <span class="or">f</span>&zwnj;ils en suspens <span data-etoile="3,1"></span><span data-etoile="2,4"></span></h2>
+  <!-- Un encadré leurre : la même guirlande, aucune fleur-clé -->
+  <div class="encadre" data-graine="5">
   <ul class="fils">
     <li><strong>Le prix d’une relique</strong> — <span>demander en bas.</span></li>
     <li><strong>La page du registre</strong> — <span>trois emplacements réservés.</span></li>
     <li><strong>Un nom sur un sauf-conduit</strong> — <span>à vérifier aux Archives.</span></li>
   </ul>
+  </div>
 
   <!-- Le symbole écrit en rosaces (une perle pleine = un point, de gauche à droite), mêlées de petits fleurons qui ne comptent pas -->
   <div class="frise-rosaces">
