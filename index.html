@@ -403,13 +403,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=34"></script>
-<script src="sceaux-lecteur.js?v=34"></script>
-<script src="ornements.js?v=34"></script>
-<script src="trace.js?v=34"></script>
-<script src="traine.js?v=34"></script>
-<script src="encre.js?v=34"></script>
-<script src="reliure.js?v=34"></script>
+<script src="sceaux.js?v=35"></script>
+<script src="sceaux-lecteur.js?v=35"></script>
+<script src="ornements.js?v=35"></script>
+<script src="trace.js?v=35"></script>
+<script src="traine.js?v=35"></script>
+<script src="encre.js?v=35"></script>
+<script src="reliure.js?v=35"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -497,7 +497,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '34';
+  const VERSION_RUBRIQUES = '35';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   const rubriques = H.departs.filter(d => d.pret).concat([{ destination: 'Notes du scribe', page: 'scribe.html', sansOnglet: true }, { destination: 'La table à calques', page: 'table-calques.html', sansOnglet: true }]);

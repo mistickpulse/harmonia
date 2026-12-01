@@ -74,6 +74,12 @@
     `<div class="jauge" role="progressbar" aria-valuemin="0" aria-valuemax="${tous.length}" aria-valuenow="${finis.length}" aria-label="Fils terminés"><i style="width:${Math.round(finis.length / tous.length * 100)}%"></i></div>
      <p>${finis.length} fils terminés sur ${tous.length} · ${faits.length} accomplis, ${finis.length - faits.length} échoué${finis.length - faits.length > 1 ? 's' : ''} · ${tous.length - finis.length} en cours</p>`;
   H.fil.forEach(r => {
+    // Ornement : les quatre fleurs de la clé † (pétales = chiffre, points du cœur = place), au-dessus des pistes
+    if (/^Pistes et objets/.test(r.titre)) {
+      const orn = document.createElement('div'); orn.className = 'rang-fleurs'; orn.setAttribute('aria-hidden', 'true');
+      orn.innerHTML = '<span data-fleuron="5,2"></span><span data-fleuron="1,4"></span><span data-fleuron="2,1"></span><span data-fleuron="3,3"></span><span class="renvoi">†</span>';
+      boite.appendChild(orn);
+    }
     const sec = document.createElement('section'); sec.className = 'rubrique';
     const h = document.createElement('h2'); h.textContent = r.titre;
     const enCours = r.points.filter(x => !x[2]).length;
