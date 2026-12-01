@@ -86,7 +86,9 @@
   // Encadré calligraphique : un double filet, des volutes aux coins et une guirlande de petites fleurs toutes pareilles,
   // au cœur vide. Les fleurs-clés (pétales, points du cœur) s'y noient : seul leur cœur pointé les distingue.
   // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
-  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32 } = {}) {
+  // rosaces : un symbole écrit dans la guirlande, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche
+  // (seules les rosaces à une perle comptent ; des rosaces de décor aux perles variées s'y mêlent).
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [] } = {}) {
     if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
     cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
     const W = r2(largeur), H = r2(hauteur), m = taille / 2 + 2, rnd = alea(graine);
@@ -102,10 +104,19 @@
     cote(m, m, W - m, m); cote(W - m, m, W - m, H - m); cote(W - m, H - m, m, H - m); cote(m, H - m, m, m);
     if (places.length < cles.length) throw new RangeError('encadré : pas assez de place pour les fleurs-clés');
     // les fleurs-clés prennent des places tirées au sort (toujours les mêmes pour une graine), bien réparties
-    const ordre = places.map((_, i) => i).sort(() => rnd() - .5).slice(0, cles.length);
-    const cle = new Map(ordre.map((i, k) => [i, cles[k]]));
+    rosaces.forEach(p => entier(p, 1, 9, 'point'));
+    const decorR = Math.ceil(rosaces.length / 2);
+    if (places.length < cles.length + rosaces.length + decorR) throw new RangeError('encadré : pas assez de place');
+    const ordre = places.map((_, i) => i).sort(() => rnd() - .5);
+    const cle = new Map(ordre.slice(0, cles.length).map((i, k) => [i, cles[k]]));
+    // les rosaces du symbole, dans l'ordre du tour ; quelques rosaces de décor mêlées
+    const rplaces = ordre.slice(cles.length, cles.length + rosaces.length + decorR).sort((a, b) => a - b);
+    const decorIdx = new Set(rplaces.slice().sort(() => rnd() - .5).slice(0, decorR));
+    const rosace = new Map(); let k = 0;
+    rplaces.forEach(i => { rosace.set(i, decorIdx.has(i) ? { decor: perlesVariees(rnd) } : { point: rosaces[k++] }); });
     places.forEach(([x, y], i) => {
       if (cle.has(i)) { const [p, c] = cle.get(i); s += fleurEn(x, y, taille, p, c, 'fleur fleur-cle'); }
+      else if (rosace.has(i)) { const r = rosace.get(i); s += rosaceEn(x, y, taille, r.decor || [r.point], r.decor ? 'rosace-tour rosace-decor' : 'rosace-tour'); }
       else s += fleurEn(x, y, taille, 4 + Math.floor(rnd() * 5), 0, 'fleur');
     });
     return s + '</svg>';
@@ -164,29 +175,38 @@
   // Rosace à neuf perles (3×3) : une perle pleine (1 à 9, ligne par ligne) ; 0 = aucune, 10 = toutes (leurres)
   function svgRosace(perle) {
     entier(perle, 0, 10, 'perle');
+    return rosaceDe(perle === 10 ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : perle ? [perle] : []);
+  }
+  // Une rosace aux perles pleines données (décor varié : plusieurs perles)
+  function rosaceDe(pleines) {
     let s = `<svg class="orn-rosace" viewBox="-15 -15 30 30" width="30" height="30" aria-hidden="true" focusable="false">`
       + `<circle r="14" fill="none" stroke="${OR}" stroke-width=".8" stroke-opacity=".8"/>`
       + `<circle r="11.5" fill="none" stroke="${ENCRE}" stroke-width=".4" stroke-opacity=".35" stroke-dasharray="1 1.6"/>`;
     for (let i = 1; i <= 9; i++) {
-      const x = ((i - 1) % 3 - 1) * 6.2, y = (Math.floor((i - 1) / 3) - 1) * 6.2, pleine = perle === 10 || perle === i;
+      const x = ((i - 1) % 3 - 1) * 6.2, y = (Math.floor((i - 1) / 3) - 1) * 6.2, pleine = pleines.includes(i);
       s += `<circle class="${pleine ? 'perle pleine' : 'perle'}" cx="${r2(x)}" cy="${r2(y)}" r="2.1" fill="${pleine ? OR : 'none'}" stroke="${pleine ? ENCRE : OR}" stroke-width="${pleine ? .6 : .8}" stroke-opacity=".85"/>`;
     }
     return s + '</svg>';
   }
+  // Des perles au hasard (de 2 à 7) : une rosace de décor qui ressemble aux autres sans en être une
+  const perlesVariees = rnd => { const n = 2 + Math.floor(rnd() * 6), l = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => rnd() - .5); return l.slice(0, n); };
+  const rosaceEn = (x, y, taille, pleines, classe) => `<g class="${classe}" transform="translate(${r2(x)} ${r2(y)}) scale(${r2(taille / 30)})">`
+    + rosaceDe(pleines).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</g>';
 
   // Frise de rosaces : le symbole (une perle pleine par rosace, dans l'ordre) noyé parmi des rosaces décoratives
   // toutes pleines, à ignorer. graine : fixe où tombent les rosaces décoratives ; leurres : leur nombre.
-  function svgFriseRosaces(points, { graine = 1, leurres } = {}) {
+  // decor : 'pleine' (rosaces de décor toutes pleines) ou 'variee' (2 à 7 perles au hasard : seule une perle unique compte)
+  function svgFriseRosaces(points, { graine = 1, leurres, decor = 'pleine' } = {}) {
     if (!Array.isArray(points)) throw new RangeError('frise de rosaces : une liste de points');
     points.forEach(p => entier(p, 1, 9, 'point'));
     const rnd = alea(graine), n = leurres == null ? points.length : leurres;
     if (!points.length && !(n > 0)) throw new RangeError('frise de rosaces : vide');   // sans points : une frise de décor
     const suite = points.slice();
-    for (let i = 0; i < n; i++) suite.splice(Math.floor(rnd() * (suite.length + 1)), 0, 10);
+    for (let i = 0; i < n; i++) suite.splice(Math.floor(rnd() * (suite.length + 1)), 0, decor === 'variee' ? perlesVariees(rnd) : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const pas = 34, W = suite.length * pas;
     let s = `<svg class="orn-frise-rosaces" viewBox="0 0 ${W} 34" width="${W}" height="34" aria-hidden="true" focusable="false">`
       + `<path d="M0 17 H${W}" stroke="${OR}" stroke-width=".6" stroke-opacity=".6" stroke-dasharray="2 3"/>`;
-    suite.forEach((p, i) => { s += `<g class="rosace-place" transform="translate(${i * pas + 2} 2)">${svgRosace(p).replace(/^<svg[^>]*>/, '<g transform="translate(15 15)">').replace(/<\/svg>$/, '</g>')}</g>`; });
+    suite.forEach((p, i) => { s += `<g class="rosace-place" transform="translate(${i * pas + 2} 2)">${rosaceDe(Array.isArray(p) ? p : [p]).replace(/^<svg[^>]*>/, '<g transform="translate(15 15)">').replace(/<\/svg>$/, '</g>')}</g>`; });
     return s + '</svg>';
   }
 
@@ -202,8 +222,9 @@
       el.dataset.orne = '1';
       const cles = (el.dataset.cles || '').split(';').filter(Boolean).map(paire);
       const graine = parseInt(el.dataset.graine || '1', 10) || 1;
+      const rosaces = (el.dataset.rosaces || '').split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
       const fond = doc.createElement('span'); fond.className = 'encadre-dessin'; fond.setAttribute('aria-hidden', 'true'); el.prepend(fond);
-      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine }); } catch (e) { console.warn(e); } } };
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces }); } catch (e) { console.warn(e); } } };
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
@@ -221,6 +242,7 @@
         const pts = el.dataset.friseRosaces.split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
         const opts = { graine: parseInt(el.dataset.graine || '1', 10) || 1 };
         if (el.dataset.leurres) opts.leurres = parseInt(el.dataset.leurres, 10);
+        if (el.dataset.decor) opts.decor = el.dataset.decor;
         poser(el, svgFriseRosaces(pts, opts));
         el.classList.add('frise-rosaces-orn');
       } catch (e) { console.warn(e); }

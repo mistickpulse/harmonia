@@ -51,10 +51,13 @@ html.dans-carnet body { background: #eadfc4 radial-gradient(ellipse at 30% 20%, 
   </ul>
   </div>
 
-  <!-- Le symbole écrit en rosaces (une perle pleine = un point, de gauche à droite), noyé parmi des rosaces décoratives toutes pleines, à ignorer -->
-  <span data-frise-rosaces="1-2-3-5-7-8-9" data-graine="4"></span>
-  <!-- Des frises de décor : seulement des rosaces pleines -->
-  <span data-frise-rosaces="" data-leurres="9" data-graine="2"></span>
+  <!-- Essai 1 : le symbole en frise, noyé parmi des rosaces de décor aux perles variées (seules les rosaces à UNE perle comptent) -->
+  <span data-frise-rosaces="1-2-3-5-7-8-9" data-graine="4" data-decor="variee"></span>
+
+  <!-- Essai 2 : le symbole dans la guirlande d'un encadré, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche -->
+  <div class="encadre" data-rosaces="1-2-3-5-7-8-9" data-graine="3">
+    <p style="margin:.2rem 0;text-align:center;font-style:italic">« Ce qui est écrit autour compte plus que ce qui est écrit dedans. »</p>
+  </div>
 
   <!-- Une marge vide : une annotation d'Aelys, à l'encre qui se réchauffe (texte brouillé, peint sur canevas) -->
   <div class="marge-vide">

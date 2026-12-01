@@ -81,3 +81,21 @@ test('frontispice : les étoiles-clés sont les seules avec des points', () => {
   assert.equal(O.svgFrontispice(620, 150, { cles, graine: 7 }), s);
   assert.throws(() => O.svgFrontispice(80, 40, { cles }));
 });
+
+const lirePerles = morceau => [...morceau.matchAll(/class="(perle(?: pleine)?)"/g)].slice(0, 9).map((m, i) => m[1] === 'perle pleine' ? i + 1 : 0).filter(Boolean);
+test('frise de rosaces variée : seules les rosaces à une perle comptent', () => {
+  const Z = [1, 2, 3, 5, 7, 8, 9];
+  const s = O.svgFriseRosaces(Z, { graine: 4, decor: 'variee' });
+  const lu = [], decor = [];
+  for (const r of s.split('class="rosace-place"').slice(1)) { const p = lirePerles(r); if (p.length === 1) lu.push(p[0]); else decor.push(p.length); }
+  assert.deepEqual(lu, Z);
+  assert.equal(decor.length, 7); assert.ok(decor.every(n => n >= 2 && n <= 7));
+});
+test('encadré à rosaces : le symbole se lit dans le sens des aiguilles d’une montre', () => {
+  const Z = [1, 2, 3, 5, 7, 8, 9];
+  const s = O.svgEncadre(420, 160, { graine: 3, rosaces: Z });
+  const lu = [];
+  for (const r of s.split('class="rosace-tour').slice(1)) { const p = lirePerles(r); if (p.length === 1) lu.push(p[0]); }
+  assert.deepEqual(lu, Z);
+  assert.equal(s.split('rosace-decor').length - 1, 4);
+});
