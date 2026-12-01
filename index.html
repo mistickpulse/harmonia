@@ -258,7 +258,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
   .onglet.actif { transform: translateX(5px); }
   .onglet .court { display: inline; } .onglet .long { display: none; }
   /* La rune sur la même ligne que le nom, juste avant lui, couchée comme le texte */
-  .onglets .onglet .rune-onglet { position: static; display: inline-block; width: 8px; height: 10px; margin: 0 0 .15rem 0; vertical-align: middle; transform: rotate(90deg); }
+  .onglets .onglet .rune-onglet { position: static; display: block; flex: none; width: 8px; height: 10px; margin: 0 0 .25rem 0; transform: rotate(90deg); }
+  /* Le nom et sa rune : centrés sur la longueur de l'onglet, et alignés sur le même axe */
+  .onglets .onglet { display: flex; align-items: center; justify-content: center; }
+  .onglets .onglet .court { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ouverture .couverture, .ouverture .plateau { transition: none; }
