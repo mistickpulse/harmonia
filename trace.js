@@ -77,8 +77,42 @@
       doc.addEventListener('pointerup', fin, true);
       doc.addEventListener('pointercancel', annule, true);
     };
-    const bouge = e => { if (encours && !encours.doigt && e.pointerId === encours.id) encours.chemin.push({ x: e.clientX, y: e.clientY }); };
+    // À la souris, glisser sélectionne du texte. Dès que le geste revient sur lui-même (un vrai dessin, pas une sélection),
+    // on efface la sélection et on la suspend jusqu'au relâchement.
+    const SANS_SELECTION = 'trace-en-cours';
+    const suspendre = () => {
+      if (encours.figure) return; encours.figure = true;
+      const html = doc.documentElement; if (!html || !html.classList) return;
+      if (!doc.getElementById || !doc.getElementById('style-trace')) {
+        const st = doc.createElement && doc.createElement('style');
+        if (st) { st.id = 'style-trace'; st.textContent = `html.${SANS_SELECTION}, html.${SANS_SELECTION} * { -webkit-user-select: none !important; user-select: none !important; }`; (doc.head || html).appendChild(st); }
+      }
+      html.classList.add(SANS_SELECTION);
+      const sel = doc.getSelection && doc.getSelection(); if (sel) sel.removeAllRanges();
+    };
+    const tournant = () => {     // deux changements de sens (sur x ou sur y) d'au moins 15 px
+      const c = encours.chemin; if (c.length < 3) return false;
+      let tours = 0;
+      for (const k of ['x', 'y']) {
+        let sens = 0, depart = c[0][k];
+        for (const p of c) {
+          const d = p[k] - depart;
+          if (Math.abs(d) < 15) continue;
+          const s = Math.sign(d);
+          if (sens && s !== sens) tours++;
+          sens = s; depart = p[k];
+        }
+      }
+      return tours >= 2;
+    };
+    const bouge = e => {
+      if (!encours || encours.doigt || e.pointerId !== encours.id) return;
+      encours.chemin.push({ x: e.clientX, y: e.clientY });
+      if (!encours.tactile && !encours.figure && tournant()) suspendre();
+      if (encours.figure) { const sel = doc.getSelection && doc.getSelection(); if (sel && !sel.isCollapsed) sel.removeAllRanges(); }
+    };
     const lacher = () => {
+      if (doc.documentElement && doc.documentElement.classList) doc.documentElement.classList.remove('trace-en-cours');
       doc.removeEventListener('pointermove', bouge, true); doc.removeEventListener('pointerup', fin, true); doc.removeEventListener('pointercancel', annule, true);
       doc.removeEventListener('touchmove', doigtBouge, true); doc.removeEventListener('touchend', doigtLeve, true); doc.removeEventListener('touchcancel', doigtAnnule, true);
       const t = encours; encours = null; return t;
