@@ -88,7 +88,7 @@
   // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
   // rosaces : un symbole écrit dans la guirlande, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche
   // (seules les rosaces à une perle comptent ; des rosaces de décor aux perles variées s'y mêlent).
-  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs', motif = 'vague' } = {}) {
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs', motif = 'losanges' } = {}) {
     if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
     if (style === 'pixel') return encadrePixels(largeur, hauteur, { graine, rosaces, motif });
     cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
@@ -126,34 +126,49 @@
   // Tour de bloc en pixels : une bande continue de blocs 3×3 qui dessine un motif tout autour (zigzag, créneaux) ; le
   // symbole y est éparpillé sous forme de pixels d'encre brune parmi l'or, à lire dans le sens des aiguilles d'une montre
   // depuis le coin en haut à gauche (un pixel d'encre = un point de la grille, sa place dans le bloc).
-  // Motifs de décor (blocs de 2 pixels ou plus, jamais un seul) : 'vague' = un zigzag continu qui court tout autour,
-  // 'varie' = des pixels au hasard. Sur les côtés, le zigzag se dresse à la verticale.
+  // Tour de bloc en pixels, sur deux rangées de blocs 3×3 : une bande de 6 pixels d'épaisseur qui dessine un motif tout
+  // autour. Le motif est décrit « en bande » : u court le long du tour (sens des aiguilles d'une montre), v va du bord
+  // extérieur (0) vers l'intérieur (5). Le symbole y est éparpillé : ce sont les blocs à UN SEUL pixel plein, lus dans le
+  // sens des aiguilles d'une montre depuis le coin en haut à gauche (à chaque pas du tour : le bloc extérieur, puis
+  // l'intérieur). Le pixel est placé tel qu'on le voit à l'écran (1 = en haut à gauche du bloc). Le décor n'a jamais
+  // un seul pixel dans un bloc.
   const MOTIFS = {
-    vague: (cote, k) => cote === 'h' ? (k % 2 ? [7, 5, 3] : [1, 5, 9]) : (k % 2 ? [3, 5, 7] : [1, 5, 9]),
-    creneau: (cote, k) => cote === 'h' ? (k % 2 ? [7, 8, 9, 4, 1] : [1, 2, 3, 6, 9]) : (k % 2 ? [3, 2, 1, 4, 7] : [1, 2, 3, 6, 9]),
+    losanges: (u, v) => { const d = Math.abs((u % 10) - 5); return v === d || v === 5 - d; },
+    tresse: (u, v) => { const a = Math.round(2.5 + 2.5 * Math.sin(u * Math.PI / 6)); return v === a || v === 5 - a; },
+    creneau: (u, v) => v === 0 || v === 5 || ((u % 8) < 4 ? v === 2 : v === 3) || (u % 4 === 0 && (v === 2 || v === 3)),
+    meandre: (u, v) => {
+      const m = ['######..', '.....#..', '.###.#..', '.#...#..', '.#####..', '........'];
+      return m[v][u % 8] === '#';
+    },
+    vague: (u, v) => v === Math.abs((u % 6) - 3) + 1,
   };
-  function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.4, ecart = 1.6, motif = 'vague' } = {}) {
+  function encadrePixels(largeur, hauteur, { graine = 1, rosaces = [], px = 3.2, ecart = 1.2, motif = 'losanges' } = {}) {
     rosaces.forEach(p => entier(p, 1, 9, 'point'));
     const W = r2(largeur), H = r2(hauteur), bloc = px * 3, pas = bloc + ecart, rnd = alea(graine);
     const nx = Math.floor((W + ecart) / pas), ny = Math.floor((H + ecart) / pas);
+    if (nx < 5 || ny < 5) throw new RangeError('tour de bloc : trop petit');
     const dx = (W - (nx * pas - ecart)) / 2, dy = (H - (ny * pas - ecart)) / 2;
-    const places = [];
-    for (let i = 0; i < nx; i++) places.push([dx + i * pas, dy, 'h', i]);                                 // haut, de gauche à droite
-    for (let j = 1; j < ny; j++) places.push([dx + (nx - 1) * pas, dy + j * pas, 'v', j]);                // droite, de haut en bas
-    for (let i = nx - 2; i >= 0; i--) places.push([dx + i * pas, dy + (ny - 1) * pas, 'h', i]);           // bas, de droite à gauche
-    for (let j = ny - 2; j >= 1; j--) places.push([dx, dy + j * pas, 'v', j]);                            // gauche, de bas en haut
-    if (places.length < rosaces.length * 2) throw new RangeError('tour de bloc : pas assez de place');
-    // les places du symbole, éparpillées dans tout le tour, dans l'ordre
-    const choisies = places.map((_, i) => i).sort(() => rnd() - .5).slice(0, rosaces.length).sort((a, b) => a - b);
-    const symbole = new Map(choisies.map((i, k) => [i, rosaces[k]]));
+    const f = MOTIFS[motif] || MOTIFS.losanges;
+    // les blocs, dans l'ordre de lecture ; chacun sait comment passer de la bande (u, v) à l'écran
+    const blocs = [];   // { x, y, k (pas le long du tour), r (rangée 0 = extérieur), cote }
+    let k = 0;
+    for (let i = 0; i < nx; i++, k++) for (const r of [0, 1]) blocs.push({ x: dx + i * pas, y: dy + r * pas, k, r, cote: 'haut' });
+    for (let j = 2; j < ny - 2; j++, k++) for (const r of [0, 1]) blocs.push({ x: dx + (nx - 1 - r) * pas, y: dy + j * pas, k, r, cote: 'droite' });
+    for (let i = nx - 1; i >= 0; i--, k++) for (const r of [0, 1]) blocs.push({ x: dx + i * pas, y: dy + (ny - 1 - r) * pas, k, r, cote: 'bas' });
+    for (let j = ny - 3; j >= 2; j--, k++) for (const r of [0, 1]) blocs.push({ x: dx + r * pas, y: dy + j * pas, k, r, cote: 'gauche' });
+    // pixel de bande (bu le long, bv vers l'intérieur, dans le bloc) → case à l'écran (colonne, ligne) dans le bloc
+    const ecran = (cote, bu, bv) => cote === 'haut' ? [bu, bv] : cote === 'droite' ? [2 - bv, bu] : cote === 'bas' ? [2 - bu, 2 - bv] : [bv, 2 - bu];
+    const decor = b => {
+      const l = [];
+      for (let bu = 0; bu < 3; bu++) for (let bv = 0; bv < 3; bv++) if (f(b.k * 3 + bu, b.r * 3 + bv)) { const [c, li] = ecran(b.cote, bu, bv); l.push(li * 3 + c + 1); }
+      if (l.length === 1) l.push(l[0] === 5 ? 1 : 5);       // jamais un seul pixel dans un bloc de décor
+      return l;
+    };
+    if (blocs.length < rosaces.length * 3) throw new RangeError('tour de bloc : pas assez de place');
+    const choisis = blocs.map((_, i) => i).sort(() => rnd() - .5).slice(0, rosaces.length).sort((a, b) => a - b);
+    const symbole = new Map(choisis.map((i, n) => [i, rosaces[n]]));
     let s = `<svg class="orn-encadre orn-encadre-pixels" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">`;
-    const dessin = MOTIFS[motif];
-    places.forEach(([x, y, cote, k], i) => {
-      const tuile = dessin ? dessin(cote, k) : perlesVariees(rnd);
-      // Le motif n'est jamais interrompu : un bloc du symbole garde son dessin, et le point du symbole y est un pixel
-      // d'encre (brun) au lieu d'or. On lit les pixels d'encre dans le sens des aiguilles d'une montre.
-      s += symbole.has(i) ? blocPixels(x, y, px, tuile, 'rosace-tour rosace-symbole', symbole.get(i)) : blocPixels(x, y, px, tuile, 'rosace-tour rosace-decor');
-    });
+    blocs.forEach((b, i) => { s += symbole.has(i) ? blocPixels(b.x, b.y, px, [symbole.get(i)], 'rosace-tour') : blocPixels(b.x, b.y, px, decor(b), 'rosace-tour rosace-decor'); });
     return s + '</svg>';
   }
 
@@ -289,7 +304,7 @@
       const graine = parseInt(el.dataset.graine || '1', 10) || 1;
       const rosaces = (el.dataset.rosaces || '').split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
       const fond = doc.createElement('span'); fond.className = 'encadre-dessin'; fond.setAttribute('aria-hidden', 'true'); el.prepend(fond);
-      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces, style: el.dataset.style || 'fleurs', motif: el.dataset.motif || 'vague' }); } catch (e) { console.warn(e); } } };
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 30) { try { fond.innerHTML = svgEncadre(b.width, b.height, { cles, graine, rosaces, style: el.dataset.style || 'fleurs', motif: el.dataset.motif || 'losanges' }); } catch (e) { console.warn(e); } } };
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
