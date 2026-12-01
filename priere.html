@@ -19,6 +19,7 @@
 html.dans-carnet .texte-priere { font-family: var(--f-main); font-style: normal; font-size: 1.45rem; line-height: 1.55; color: var(--encre-bleue); max-width: none; margin: 1.4rem 0 0; }
 html.dans-carnet .texte-priere p:first-child::first-letter { font-family: "IM Fell English", Georgia, serif; font-size: 2.6em; float: left; line-height: .9; margin: .05em .12em 0 0; color: var(--encre); }
 html.dans-carnet .ornement { color: var(--encre-pale); }
+.mot-tu { display: inline; font-family: "Caveat", cursive; font-size: 1.15em; }
 </style>
 </head>
 <body>
@@ -29,7 +30,7 @@ html.dans-carnet .ornement { color: var(--encre-pale); }
 
 <main class="page">
   <span class="kicker">Page 13</span>
-  <h1>La pr<span class="or">i</span>ère<span class="renvoi">‡</span></h1>
+  <h1>La prière</h1>
   <p class="chapeau">Dite au début de chaque séance.</p>
   <div class="texte-priere" id="texte"></div>
   <p class="ornement" aria-hidden="true">✦ ✦ ✦</p>
@@ -42,6 +43,16 @@ html.dans-carnet .ornement { color: var(--encre-pale); }
 <script src="donnees.js"></script>
 <script>
   (window.HARMONIA.priere || []).forEach(t => document.getElementById('texte').appendChild(Object.assign(document.createElement('p'), { textContent: t })));
+  // Trois mots tus, glissés dans la prière (encre couleur du papier : seule la poussière les révèle)
+  [[0, 6, 'OiQ='], [1, 9, 'KykzOCk='], [2, 5, 'LiQg']].forEach(([n, mot, texte]) => {
+    const p = document.getElementById('texte').children[n]; if (!p) return;
+    const mots = p.textContent.split(' '); p.textContent = '';
+    mots.forEach((m, i) => {
+      if (i) p.append(' ');
+      if (i === mot) { const t = document.createElement('span'); t.className = 'encre-fond mot-tu'; t.setAttribute('aria-hidden', 'true'); t.dataset.texte = texte; p.append(t, ' '); }
+      p.append(m);
+    });
+  });
 </script>
 <script src="commun.js" defer></script>
 </body>

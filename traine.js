@@ -11,8 +11,11 @@
   const decoder = b64 => { const o = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).map((x, i) => x ^ CLE[i % CLE.length]); return new TextDecoder().decode(o); };
   const lettres = new WeakMap(), allumees = new WeakMap(), blocs = new Set();
 
-  function decouper(doc) {
-    doc.querySelectorAll('.encre-fond:not([data-decoupe])').forEach(el => {
+  // Les autres racines à surveiller (par exemple le contenu d'un document sorti du carnet, dans un « shadow DOM »)
+  const racines = new Set();
+  function suivre(racine) { racines.add(racine); decouper(racine.ownerDocument || document, racine); }
+  function decouper(doc, racine) {
+    (racine || doc).querySelectorAll('.encre-fond:not([data-decoupe])').forEach(el => {
       let texte = el.textContent;
       if (el.dataset.texte) { try { texte = decoder(el.dataset.texte); } catch (e) { texte = ''; } el.removeAttribute('data-texte'); }
       el.textContent = ''; el.dataset.decoupe = '1';
@@ -112,7 +115,8 @@
     };
     const reveiller = (x, y) => {
       let touche = false;
-      for (const bloc of doc.querySelectorAll('.encre-fond')) {
+      const tous = [...doc.querySelectorAll('.encre-fond')]; for (const r of racines) if (r.isConnected) tous.push(...r.querySelectorAll('.encre-fond'));
+      for (const bloc of tous) {
         const b = bloc.getBoundingClientRect();
         if (x < b.left - DISTANCE || x > b.right + DISTANCE || y < b.top - DISTANCE || y > b.bottom + DISTANCE) continue;
         for (const l of bloc.querySelectorAll('.lettre')) {
@@ -140,5 +144,5 @@
     doc.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') dernier = null; }, true);
   }
 
-  racine.HarmoniaTraine = { demarrer, decouper, decoder };
+  racine.HarmoniaTraine = { demarrer, decouper, decoder, suivre };
 })(window);
