@@ -257,6 +257,7 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .frise-rosaces-orn svg { height: 1.7rem; width: auto; max-width: 100%; }
 .frontispice { display: block; height: 9rem; margin: .4rem 0 1rem; line-height: 0; break-inside: avoid; }
 .frontispice svg { width: 100%; height: 100%; }
+.frise-rosaces-orn .orn-frise-pixels { height: 1rem; }
 .rosace { display: inline-block; vertical-align: middle; line-height: 0; }
 .rosace svg { width: 1.9rem; height: 1.9rem; }
 .etoile svg { width: 1.7rem; height: 1.2rem; }

@@ -99,3 +99,12 @@ test('encadré à rosaces : le symbole se lit dans le sens des aiguilles d’une
   assert.deepEqual(lu, Z);
   assert.equal(s.split('rosace-decor').length - 1, 4);
 });
+
+test('frise en pixels : même lecture, des blocs 3×3', () => {
+  const Z = [1, 2, 3, 5, 7, 8, 9];
+  const s = O.svgFriseRosaces(Z, { graine: 4, decor: 'variee', style: 'pixel' });
+  const lu = [];
+  for (const r of s.split('class="rosace-place"').slice(1)) { const p = lirePerles(r); if (p.length === 1) lu.push(p[0]); }
+  assert.deepEqual(lu, Z);
+  assert.ok(s.includes('<rect'));
+});

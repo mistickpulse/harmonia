@@ -198,13 +198,29 @@
   // Frise de rosaces : le symbole (une perle pleine par rosace, dans l'ordre) noyé parmi des rosaces décoratives
   // toutes pleines, à ignorer. graine : fixe où tombent les rosaces décoratives ; leurres : leur nombre.
   // decor : 'pleine' (rosaces de décor toutes pleines) ou 'variee' (2 à 7 perles au hasard : seule une perle unique compte)
-  function svgFriseRosaces(points, { graine = 1, leurres, decor = 'pleine' } = {}) {
+  // style 'pixel' : chaque rosace devient un bloc 3×3 de pixels carrés, les blocs se suivent avec un léger espace :
+  // la frise ressemble à une bande de pixel art (des lignes, des motifs), sans rosace visible.
+  function svgFriseRosaces(points, { graine = 1, leurres, decor = 'pleine', style = 'rosace' } = {}) {
     if (!Array.isArray(points)) throw new RangeError('frise de rosaces : une liste de points');
     points.forEach(p => entier(p, 1, 9, 'point'));
     const rnd = alea(graine), n = leurres == null ? points.length : leurres;
     if (!points.length && !(n > 0)) throw new RangeError('frise de rosaces : vide');   // sans points : une frise de décor
     const suite = points.slice();
     for (let i = 0; i < n; i++) suite.splice(Math.floor(rnd() * (suite.length + 1)), 0, decor === 'variee' ? perlesVariees(rnd) : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    if (style === 'pixel') {
+      const px = 4, ecart = 3, bloc = px * 3, Wp = suite.length * (bloc + ecart) - ecart;
+      let t = `<svg class="orn-frise-pixels" viewBox="0 0 ${Wp} ${bloc}" width="${Wp}" height="${bloc}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">`;
+      suite.forEach((p, i) => {
+        const pleines = Array.isArray(p) ? p : [p], x0 = i * (bloc + ecart);
+        t += `<g class="rosace-place">`;
+        for (let k = 1; k <= 9; k++) {
+          const x = x0 + ((k - 1) % 3) * px, y = Math.floor((k - 1) / 3) * px, plein = pleines.includes(k);
+          t += `<rect class="${plein ? 'perle pleine' : 'perle'}" x="${x + .3}" y="${y + .3}" width="${px - .6}" height="${px - .6}" fill="${OR}" fill-opacity="${plein ? .95 : .12}"/>`;
+        }
+        t += '</g>';
+      });
+      return t + '</svg>';
+    }
     const pas = 34, W = suite.length * pas;
     let s = `<svg class="orn-frise-rosaces" viewBox="0 0 ${W} 34" width="${W}" height="34" aria-hidden="true" focusable="false">`
       + `<path d="M0 17 H${W}" stroke="${OR}" stroke-width=".6" stroke-opacity=".6" stroke-dasharray="2 3"/>`;
@@ -245,6 +261,7 @@
         const opts = { graine: parseInt(el.dataset.graine || '1', 10) || 1 };
         if (el.dataset.leurres) opts.leurres = parseInt(el.dataset.leurres, 10);
         if (el.dataset.decor) opts.decor = el.dataset.decor;
+        if (el.dataset.style) opts.style = el.dataset.style;
         poser(el, svgFriseRosaces(pts, opts));
         el.classList.add('frise-rosaces-orn');
       } catch (e) { console.warn(e); }
