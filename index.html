@@ -397,13 +397,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=40"></script>
-<script src="sceaux-lecteur.js?v=40"></script>
-<script src="ornements.js?v=40"></script>
-<script src="trace.js?v=40"></script>
-<script src="traine.js?v=40"></script>
-<script src="encre.js?v=40"></script>
-<script src="reliure.js?v=40"></script>
+<script src="sceaux.js?v=41"></script>
+<script src="sceaux-lecteur.js?v=41"></script>
+<script src="ornements.js?v=41"></script>
+<script src="trace.js?v=41"></script>
+<script src="traine.js?v=41"></script>
+<script src="encre.js?v=41"></script>
+<script src="reliure.js?v=41"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -485,7 +485,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '40';
+  const VERSION_RUBRIQUES = '41';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   // L'ordre de lecture : celui du sommaire, avec une page cachée (sans onglet ni ligne au sommaire) après L'histoire ;
@@ -549,7 +549,8 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     compter();
     await Promise.all(rubriques.map(async d => {
       const f = document.createElement('iframe'); f.title = 'Rubrique du carnet : ' + d.destination; f.className = 'cache';
-      f.addEventListener('load', () => { f.dataset.charge = 1; habillerCadre(f); }, { once: true });
+      f.addEventListener('load', () => { f.dataset.charge = 1; });
+      f.addEventListener('load', () => habillerCadre(f));   // (aussi quand la rubrique se recharge)
       f.src = d.page + '?carnet=1&v=' + VERSION_RUBRIQUES; $('vue').appendChild(f); cadres[d.page] = f;
       await Promise.race([ecrite(f), attendre(12000)]);
       faits++; compter();
@@ -610,9 +611,9 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
   }
   // La page voisine dans l'ordre de lecture ('' = l'accueil, null = aucune) ; une page absente (non chargée) est sautée
   const lisible = p => !p || !!(cadres[p] && cadres[p].contentDocument && cadres[p].contentDocument.querySelector('main.page'));
+  const lecture = () => [''].concat(rubriques.filter(r => !r.horsLecture).map(r => r.page)).filter(lisible);
   function voisine(page, d) {
-    const L = [''].concat(rubriques.filter(r => !r.horsLecture).map(r => r.page)).filter(lisible);
-    const i = L.indexOf(page); if (i < 0) return null;
+    const L = lecture(), i = L.indexOf(page); if (i < 0) return null;
     return i + d >= 0 && i + d < L.length ? L[i + d] : null;
   }
   let versLaFin = '';          // la rubrique qu'on ouvre par la fin (en reculant depuis la suivante)
@@ -622,8 +623,24 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
     const debut = e.i === 0 && (!tel || cam === 0 || e.defile), fin = e.i === e.n - 1 && (!tel || cam === 1 || e.defile);
     prec.hidden = debut && voisine(pageCourante, -1) === null;
     suiv.hidden = fin && voisine(pageCourante, 1) === null;
-    folio.textContent = e.defile ? '' : tel ? `page ${2 * e.i + cam + 1} / ${2 * e.n}` : `pages ${2 * e.i + 1}–${2 * e.i + 2} / ${2 * e.n}`;
+    // Le folio compte les pages de TOUT le carnet, dans l'ordre de lecture : l'accueil (pages 1 et 2), puis chaque
+    // rubrique avec ses vraies pages (une rubrique qui défile compte pour sa double page). Hors de l'ordre de lecture
+    // (scribe, table à calques) : pas de folio.
+    const L = lecture(), rang = L.indexOf(pageCourante);
+    if (rang < 0) { folio.textContent = ''; return; }
+    let avant = 0, total = 0;
+    L.forEach((p, j) => { const n = doubles(p); if (j < rang) avant += n; total += n; });
+    const k = 2 * (avant + e.i) + 1;
+    folio.textContent = tel ? `page ${k + (e.defile ? 0 : cam)} / ${2 * total}` : `pages ${k}–${k + 1} / ${2 * total}`;
   }
+  const doubles = p => p ? ((etatRubrique(cadres[p]) || { n: 1 }).n) : 1;
+  // Une rubrique qui change de longueur (rechargée, une nouvelle séance, des données ou des images arrivées après coup,
+  // sans forcément toucher au HTML) : le nombre de pages de chaque rubrique est relu régulièrement, et le folio recompté
+  let empreinte = '';
+  setInterval(() => {
+    const e = lecture().map(doubles).join(',');
+    if (e !== empreinte) { empreinte = e; majNav(); }
+  }, 800);
   // « Page suivante » : la page de droite (téléphone : la caméra y glisse), puis la feuille tourne ; à la dernière page
   // d'une rubrique, on passe à la première page de la suivante (et l'inverse pour reculer : dernière page de la précédente)
   async function avancer(sens) {
