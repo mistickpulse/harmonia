@@ -88,7 +88,7 @@
   // cles : [[pétales, points], …] ; graine : fixe le dessin (pétales des fleurs de décor, place des fleurs-clés).
   // rosaces : un symbole écrit dans la guirlande, lu dans le sens des aiguilles d'une montre depuis le coin en haut à gauche
   // (seules les rosaces à une perle comptent ; des rosaces de décor aux perles variées s'y mêlent).
-  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 20, pas = 32, rosaces = [], style = 'fleurs', motif = 'losanges' } = {}) {
+  function svgEncadre(largeur, hauteur, { cles = [], graine = 1, taille = 13, pas = 16, rosaces = [], style = 'fleurs', motif = 'losanges' } = {}) {
     if (!(largeur > 40) || !(hauteur > 30)) throw new RangeError('encadré : trop petit');
     if (style === 'pixel') return encadrePixels(largeur, hauteur, { graine, rosaces, motif });
     cles.forEach(([p, c]) => { entier(p, 1, 9, 'pétales'); entier(c, 1, 4, 'points du cœur'); });
@@ -289,6 +289,48 @@
     return s + '</svg>';
   }
 
+  // Bordure de page brodée : un texte en morse qui fait le tour de la page, dans le sens des aiguilles d'une montre,
+  // depuis le coin en haut à gauche. Les espaces entre les signes s'étirent pour que la broderie fasse tout le tour.
+  // Sans code : une bordure de décor (motif) qui ressemble aux autres.
+  function svgBordureMorse(largeur, hauteur, code, { marge = 10, couleur = OR } = {}) {
+    if (typeof code !== 'string' || !code.trim() || /[^.\- /]/.test(code)) throw new SyntaxError('bordure : seulement . - espace et /');
+    const W = r2(largeur), H = r2(hauteur);
+    const L = 2 * (W - 2 * marge) + 2 * (H - 2 * marge);
+    // la suite des signes et des blancs, en longueurs nominales
+    const elems = []; const signes = code.trim().replace(/\s*\/\s*/g, '/').replace(/ +/g, ' ');
+    for (const c of signes) {
+      if (c === '.') elems.push(['.', 3.2], ['_', 3]);
+      else if (c === '-') elems.push(['-', 9], ['_', 3]);
+      else if (c === ' ') elems.push(['_', 6]);
+      else elems.push(['_', 13]);
+    }
+    elems.push(['_', 13]);   // l'espace qui referme le tour
+    const plein = elems.filter(e => e[0] !== '_').reduce((t, e) => t + e[1], 0);
+    const vide = elems.filter(e => e[0] === '_').reduce((t, e) => t + e[1], 0);
+    const k = Math.max(.6, (L - plein) / vide);   // on étire les blancs
+    // une distance le long du tour → un point et une direction
+    const pt = d => {
+      d = ((d % L) + L) % L;
+      const a = W - 2 * marge, b = H - 2 * marge;
+      if (d < a) return [marge + d, marge, 0];
+      if (d < a + b) return [W - marge, marge + d - a, 90];
+      if (d < 2 * a + b) return [W - marge - (d - a - b), H - marge, 180];
+      return [marge, H - marge - (d - 2 * a - b), 270];
+    };
+    let s = `<svg class="orn-bordure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false"><g fill="${couleur}" stroke="rgba(0,0,0,.35)" stroke-width=".4">`;
+    let d = 0;
+    for (const [t, l] of elems) {
+      if (t === '_') { d += l * k; continue; }
+      const [x, y, a] = pt(d + l / 2);
+      s += t === '.' ? `<circle class="m-point" cx="${r2(x)}" cy="${r2(y)}" r="1.6"/>`
+        : `<rect class="m-tiret" x="${r2(x - 4.5)}" y="${r2(y - 1.5)}" width="9" height="3" rx="1.5" transform="rotate(${a} ${r2(x)} ${r2(y)})"/>`;
+      d += l;
+    }
+    // le fil qui court dessous, en pointillé
+    s += `</g><rect x="${marge}" y="${marge}" width="${r2(W - 2 * marge)}" height="${r2(H - 2 * marge)}" fill="none" stroke="${couleur}" stroke-opacity=".35" stroke-width=".6" stroke-dasharray="1.2 2.2"/>`;
+    return s + '</svg>';
+  }
+
   // Remplace les marques posées dans une page par leurs dessins
   function ornerDocument(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null); if (!doc) return;
@@ -328,6 +370,14 @@
       } catch (e) { console.warn(e); }
     });
     doc.querySelectorAll('[data-rosace]:not([data-orne])').forEach(el => { try { poser(el, svgRosace(parseInt(el.dataset.rosace, 10))); el.classList.add('rosace'); } catch (e) { console.warn(e); } });
+    // Bordures de page (morse) : le dessin épouse la taille de l'élément
+    doc.querySelectorAll('.bordure-page[data-morse]:not([data-orne])').forEach(el => {
+      el.dataset.orne = '1'; el.setAttribute('aria-hidden', 'true');
+      const code = el.dataset.morse;
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 40 && b.height > 40) { try { el.innerHTML = svgBordureMorse(b.width, b.height, code); } catch (e) { console.warn(e); } } };
+      dessiner();
+      const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
+    });
     doc.querySelectorAll('[data-morse]:not([data-orne])').forEach(el => {
       try { const vertical = el.dataset.sens === 'vertical'; poser(el, svgMorse(el.dataset.morse, { vertical })); if (!vertical) el.classList.add('frise-morse'); } catch (e) { console.warn(e); }
     });
@@ -338,5 +388,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, svgFrontispice, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, svgFrontispice, svgBordureMorse, ornerDocument };
 });
