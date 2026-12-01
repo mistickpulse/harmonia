@@ -51,7 +51,8 @@
     halo.style.cssText = 'position:fixed;left:0;top:0;width:96px;height:96px;pointer-events:none;z-index:2147483645;border-radius:50%;'
       + 'background:radial-gradient(circle, rgba(255,190,110,.32), rgba(255,170,90,.12) 45%, transparent 70%);opacity:0;';
     const DUREE = 2000, FONDU = 500, RAYON = 46;
-    let dernier = null, chaudJusqua = 0, pos = null, anime = false;
+    let dernier = null, chaudJusqua = 0, pos = null, anime = false, braise = 0, dernierTour = 0;
+    const REFROIDIT_BRAISE = .45;   // la chaleur qui monte retombe si on s'arrête de frotter
 
     const peindre = () => {
       const t = performance.now(), reste = chaudJusqua - t;
@@ -64,8 +65,10 @@
         } else { e.style.webkitMaskImage = ''; e.style.maskImage = ''; e.style.setProperty('--vu', '0'); }
       }
       if (pos) { if (!halo.isConnected) doc.body.appendChild(halo); halo.style.transform = `translate(${pos.x - 48}px, ${pos.y - 48}px)`; }
-      halo.style.opacity = (o * .9).toFixed(3);
-      if (o > 0) win.requestAnimationFrame(peindre); else anime = false;
+      // pendant qu'on frotte, la lueur monte doucement ; une fois chaud, elle est pleine puis s'éteint
+      const montee = Math.max(0, braise - REFROIDIT_BRAISE * (t - (dernierTour || t)) / 1000);
+      halo.style.opacity = Math.max(o * .9, montee * .45).toFixed(3);
+      if (o > 0 || montee > 0) win.requestAnimationFrame(peindre); else anime = false;
     };
     const lancer = () => { if (!anime) { anime = true; win.requestAnimationFrame(peindre); } };
     const dansZone = (x, y) => { const b = zone.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; };
@@ -80,24 +83,27 @@
       pos = p;
       if (dernier && dernier.id === e.pointerId) {
         const dx = p.x - dernier.x, dy = p.y - dernier.y, d = Math.hypot(dx, dy);
-        if (d >= 200) { course.x = { sens: 0, ampl: 0 }; course.y = { sens: 0, ampl: 0 }; demiTours.length = 0; }
+        if (d >= 200) { course.x = { sens: 0, ampl: 0 }; course.y = { sens: 0, ampl: 0 }; }
         else {
-          // un frottement : des demi-tours de 8 à 140 px, au moins trois en moins d'une seconde
+          // un frottement : des demi-tours de 12 à 140 px, répétés sans s'arrêter
           for (const [k, v] of [['x', dx], ['y', dy]]) {
             if (Math.abs(v) < .5) continue;
             const sens = Math.sign(v), c = course[k];
-            if (c.sens && sens !== c.sens && Math.abs(c.ampl) >= 8 && Math.abs(c.ampl) <= 140) demiTours.push(t);
+            if (c.sens && sens !== c.sens && Math.abs(c.ampl) >= 12 && Math.abs(c.ampl) <= 140) {
+              // chaque demi-tour ajoute un peu de chaleur ; il en faut une dizaine d'affilée (environ 5 allers-retours)
+              braise = Math.max(0, braise - REFROIDIT_BRAISE * (t - (dernierTour || t)) / 1000) + .1; dernierTour = t;
+            }
             if (sens !== c.sens) { c.sens = sens; c.ampl = 0; }
             c.ampl += v;
           }
-          while (demiTours.length && t - demiTours[0] > 900) demiTours.shift();
-          if (demiTours.length >= 3) chaudJusqua = t + DUREE;   // le doigt (re)chauffe
+          if (braise >= 1) { chaudJusqua = t + DUREE; braise = 0; }   // le doigt est chaud
+          else if (braise > 0) lancer();                              // la lueur monte pendant qu'on frotte
         }
       }
       dernier = { x: p.x, y: p.y, id: e.pointerId };
       if (chaudJusqua > t) lancer();
     };
-    const course = { x: { sens: 0, ampl: 0 }, y: { sens: 0, ampl: 0 } }, demiTours = [];
+    const course = { x: { sens: 0, ampl: 0 }, y: { sens: 0, ampl: 0 } };
     doc.addEventListener('pointermove', bouge, { capture: true, passive: true });
     doc.addEventListener('pointerleave', () => { dernier = null; }, true);
     doc.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') dernier = null; }, true);
