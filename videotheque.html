@@ -34,6 +34,8 @@
 .infos .genre { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .24em; text-transform: uppercase; color: var(--laiton); }
 .infos h2 { margin: .2rem 0 .4rem; }
 .infos p { margin: 0; color: var(--cendre); font-style: italic; }
+.note-montage { margin: 1.6rem 0 0; font-style: italic; font-size: .95rem; color: var(--cendre); }
+html.dans-carnet .note-montage { color: var(--encre-pale); }
 @media (max-width: 600px) { .film { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -48,6 +50,9 @@
   <h1>Vidéothèq<span class="or">u</span>e<span class="renvoi">‡</span></h1>
   <p class="chapeau">Les bandes-annonces de la campagne. Mettez le son.</p>
   <div class="films" id="films"></div>
+  <p class="note-montage">Les bandes-annonces de la saison 2 sont encore en <span class="mot-code">HQUWWGZFJCB</span><span class="renvoi">§</span> chez le monteur : un peu de patience.</p>
+  <!-- Une note d’Aelys à l’encre cachée (encre.js) : la clé du renvoi § -->
+  <div class="marge-aelys" aria-hidden="true" style="height: 5rem;"><span class="encre" style="--x: 55%; --y: 1.4rem; rotate: -3deg;" data-texte="qsZSWE+s3kFaQbDaT1lJo99BQQ=="></span></div>
 </main>
 
 <footer class="pied">
