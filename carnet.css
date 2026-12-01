@@ -272,6 +272,9 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .cle-fleurs { display: flex; justify-content: space-between; align-items: flex-start; margin: 2.2rem 1.2rem .6rem; font-family: "Caveat", cursive; font-size: 1.6rem; color: #6a4f33; break-inside: avoid; }
 .cle-chiffre { display: flex; flex-direction: column; align-items: center; gap: .1rem; line-height: 1; }
 .cle-chiffre .fleuron svg { width: 1.5rem; height: 1.5rem; }
+.rang-fleurs { display: flex; justify-content: center; align-items: flex-start; gap: 1.6rem; margin: 2.4rem 0 .6rem; break-inside: avoid; }
+.rang-fleurs .fleuron svg { width: 2rem; height: 2rem; }
+.rang-fleurs .renvoi { font-size: 1.1rem; margin-left: -1.2rem; }
 .mot-chiffre { margin: 1.6rem .4rem 0; text-align: right; font-family: "Caveat", cursive; font-size: 1.5rem; letter-spacing: .18em; color: #6a4f33; }
 .renvoi { font-family: "IM Fell English", Georgia, serif; font-style: normal; font-size: .55em; letter-spacing: 0; color: #8a6a44; vertical-align: super; margin-left: .05em; line-height: 0; }
 /* Un mot chiffré glissé dans une phrase, comme un mot ordinaire ; son renvoi en exposant juste après */
