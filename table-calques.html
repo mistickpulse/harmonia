@@ -96,17 +96,18 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
   const C = window.HarmoniaCoffre;
   // Tous les documents que ce navigateur a ouverts (le MJ les voit tous)
   const tous = await C.debloques({ avecMJ: true });
-  const calquesDoc = tous.find(h => h.id === 'calque-accords');
-  const documents = tous.filter(h => h.id !== 'calque-accords');
+  // Les documents de calques : tous ceux qui portent des feuilles de calque (calques d'assemblage, calque du sceau…)
+  const docsCalques = tous.filter(h => /class="feuille-calque/.test(h.html || ''));
+  const documents = tous.filter(h => !docsCalques.includes(h));
 
-  // Les calques : lus dans le document des calques, s'il a été trouvé
+  // Les calques : lus dans les documents de calques trouvés
   const calques = [];
-  if (calquesDoc) {
+  docsCalques.forEach(calquesDoc => {
     const t = document.createElement('template'); t.innerHTML = calquesDoc.html;
     t.content.querySelectorAll('.feuille-calque[data-calque]').forEach(f => {
       calques.push({ id: f.dataset.calque, tour: +f.dataset.tour || 0, nom: f.closest('figure')?.querySelector('figcaption')?.textContent || 'Calque', html: f.outerHTML });
     });
-  }
+  });
   let calque = null, doc = null, tour = 0;
 
   const vignette = (cls, contenu, nom, choisir) => {
