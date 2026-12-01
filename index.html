@@ -30,7 +30,10 @@ body { overflow-x: hidden; background: radial-gradient(ellipse at 50% 30%, #2c20
 /* Le format est fixe : le livre est dessiné à 880 × 786 (deux pages hautes de 440 × 786), puis mis à l'échelle
    (.scene, --k posé par le script). Chaque rubrique a donc toujours la même taille, et le même nombre de pages,
    sur un ordinateur comme sur un téléphone. Sur téléphone, --cam déplace la « caméra » d'une page à l'autre. */
-.livre { position: relative; width: min(calc(100% - 11rem), 68rem, calc((100vh - 110px) * 880 / 786)); margin-right: 10rem; aspect-ratio: 880 / 786; }
+.livre { position: relative; width: min(calc(100% - 11rem), 68rem, calc((100vh - max(5vh, 40px) - 18px - var(--barre)) * 880 / 786)); margin-right: 10rem; aspect-ratio: 880 / 786; }
+/* (la hauteur de la barre « page précédente / suivante », réservée sous le livre : la page entière reste visible au-dessus) */
+:root { --barre: 52px; }
+.objectif { position: absolute; inset: 0; }
 .scene { position: absolute; left: 0; top: 0; width: 880px; height: 786px; transform-origin: 0 0; transform: translateX(var(--cam, 0px)) scale(var(--k, 1)); perspective: 2800px; }
 .scene.glisse-cam { transition: transform var(--duree-cam, .55s) cubic-bezier(.45,.05,.3,1); }
 .plateau { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -210,12 +213,12 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
   .onglets .onglet .rune-onglet { position: static; transform: none; margin-right: .3rem; }
   .onglets .onglet:has(.rune-onglet) { padding-left: .5rem; }
   .table { padding-top: 130px; }
-  .livre { width: min(100%, 68rem, calc((100vh - 170px) * 880 / 786)); margin-right: 0; }
+  .livre { width: min(100%, 68rem, calc((100vh - 130px - 18px - var(--barre)) * 880 / 786)); margin-right: 0; }
 }
 .onglet .court { display: none; }
 /* Tourner les pages : toujours en bas de l'écran, sur ordinateur comme sur téléphone (les boutons des rubriques sont cachés) */
 .camera-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 1.4rem;
-  padding: 1.1rem 1rem calc(.3rem + env(safe-area-inset-bottom)); background: linear-gradient(rgba(7,5,6,0), rgba(7,5,6,.88) 55%); pointer-events: none; }
+  height: calc(var(--barre) + env(safe-area-inset-bottom)); box-sizing: border-box; padding: 0 1rem env(safe-area-inset-bottom); align-content: center; background: linear-gradient(rgba(7,5,6,0), rgba(7,5,6,.88) 55%); pointer-events: none; }
 .premiere .camera-nav { visibility: hidden; }
 .camera-nav button { pointer-events: auto; border: 0; background: none; cursor: pointer; padding: .2rem .3rem; font-family: var(--f-main); font-size: 1.3rem; color: #e3cf9f; }
 .camera-nav button:hover, .camera-nav button:focus-visible { color: #fff3d6; outline: none; }
@@ -227,8 +230,11 @@ body.sur-rubrique .signet { opacity: 0 !important; visibility: hidden; transitio
   /* Petit écran : le MÊME livre, vu de près. Une « caméra » (translation de .scene, --cam) montre la page de gauche
      ou celle de droite ; les boutons du bas la déplacent, puis tournent la feuille comme sur ordinateur.
      Pas de glissement du doigt : les pages ont leurs propres gestes (frotter l'encre, tracer). */
-  .table { padding: 26px 0 0 0; align-items: flex-start; overflow-x: clip; }
-  .livre { width: calc(100vw - 36px); margin: 0; aspect-ratio: 452 / 786; }
+  .table { padding: 26px 0 3.2rem 0; align-items: flex-start; overflow-x: clip; }
+  /* une page entière, en largeur ou en hauteur (au-dessus de la barre du bas) ; ce qui sort de la caméra est coupé */
+  .livre { --lw: min(calc(100vw - 36px), calc((100svh - 26px - 16px - var(--barre)) * 452 / 786)); width: var(--lw); aspect-ratio: 452 / 786;
+    margin: 0 0 0 max(0px, calc((100vw - 36px - var(--lw)) / 2)); }   /* (la bande des onglets, 36 px, reste à sa droite) */
+  .objectif { overflow-x: clip; }
   .remplissage.bas { display: none; }
   .premiere .plateau { transform: none; }   /* la couverture fermée reste à droite : la caméra la regarde */
   /* Les onglets, hors de la scène (le script les y déplace), sur la tranche droite de l'écran, écrits à la verticale */
@@ -294,6 +300,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <body>
 <main class="table">
   <div class="livre" id="livre">
+    <div class="objectif">
     <div class="scene" id="scene">
     <div class="plateau">
       <nav class="onglets" id="onglets" aria-label="Marque-pages : les rubriques du carnet"></nav>
@@ -367,6 +374,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
       </div>
     </div>
     </div>
+    </div>
     <nav class="camera-nav" id="cameraNav" aria-label="Tourner les pages">
       <button class="precedente" id="camPrec" type="button">‹ page précédente</button>
       <span class="folio-c" id="camFolio"></span>
@@ -389,13 +397,13 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 <script src="handouts.js"></script>
 <script src="coffre.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=38"></script>
-<script src="sceaux-lecteur.js?v=38"></script>
-<script src="ornements.js?v=38"></script>
-<script src="trace.js?v=38"></script>
-<script src="traine.js?v=38"></script>
-<script src="encre.js?v=38"></script>
-<script src="reliure.js?v=38"></script>
+<script src="sceaux.js?v=39"></script>
+<script src="sceaux-lecteur.js?v=39"></script>
+<script src="ornements.js?v=39"></script>
+<script src="trace.js?v=39"></script>
+<script src="traine.js?v=39"></script>
+<script src="encre.js?v=39"></script>
+<script src="reliure.js?v=39"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -477,7 +485,7 @@ html.voir-encre .encre { opacity: 1; outline: 1px dashed red; }
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '38';
+  const VERSION_RUBRIQUES = '39';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   // L'ordre de lecture : celui du sommaire, avec une page cachée (sans onglet ni ligne au sommaire) après L'histoire ;
