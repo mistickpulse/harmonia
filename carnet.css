@@ -292,3 +292,7 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 /* Le mode MJ : toute l'encre est visible, la phrase couleur du papier est soulignée */
 html.voir-encre .encre { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; outline: 1px dashed red; }
 html.voir-encre .encre-fond { outline: 1px dashed red; }
+
+/* Les marges d'Aelys : un blanc au bas d'une rubrique, où l'encre cachée porte une note manuscrite (Caveat) */
+html.dans-carnet main.page > .marge-aelys, .marge-aelys { position: relative; break-inside: avoid; }
+.marge-aelys .encre, .encre[data-texte], .encre:has(> canvas) { font-size: 1.45rem; }

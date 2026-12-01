@@ -25,7 +25,13 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = police; ctx.fillStyle = e.dataset.couleur || '#24425a'; ctx.textBaseline = 'top';
       lignes.forEach((l, i) => ctx.fillText(l, 2, 2 + i * haut));
     };
-    peindre(); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(peindre);
+    peindre();
+    // La plume (Caveat, graisse 600) n'est demandée par aucun texte de la page : on la charge pour la toile, puis on repeint
+    if (doc.fonts && doc.fonts.load) {
+      const cs = win.getComputedStyle(e), taille = parseFloat(cs.fontSize) || 18;
+      doc.fonts.load(`${cs.fontStyle} 600 ${taille}px ${e.dataset.police || '"Caveat", cursive'}`).then(peindre, () => {});
+    }
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(peindre);
   }
 
   function preparer(zone) {
