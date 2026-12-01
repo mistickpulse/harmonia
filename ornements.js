@@ -28,7 +28,7 @@
 
   // Étoile dorée : des branches fines ; 1 branche = un rayon, 2 = un trait. Les points dorés sont posés à côté.
   function svgEtoile(branches, point) {
-    entier(branches, 1, 9, 'branches'); entier(point, 1, 4, 'points');
+    entier(branches, 1, 9, 'branches'); entier(point, 0, 4, 'points');   // 0 : une étoile de décor
     let s = `<svg class="orn-etoile" viewBox="-14 -14 40 28" width="40" height="28" aria-hidden="true" focusable="false">`;
     for (let i = 0; i < branches; i++) {
       const a = branches === 2 ? i * 180 - 90 + 35 : i * 360 / branches - 90;
@@ -111,6 +111,56 @@
     return s + '</svg>';
   }
 
+  // Frontispice (page de garde, tête de chapitre) : un grand dessin calligraphié, médaillon à la lune, rayons, rinceaux,
+  // losanges et un ciel d'étoiles toutes différentes. Les étoiles-clés (branches = chiffre, points dorés = place) s'y
+  // cachent : ce sont les seules qui ont des points à côté d'elles.
+  function svgFrontispice(largeur, hauteur, { cles = [], graine = 1, decor = 22 } = {}) {
+    if (!(largeur > 120) || !(hauteur > 60)) throw new RangeError('frontispice : trop petit');
+    cles.forEach(([b, p]) => { entier(b, 1, 9, 'branches'); entier(p, 1, 4, 'points'); });
+    const W = r2(largeur), H = r2(hauteur), cx = W / 2, cy = H / 2, R = Math.min(H * .34, W * .12), rnd = alea(graine);
+    let s = `<svg class="orn-frontispice" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`;
+    const trait = (d, w = 1, o = .8, c = OR) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
+    // rayons autour du médaillon
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12, l = (i % 2 ? .55 : .9) * Math.min(H / 2 - 4, R * 1.9);
+      s += trait(`M${r2(cx + Math.cos(a) * (R + 4))} ${r2(cy + Math.sin(a) * (R + 4))} L${r2(cx + Math.cos(a) * (R + l))} ${r2(cy + Math.sin(a) * (R + l))}`, i % 2 ? .5 : .8, .5);
+    }
+    // médaillon et lune
+    s += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(R)}" fill="${OR_CLAIR}" fill-opacity=".25" stroke="${OR}" stroke-width="1.4"/>`
+      + `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(R - 4)}" fill="none" stroke="${ENCRE}" stroke-width=".5" stroke-opacity=".4" stroke-dasharray="1.5 2"/>`
+      + `<path d="M${r2(cx + R * .15)} ${r2(cy - R * .55)} A${r2(R * .55)} ${r2(R * .55)} 0 1 0 ${r2(cx + R * .15)} ${r2(cy + R * .55)} A${r2(R * .42)} ${r2(R * .42)} 0 1 1 ${r2(cx + R * .15)} ${r2(cy - R * .55)} Z" fill="${OR}" fill-opacity=".85"/>`;
+    // rinceaux : de chaque côté, une grande S qui finit en volute, avec des feuilles
+    for (const sens of [-1, 1]) {
+      const x0 = cx + sens * (R + 10), x1 = cx + sens * (W / 2 - 14);
+      const d = `M${r2(x0)} ${r2(cy)} C${r2(x0 + sens * W * .08)} ${r2(cy - H * .42)} ${r2(x0 + sens * W * .2)} ${r2(cy + H * .42)} ${r2(x1)} ${r2(cy - H * .05)}`
+        + ` c${r2(sens * 6)} -10 ${r2(-sens * 14)} -14 ${r2(-sens * 14)} -3 c0 6 ${r2(sens * 8)} 6 ${r2(sens * 7)} 0`;
+      s += trait(d, 1.3, .85);
+      s += trait(`M${r2(x0)} ${r2(cy)} C${r2(x0 + sens * W * .1)} ${r2(cy + H * .4)} ${r2(x0 + sens * W * .22)} ${r2(cy - H * .35)} ${r2(x1 - sens * 18)} ${r2(cy + H * .25)}`, .7, .55, ENCRE);
+      for (let k = 1; k <= 7; k++) {
+        const t = k / 8, x = x0 + (x1 - x0) * t, y = cy + Math.sin(t * Math.PI * 2) * H * .22 * (k % 2 ? 1 : -1);
+        s += `<ellipse cx="${r2(x)}" cy="${r2(y)}" rx="5" ry="2" transform="rotate(${r2((k % 2 ? 35 : -35) * sens)} ${r2(x)} ${r2(y)})" fill="${OR}" fill-opacity=".7"/>`;
+      }
+    }
+    // des places libres pour les étoiles et les losanges, hors du médaillon, réparties dans tout le dessin
+    const places = [];
+    for (let essai = 0; places.length < decor + cles.length + 12 && essai < 4000; essai++) {
+      const x = 14 + rnd() * (W - 28), y = 10 + rnd() * (H - 20);
+      if (Math.hypot(x - cx, y - cy) < R + 14) continue;
+      if (places.some(([a, b]) => Math.hypot(a - x, b - y) < 30)) continue;
+      places.push([x, y]);
+    }
+    if (places.length < cles.length + 4) throw new RangeError('frontispice : pas assez de place pour les étoiles-clés');
+    const cle = new Map(places.map((_, i) => i).sort(() => rnd() - .5).slice(0, cles.length).map((i, k) => [i, cles[k]]));
+    const etoileEn = (x, y, b, p, classe) => `<g class="${classe}" transform="translate(${r2(x - 7)} ${r2(y - 6)}) scale(.5)">`
+      + svgEtoile(b, p).replace(/^<svg[^>]*>/, '<g transform="translate(14 14)">').replace(/<\/svg>$/, '</g>') + '</g>';
+    places.forEach(([x, y], i) => {
+      if (cle.has(i)) { const [b, p] = cle.get(i); s += etoileEn(x, y, b, p, 'etoile etoile-cle'); }
+      else if (i % 3 === 2) s += `<path class="losange" d="M${r2(x)} ${r2(y - 3.5)} L${r2(x + 2.4)} ${r2(y)} L${r2(x)} ${r2(y + 3.5)} L${r2(x - 2.4)} ${r2(y)} Z" fill="${OR}" fill-opacity=".75"/>`;
+      else s += etoileEn(x, y, 3 + Math.floor(rnd() * 6), 0, 'etoile');
+    });
+    return s + '</svg>';
+  }
+
   // Rosace à neuf perles (3×3) : une perle pleine (1 à 9, ligne par ligne) ; 0 = aucune, 10 = toutes (leurres)
   function svgRosace(perle) {
     entier(perle, 0, 10, 'perle');
@@ -157,6 +207,15 @@
       dessiner();
       const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
     });
+    // Frontispices : comme les encadrés, le dessin épouse la taille de l'élément
+    doc.querySelectorAll('.frontispice:not([data-orne])').forEach(el => {
+      el.dataset.orne = '1'; el.setAttribute('aria-hidden', 'true');
+      const cles = (el.dataset.cles || '').split(';').filter(Boolean).map(paire);
+      const graine = parseInt(el.dataset.graine || '1', 10) || 1;
+      const dessiner = () => { const b = el.getBoundingClientRect(); if (b.width > 120 && b.height > 60) { try { el.innerHTML = svgFrontispice(b.width, b.height, { cles, graine }); } catch (e) { console.warn(e); } } };
+      dessiner();
+      const win = doc.defaultView; if (win && win.ResizeObserver) new win.ResizeObserver(dessiner).observe(el);
+    });
     doc.querySelectorAll('[data-frise-rosaces]:not([data-orne])').forEach(el => {
       try {
         const pts = el.dataset.friseRosaces.split(/[-,\s]+/).filter(Boolean).map(n => parseInt(n, 10));
@@ -177,5 +236,5 @@
     });
   }
 
-  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, ornerDocument };
+  return { svgFleuron, svgEtoile, svgMorse, svgEmpreinte, svgRosace, svgFriseRosaces, svgEncadre, svgFrontispice, ornerDocument };
 });

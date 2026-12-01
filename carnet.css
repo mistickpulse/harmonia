@@ -27,7 +27,7 @@ html.dans-carnet main.page::-webkit-scrollbar { display: none; }
 html.dans-carnet.une-page main.page { columns: 1; }
 html.dans-carnet.defile main.page { columns: auto; overflow-y: auto; overflow-x: hidden; scroll-snap-type: none; padding-right: 6px; }
 html.dans-carnet main.page > * { break-inside: avoid-column; }
-html.dans-carnet main.page > section, html.dans-carnet main.page > div, html.dans-carnet main.page > ul, html.dans-carnet main.page > ol { break-inside: auto; }
+html.dans-carnet main.page > section, html.dans-carnet main.page > div:not(.encadre):not(.frontispice), html.dans-carnet main.page > ul, html.dans-carnet main.page > ol { break-inside: auto; }
 
 /* Les titres de rubrique, écrits à la plume */
 html.dans-carnet .kicker { color: var(--encre-pale); font-family: var(--f-main); font-size: 1.15rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
@@ -250,11 +250,13 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .or { color: #a87a26; text-shadow: 0 .5px 0 rgba(255,230,170,.55), 0 -.5px 0 rgba(60,35,10,.35); }
 .fleuron, .etoile { display: inline-block; vertical-align: middle; line-height: 0; }
 .fleuron svg { width: 2.4rem; height: 2.4rem; }
-.encadre { position: relative; padding: 1.3rem 1.5rem; margin: 1rem 0; }
+.encadre { position: relative; padding: 1.3rem 1.5rem; margin: 1rem 0; break-inside: avoid; }
 .encadre > .encadre-dessin { position: absolute; inset: 0; pointer-events: none; line-height: 0; }
 .encadre > .encadre-dessin svg { width: 100%; height: 100%; overflow: visible; }
 .frise-rosaces-orn { display: block; line-height: 0; margin: .8rem auto; text-align: center; }
 .frise-rosaces-orn svg { height: 1.7rem; width: auto; max-width: 100%; }
+.frontispice { display: block; height: 9rem; margin: .4rem 0 1rem; line-height: 0; break-inside: avoid; }
+.frontispice svg { width: 100%; height: 100%; }
 .rosace { display: inline-block; vertical-align: middle; line-height: 0; }
 .rosace svg { width: 1.9rem; height: 1.9rem; }
 .etoile svg { width: 1.7rem; height: 1.2rem; }

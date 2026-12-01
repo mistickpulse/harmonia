@@ -22,7 +22,7 @@ test('étoile : branches et points', () => {
   const s = O.svgEtoile(7, 2);
   assert.equal(compter(s, 'branche'), 7); assert.equal(compter(s, 'point'), 2);
   assert.equal(compter(O.svgEtoile(1, 1), 'branche'), 1); assert.equal(compter(O.svgEtoile(2, 4), 'branche'), 2);
-  assert.throws(() => O.svgEtoile(0, 1)); assert.throws(() => O.svgEtoile(4, 5));
+  assert.throws(() => O.svgEtoile(0, 1)); assert.equal(compter(O.svgEtoile(5, 0), 'point'), 0); assert.throws(() => O.svgEtoile(4, 5));
 });
 test('morse : points et tirets, rien d’autre', () => {
   const s = O.svgMorse('.- -...');
@@ -70,4 +70,14 @@ test('frise de rosaces : le symbole se lit en ignorant les rosaces pleines', () 
   assert.equal(O.svgFriseRosaces(Z, { graine: 4 }), s);
   assert.throws(() => O.svgFriseRosaces([]));
   assert.equal(O.svgFriseRosaces([], { leurres: 6 }).split('class="rosace-place"').length - 1, 6);   // frise de décor
+});
+
+test('frontispice : les étoiles-clés sont les seules avec des points', () => {
+  const cles = [[3, 1], [1, 2], [4, 3], [2, 4]];
+  const s = O.svgFrontispice(620, 150, { cles, graine: 7 });
+  assert.equal(compter(s, 'etoile etoile-cle'), 4);
+  assert.ok(compter(s, 'etoile') >= 8, 'des étoiles de décor');
+  assert.equal(compter(s, 'point'), 1 + 2 + 3 + 4);
+  assert.equal(O.svgFrontispice(620, 150, { cles, graine: 7 }), s);
+  assert.throws(() => O.svgFrontispice(80, 40, { cles }));
 });
