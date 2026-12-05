@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Essai · Le pot de poudre et la bougie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Essai (à faire valider par Fabian avant tout changement du carnet) : deux objets posés au-dessus du carnet.
+   La bougie : on garde le doigt (ou le bouton de la souris) sur la flamme ; la jauge se remplit (1,5 s) ; le doigt est
+   chaud, il révèle l'encre cachée sous lui, et sa chaleur baisse (en 6 s, et plus vite en frottant).
+   Le pot : un appui, le doigt est chargé de poudre (1 500 px de trajet) ; en glissant, il dépose une poudre qui RESTE
+   sur la page et découvre ce qui dort dessous (une phrase, un schéma), jusqu'au changement de page.
+   Doigt chargé : un doigt frotte et la page ne défile pas. Doigt vide : un doigt fait défiler, comme partout. */
+:root { --encre: #3b3128; --papier: #efe3c6; --papier-clair: #f6edd6; --papier-sombre: #d9c59c; --cuir: #4a2a16; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: radial-gradient(ellipse at 50% 30%, #2c2016 0%, #120d09 60%, #070506 100%) fixed, #070506; color: var(--encre);
+  font-family: "IM Fell English", Georgia, serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* chargé : un doigt frotte au lieu de faire défiler */
+html.charge, html.charge body { touch-action: none; overscroll-behavior: none; }
+
+/* L'établi : les deux objets, au-dessus du carnet, toujours visibles */
+.etabli { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-end; gap: 2.2rem; padding: .5rem 1rem .4rem;
+  background: linear-gradient(rgba(12,8,5,.95), rgba(12,8,5,.78) 80%, rgba(12,8,5,0)); }
+.objet { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 76px; border: 0; padding: 0; background: none;
+  cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; color: #e3cf9f; font: inherit; }
+.objet svg { display: block; width: 64px; height: 64px; overflow: visible; }
+.objet .nom { font-family: "Caveat", cursive; font-size: 1.05rem; line-height: 1; }
+.objet.actif .nom { color: #ffe3a3; text-decoration: underline wavy rgba(255,220,150,.6); text-underline-offset: 3px; }
+/* la jauge : la flamme qui se prend, ou la poudre qui reste */
+.jauge { width: 58px; height: 5px; border-radius: 3px; background: rgba(243,233,211,.18); overflow: hidden; }
+.jauge i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #e2b45a, #fff3c4); }
+.bougie .jauge i { background: linear-gradient(90deg, #c0501c, #ffcf6a); }
+.ranger { position: absolute; right: -6px; top: -4px; width: 22px; height: 22px; border-radius: 50%; border: 0; display: none; place-items: center;
+  background: #e3cf9f; color: #2b2116; font: 700 13px/1 sans-serif; cursor: pointer; }
+.objet.actif .ranger { display: grid; }
+/* la flamme vacille */
+.flamme { transform-origin: 50% 100%; animation: vacille 1.3s ease-in-out infinite alternate; }
+@keyframes vacille { 0% { transform: scale(1, 1) rotate(-2deg); } 40% { transform: scale(.94, 1.06) rotate(2deg); } 100% { transform: scale(1.04, .95) rotate(-1deg); } }
+.objet.prise .flamme { animation-duration: .35s; }
+
+/* Le carnet d'essai : une double page (sur téléphone, les deux pages l'une sous l'autre) */
+.livre { display: flex; justify-content: center; gap: 0; padding: 1rem .6rem 2rem; }
+.page { position: relative; width: 378px; min-height: 688px; padding: 34px 32px 40px; background: radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%);
+  box-shadow: 0 10px 30px rgba(0,0,0,.6); line-height: 1.5; font-size: 16px; }
+.page + .page { box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 30px 0 36px -26px rgba(70,40,12,.6); }
+.page h2 { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 1.5rem; margin: 0 0 .6rem; }
+.page p { margin: 0 0 .8rem; }
+.note { font-family: "Caveat", cursive; color: #24425a; font-size: 1.2rem; }
+/* l'encre à chauffer : invisible ; révélée autour du doigt chaud */
+.encre { position: absolute; left: 40px; top: 470px; font-family: "Caveat", cursive; font-size: 1.45rem; color: #24425a; opacity: var(--vu, 0); line-height: 1.1; }
+/* la poudre et ce qu'elle découvre : deux toiles par page, au-dessus du texte */
+.toile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.suite { display: block; margin: 1rem auto 3rem; font-family: "Caveat", cursive; font-size: 1.4rem; color: #e3cf9f; background: none; border: 1.5px solid #e3cf9f; border-radius: 30px; padding: .2rem 1.4rem; cursor: pointer; }
+/* la lueur au bout du doigt chaud */
+.lueur { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; pointer-events: none; z-index: 30; opacity: 0;
+  background: radial-gradient(circle, rgba(255,200,110,.45), rgba(255,160,80,.15) 45%, transparent 70%); }
+.mesure { position: fixed; left: 8px; bottom: 8px; z-index: 40; font: 12px/1.3 sans-serif; color: #c9b48a; background: rgba(0,0,0,.5); padding: .2rem .4rem; border-radius: 3px; }
+@media (max-width: 800px) { .livre { flex-direction: column; align-items: center; gap: 1rem; } .page + .page { box-shadow: 0 10px 30px rgba(0,0,0,.6); } }
+@media (max-width: 400px) { .page { width: calc(100vw - 16px); padding: 28px 22px 34px; } .encre { left: 26px; } }
+</style>
+</head>
+<body>
+<div class="etabli" id="etabli">
+  <button type="button" class="objet pot" id="pot" aria-label="Le pot de poudre : un appui pour y tremper le doigt">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#e3cf9f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- le pot de terre, sa poudre dorée -->
+      <path d="M16 26 Q14 44 20 54 Q32 60 44 54 Q50 44 48 26" fill="rgba(140,90,50,.55)"/>
+      <ellipse cx="32" cy="26" rx="16" ry="5" fill="rgba(60,40,25,.8)"/>
+      <path d="M19 25 Q24 18 32 19 Q41 18 45 25" fill="rgba(226,190,110,.85)" stroke="#f3dfa2"/>
+      <path d="M22 38 Q32 42 42 38" stroke-width="1" opacity=".6"/>
+      <g fill="#f3dfa2" stroke="none"><circle cx="27" cy="16" r=".9"/><circle cx="36" cy="14" r=".7"/><circle cx="31" cy="12" r=".6"/></g>
+    </svg>
+    <span class="nom">la poudre</span>
+    <span class="jauge"><i></i></span>
+    <span class="ranger" id="rangerPot" role="button" aria-label="Essuyer le doigt">✕</span>
+  </button>
+  <button type="button" class="objet bougie" id="bougie" aria-label="La bougie : garder le doigt sur la flamme pour le chauffer">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#e3cf9f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- la bougie sur son bougeoir, sa flamme -->
+      <path d="M14 56 Q32 61 50 56 L46 52 Q32 55 18 52 Z" fill="rgba(140,110,70,.6)"/>
+      <rect x="25" y="28" width="14" height="25" rx="2" fill="rgba(243,233,211,.85)" stroke="#f3e9d3"/>
+      <path d="M32 28 V23"/>
+      <path class="flamme" d="M32 23 C26 17 29 10 32 5 C35 10 38 17 32 23 Z" fill="#ffcf6a" stroke="#ff9a3c"/>
+      <path class="flamme" d="M32 21 C30 18 31 14 32 11 C33 14 34 18 32 21 Z" fill="#fff6d0" stroke="none"/>
+    </svg>
+    <span class="nom">la bougie</span>
+    <span class="jauge"><i></i></span>
+    <span class="ranger" id="rangerBougie" role="button" aria-label="Laisser refroidir le doigt">✕</span>
+  </button>
+</div>
+
+<main class="livre" id="livre">
+  <section class="page" data-page="1">
+    <h2>Page d'essai</h2>
+    <p>Un appui sur le <em>pot</em> charge le doigt de poudre ; en glissant sur la page, il la dépose et elle reste là, jusqu'à ce qu'on tourne la page.</p>
+    <p>Garder le doigt sur la <em>bougie</em> le chauffe ; chaud, il révèle l'encre cachée sous lui, et sa chaleur baisse peu à peu.</p>
+    <p>Doigt vide : un doigt fait défiler la page, comme d'habitude. Doigt chargé : il frotte, et la page ne bouge pas. Le ✕ sur l'objet range tout.</p>
+    <p class="note">(Sur ordinateur : cliquer et garder le bouton enfoncé sur l'objet, puis frotter bouton enfoncé.)</p>
+    <p>Quelque part sur cette page dort une phrase sous la poussière, et plus bas, une encre qui ne se lit qu'à chaud.</p>
+    <span class="encre" data-chaleur>Le doigt chaud lit l'encre cachée.</span>
+  </section>
+  <section class="page" data-page="2">
+    <h2>Seconde page</h2>
+    <p>Sur cette page, un petit schéma attend sous la poussière, au milieu.</p>
+    <p>Plus bas, du texte, pour qu'on ait de quoi faire défiler au doigt sur un téléphone.</p>
+    <p style="margin-top: 330px">La page continue. Sur un téléphone, la double page se lit l'une sous l'autre : on fait défiler d'un doigt pour descendre.</p>
+    <p>Encore quelques lignes, pour le défilement. Encore quelques lignes, pour le défilement.</p>
+  </section>
+</main>
+<button type="button" class="suite" id="suite">page suivante ›</button>
+<div class="lueur" id="lueur" aria-hidden="true"></div>
+<div class="mesure" id="mesure" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const html = document.documentElement;
+  const CHAUFFE_MS = 1500, CHALEUR_MS = 6000, POUDRE_PX = 1500, RAYON_POUDRE = 13, RAYON_CHALEUR = 46;
+  let charge = null;          // null, { genre: 'chaleur', reste: 1 } ou { genre: 'poudre', reste: 1500 }
+
+  // ── Ce qui dort sous la poussière : une phrase (page 1), un schéma (page 2), dessinés une fois hors de la page ──
+  const pages = [...document.querySelectorAll('.page')].map(el => ({ el }));
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  function preparer(p, k) {
+    const w = p.el.clientWidth, h = p.el.clientHeight;
+    for (const nom of ['masque', 'dessous', 'temp']) p[nom] = document.createElement('canvas');
+    for (const nom of ['poudre', 'revele']) { p[nom] = document.createElement('canvas'); p[nom].className = 'toile'; p.el.appendChild(p[nom]); }
+    for (const c of [p.masque, p.dessous, p.temp, p.poudre, p.revele]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const d = p.dessous.getContext('2d'); d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    d.strokeStyle = '#3b3128'; d.fillStyle = '#3b3128'; d.lineWidth = 1.2; d.lineCap = 'round';
+    if (k === 0) { d.font = 'italic 19px "IM Fell English", serif'; d.fillText('La poudre découvre ce qui dort', 40, 610); d.fillText('sous la page.', 40, 636); }
+    else {   // un petit schéma : trois cercles reliés, une flèche
+      const cx = w / 2, cy = 330;
+      for (const [x, y, t] of [[cx - 90, cy - 40, 'A'], [cx + 90, cy - 40, 'B'], [cx, cy + 60, 'C']]) { d.beginPath(); d.arc(x, y, 24, 0, 6.283); d.stroke(); d.font = '18px "IM Fell English SC", serif'; d.fillText(t, x - 6, y + 6); }
+      d.beginPath(); d.moveTo(cx - 66, cy - 40); d.lineTo(cx + 66, cy - 40); d.moveTo(cx - 76, cy - 22); d.lineTo(cx - 16, cy + 44); d.moveTo(cx + 76, cy - 22); d.lineTo(cx + 16, cy + 44); d.stroke();
+      d.beginPath(); d.moveTo(cx + 66, cy - 40); d.lineTo(cx + 58, cy - 45); d.moveTo(cx + 66, cy - 40); d.lineTo(cx + 58, cy - 35); d.stroke();
+      d.font = 'italic 15px "IM Fell English", serif'; d.fillText('schéma d’essai', cx - 48, cy + 112);
+    }
+  }
+  // La poudre déposée (elle reste) et ce qu'elle découvre : repeints à l'image suivante
+  let aPeindre = new Set(), prevu = false;
+  const peindre = () => {
+    prevu = false;
+    for (const p of aPeindre) {
+      for (const [toile, fond, alpha] of [[p.poudre, null, .42], [p.revele, p.dessous, 1]]) {
+        const c = toile.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, toile.width, toile.height);
+        c.drawImage(p.masque, 0, 0); c.globalCompositeOperation = 'source-in';
+        if (fond) c.drawImage(fond, 0, 0); else { c.fillStyle = `rgba(196,160,92,${alpha})`; c.fillRect(0, 0, toile.width, toile.height); }
+        c.globalCompositeOperation = 'source-over';
+      }
+    }
+    aPeindre.clear();
+  };
+  const plusTard = p => { aPeindre.add(p); if (!prevu) { prevu = true; requestAnimationFrame(peindre); } };
+  // Un grain de poudre au masque : un disque au bord adouci
+  function deposer(p, x, y) {
+    const c = p.masque.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = RAYON_POUDRE * (.75 + Math.random() * .5);
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.6, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x + (Math.random() - .5) * 4, y + (Math.random() - .5) * 4, r, 0, 6.283); c.fill();
+    plusTard(p);
+  }
+
+  // ── Le doigt chargé ──
+  const lueur = $('lueur');
+  function charger(genre) {
+    charge = genre === 'chaleur' ? { genre, reste: 1, depuis: performance.now() } : { genre, reste: POUDRE_PX };
+    html.classList.add('charge');
+    $('pot').classList.toggle('actif', genre === 'poudre'); $('bougie').classList.toggle('actif', genre === 'chaleur');
+    if (navigator.vibrate) navigator.vibrate(15);
+    jauges(); if (genre === 'chaleur') refroidir();
+  }
+  function decharger() {
+    charge = null; html.classList.remove('charge');
+    $('pot').classList.remove('actif'); $('bougie').classList.remove('actif');
+    lueur.style.opacity = 0; eteindreEncres(); jauges();
+  }
+  const jauges = () => {
+    $('pot').querySelector('.jauge i').style.setProperty('--p', charge && charge.genre === 'poudre' ? charge.reste / POUDRE_PX : 0);
+    if (!enChauffe) $('bougie').querySelector('.jauge i').style.setProperty('--p', charge && charge.genre === 'chaleur' ? charge.reste : 0);
+  };
+  // La chaleur baisse d'elle-même (6 s), et plus vite quand on frotte
+  function refroidir() {
+    if (!charge || charge.genre !== 'chaleur') return;
+    const t = performance.now(), dt = t - (charge.vu || t); charge.vu = t;
+    charge.reste -= dt / CHALEUR_MS;
+    if (charge.reste <= 0) { decharger(); return; }
+    jauges(); lueur.style.opacity = (charge.reste * .95).toFixed(2);
+    requestAnimationFrame(refroidir);
+  }
+
+  // ── La bougie : garder le doigt sur la flamme (1,5 s) ──
+  let enChauffe = null;
+  $('bougie').addEventListener('pointerdown', e => {
+    if (e.target.closest('.ranger')) return;
+    e.preventDefault();
+    if (charge && charge.genre === 'chaleur') { decharger(); return; }
+    const t0 = performance.now(), b = $('bougie'); b.classList.add('prise');
+    try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    const tic = () => {
+      if (!enChauffe) return;
+      const p = Math.min(1, (performance.now() - t0) / CHAUFFE_MS);
+      b.querySelector('.jauge i').style.setProperty('--p', p);
+      if (p >= 1) { enChauffe = null; b.classList.remove('prise'); charger('chaleur'); return; }
+      enChauffe = requestAnimationFrame(tic);
+    };
+    enChauffe = requestAnimationFrame(tic);
+  });
+  const lacherBougie = () => { if (enChauffe) { cancelAnimationFrame(enChauffe); enChauffe = null; $('bougie').classList.remove('prise'); jauges(); } };
+  $('bougie').addEventListener('pointerup', lacherBougie); $('bougie').addEventListener('pointercancel', lacherBougie);
+  // ── Le pot : un appui, le doigt est trempé ──
+  $('pot').addEventListener('pointerdown', e => {
+    if (e.target.closest('.ranger')) return;
+    e.preventDefault();
+    if (charge && charge.genre === 'poudre') { decharger(); return; }
+    charger('poudre');
+  });
+  for (const id of ['rangerPot', 'rangerBougie']) $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); decharger(); });
+
+  // ── Frotter : un doigt chargé (ou la souris, bouton enfoncé) qui glisse sur une page ──
+  const encres = [...document.querySelectorAll('[data-chaleur]')];
+  function chaufferEncres(x, y) {
+    const intensite = charge ? charge.reste : 0;
+    for (const e of encres) {
+      const b = e.getBoundingClientRect();
+      const m = `radial-gradient(circle ${RAYON_CHALEUR}px at ${(x - b.left).toFixed(1)}px ${(y - b.top).toFixed(1)}px, #000 55%, transparent 100%)`;
+      e.style.webkitMaskImage = m; e.style.maskImage = m; e.style.transition = 'opacity .12s linear'; e.style.setProperty('--vu', Math.min(1, intensite * 1.3).toFixed(2));
+    }
+  }
+  function eteindreEncres() { for (const e of encres) { e.style.transition = 'opacity .45s linear'; e.style.setProperty('--vu', '0'); } }
+  let dernier = null;
+  const pageSous = (x, y) => pages.find(p => { const b = p.el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  function frotter(x, y) {
+    const p = pageSous(x, y);
+    if (!p || !charge) { dernier = null; return; }
+    const b = p.el.getBoundingClientRect();
+    if (charge.genre === 'chaleur') {
+      lueur.style.transform = `translate(${x}px, ${y}px)`; lueur.style.opacity = (charge.reste * .95).toFixed(2);
+      if (dernier) charge.reste -= Math.hypot(x - dernier.x, y - dernier.y) / 9000;   // frotter use un peu la chaleur
+      chaufferEncres(x, y);
+    } else {
+      const de = dernier && dernier.p === p ? dernier : null, lx = x - b.left, ly = y - b.top;
+      if (de) {
+        const d = Math.hypot(x - de.x, y - de.y), n = Math.max(1, Math.ceil(d / 4));
+        for (let i = 1; i <= n; i++) deposer(p, de.x - b.left + (x - de.x) * i / n, de.y - b.top + (y - de.y) * i / n);
+        charge.reste -= d;
+      } else deposer(p, lx, ly);
+      jauges();
+      if (charge.reste <= 0) { decharger(); return; }
+    }
+    dernier = { x, y, p };
+  }
+  const touche = e => e.pointerType !== 'mouse' || e.buttons;
+  document.addEventListener('pointerdown', e => { if (charge && touche(e) && !e.target.closest('.etabli, .suite')) frotter(e.clientX, e.clientY); }, true);
+  document.addEventListener('pointermove', e => { if (charge && touche(e) && !e.target.closest('.etabli')) frotter(e.clientX, e.clientY); else dernier = null; }, { capture: true, passive: true });
+  const lever = () => { dernier = null; if (charge && charge.genre === 'chaleur') eteindreEncres(); };
+  document.addEventListener('pointerup', lever, true); document.addEventListener('pointercancel', lever, true);
+  // (doigt chargé : la page ne défile pas, même si un navigateur ignorait touch-action)
+  document.addEventListener('touchmove', e => { if (charge && e.cancelable && !e.target.closest('.etabli')) e.preventDefault(); }, { passive: false });
+  // (pas de menu « copier », ni de loupe, sur un appui long)
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ── Page suivante : la poudre retombe (les marques s'effacent), le doigt garde sa charge ──
+  $('suite').addEventListener('click', () => {
+    for (const p of pages) { p.masque.getContext('2d').clearRect(0, 0, p.masque.width, p.masque.height); plusTard(p); }
+    eteindreEncres(); scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const partir = () => pages.forEach(preparer);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(partir);
+
+  // ── Mesure (pour l'essai) : images par seconde pendant qu'on frotte ──
+  let images = 0, t0 = performance.now();
+  (function compter() { images++; const t = performance.now(); if (t - t0 >= 1000) { $('mesure').textContent = `${Math.round(images * 1000 / (t - t0))} images/s · ${charge ? (charge.genre === 'poudre' ? 'poudre ' + Math.max(0, Math.round(charge.reste)) + ' px' : 'chaleur ' + Math.round(charge.reste * 100) + ' %') : 'doigt vide'}`; images = 0; t0 = t; } requestAnimationFrame(compter); })();
+})();
+</script>
+</body>
+</html>
