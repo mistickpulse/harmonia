@@ -167,9 +167,28 @@
     };
     let dernier = null;
     const doigts = new Map();
+    // Si le premier doigt avait déjà commencé à faire défiler quand le second arrive, le navigateur ne laisse plus
+    // annuler ce défilement : on le compense, en remettant chaque position (cette page, son cadre, le carnet) où elle
+    // était à l'arrivée du second doigt, tant que deux doigts restent posés.
+    let fige = null;
+    const fenetres = () => { const l = []; for (let w = win; w; w = w.parent === w ? null : w.parent) { try { void w.scrollY; l.push(w); } catch (err) { break; } } return l; };
+    const figer = () => {
+      const m = doc.querySelector('main.page');
+      fige = { m, haut: m ? m.scrollTop : 0, gauche: m ? m.scrollLeft : 0, fenetres: fenetres().map(w => [w, w.scrollX, w.scrollY]) };
+      // (le défilement continue entre deux mouvements de doigts : on le reprend aussi à chaque défilement)
+      for (const [w] of fige.fenetres) if (!w.__tenir) { w.__tenir = true; w.addEventListener('scroll', () => tenirPartout(), { capture: true, passive: true }); }
+    };
+    const tenir = () => {
+      if (!fige) return;
+      if (fige.m && (fige.m.scrollTop !== fige.haut || fige.m.scrollLeft !== fige.gauche)) { fige.m.scrollTop = fige.haut; fige.m.scrollLeft = fige.gauche; }
+      for (const [w, x, y] of fige.fenetres) if (w.scrollX !== x || w.scrollY !== y) w.scrollTo(x, y);
+    };
+    // (chaque page du carnet a son propre « tenir » : celle qui a les deux doigts est la seule à avoir figé)
+    const tenirPartout = () => tenir();
     const deuxDoigts = e => {
-      if (e.touches.length < 2) { doigts.clear(); return; }
+      if (e.touches.length < 2) { doigts.clear(); fige = null; return; }
       if (e.cancelable) e.preventDefault();
+      else { if (!fige) figer(); tenir(); }
       for (const t of e.touches) { const p = { x: t.clientX, y: t.clientY }; trajet(doigts.get(t.identifier), p, t.target); doigts.set(t.identifier, p); }
     };
     doc.addEventListener('pointermove', suivre, { capture: true, passive: true });
@@ -178,7 +197,7 @@
     doc.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') dernier = null; }, true);
     doc.addEventListener('touchstart', deuxDoigts, { capture: true, passive: false });
     doc.addEventListener('touchmove', deuxDoigts, { capture: true, passive: false });
-    const leve = e => { for (const t of e.changedTouches) doigts.delete(t.identifier); if (e.touches.length < 2) doigts.clear(); };
+    const leve = e => { for (const t of e.changedTouches) doigts.delete(t.identifier); if (e.touches.length < 2) { doigts.clear(); fige = null; } };
     doc.addEventListener('touchend', leve, true); doc.addEventListener('touchcancel', leve, true);
     // Safari (iPhone) : le pincement passe aussi par ses « gesture » : bloqués pendant qu'on frotte à deux doigts
     const sansZoom = e => { if (e.cancelable) e.preventDefault(); };

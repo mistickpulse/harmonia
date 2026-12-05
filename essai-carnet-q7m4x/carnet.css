@@ -9,6 +9,9 @@ html.dans-carnet {
   background: transparent; height: 100%;
 }
 html.dans-carnet body { background: transparent; color: var(--encre); height: 100%; overflow: hidden; min-height: 0; }
+/* Au téléphone : un doigt fait défiler, deux doigts frottent ; ni pincement ni double-tap pour zoomer (voir index.html) */
+html.dans-carnet, html.dans-carnet body { touch-action: pan-y; }
+html.dans-carnet .table .scene, html.dans-carnet .defile { touch-action: pan-x pan-y; }
 html.dans-carnet .entete, html.dans-carnet .pied { display: none; }
 html.dans-carnet a { color: var(--encre-bleue); }
 /* Le carnet est un objet, pas une page web : pas de sélection de texte (ni surlignage pendant un tracé, ni loupe ou menu
