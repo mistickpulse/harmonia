@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Harmonia · Où va l’eau de Gravathor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* Une page volante du carnet (V4), après « Le monde » : le circuit de l’eau à gauche, Karak-Durn à droite.
+   Mise en page fixe : un calque des souterrains viendra s’y superposer. */
+/* Une double page : la page de gauche (le schéma), puis celle de droite (le lore), chacune de la hauteur d'une page */
+.page-volante { break-inside: avoid; height: var(--page-h, auto); overflow: hidden; }
+/* Le schéma : tracé à l'encre, à main levée (mêmes réglages que « Qui tient Gravathor ») */
+.schema { display: block; width: 100%; margin: .2rem 0 0; break-inside: avoid; }
+.schema .trait { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.1; stroke-opacity: .85; }
+.schema .reprise { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .55; stroke-opacity: .4; }
+.schema .pointille { stroke-dasharray: 2.5 3.5; }
+.schema .hachure { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .6; stroke-opacity: .5; }
+.schema text { fill: #33291f; font-family: "IM Fell English", serif; font-size: 11px; }
+.schema .titre { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .02em; }
+.schema .sous { font-style: italic; fill: #5b4d3d; }
+.schema .lien { font-style: italic; font-size: 10.5px; fill: #5b4d3d; }
+.schema .vu { fill: #8a1c1c; }
+.schema .note { font-family: "Caveat", cursive; font-size: 15px; fill: #24425a; }
+.schema .plein { fill: #3b3128; fill-opacity: .8; stroke: none; }
+.schema .enigme { font-family: "IM Fell English", serif; font-size: 34px; fill: #3b3128; }
+/* La page de lore, en face : écriture du carnet */
+.lore h2 { margin: .2rem 0 .5rem; font-size: 1.9rem; }
+.lore p { margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.22; }
+.lore b { font-weight: 700; }
+.lore .note { font-family: "Caveat", cursive; color: #24425a; font-size: 1.25rem; margin-top: .8rem; }
+.lore .filet { display: block; width: 60%; margin: .3rem auto .6rem; height: 8px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-volante" id="schema-eau">
+    <h1>Où va l’eau de Gravathor</h1>
+    <svg class="schema" id="schema" viewBox="0 0 340 510" role="img" aria-label="Le circuit de l’eau à Gravathor"></svg>
+  </div>
+  <div class="page-volante lore">
+    <span class="kicker">Ce qu’on raconte du royaume</span>
+    <h2>Karak-Durn</h2>
+    <p>Le royaume des Nains vit <b>sous la montagne</b>. Sa capitale, <b>Gravathor</b>, « la Forge Éternelle », est taillée dans la roche, étage après étage. Au nord, le <b>Bastion de Fomane</b> a été rebâti sur les cendres de Thar-Mokul.</p>
+    <p>Trois métiers font un nain : <b>la mine, la forge, la construction</b>. On respecte un artisan quel que soit son clan.</p>
+    <p><b>Pas de roi.</b> Il y a un peu plus de trois siècles, le dragon <b>Vharask</b> brûla Thar-Mokul neuf jours et neuf nuits. Les réfugiés fuirent vers Gravathor ; le dernier roi scella les portes devant eux et les laissa mourir dehors. Les clans le déposèrent, effacèrent son nom au burin et jurèrent de ne plus jamais donner tout le pouvoir à un seul : c’est <b>le Roi des Portes</b>. Depuis, chaque clan élit un représentant au <b>Sénat des Forges</b>, qui élit le <b>Haut-Maréchal</b>.</p>
+    <p>On vénère la <b>Pierre-Mère</b>, la montagne qui porte les nains. Au fond des mines, on entend parfois une vibration venue d’en bas ; les <b>Orgues de Pierre</b> la reprennent pour donner du cœur aux travailleurs. On prête serment au son d’un orgue.</p>
+    <p class="note">Les portes se sont refermées le 18/02… comme au temps du Roi des Portes ?</p>
+  </div>
+</main>
+<script>
+// Le circuit de l'eau : des cadres et des flèches à main levée (même générateur que « Qui tient Gravathor »)
+// Mise en page fixe : un calque des souterrains viendra s'y superposer plus tard.
+(function () {
+  const svg = document.getElementById('schema'), NS = 'http://www.w3.org/2000/svg';
+  let graine = 53; const alea = () => { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; };
+  const tremble = (a = 1.1) => (alea() - .5) * 2 * a;
+  const el = (nom, att, parent = svg) => { const e = document.createElementNS(NS, nom); for (const k in att) e.setAttribute(k, att[k]); parent.appendChild(e); return e; };
+  const r = v => Math.round(v * 10) / 10;
+  const segment = (x1, y1, x2, y2, a) => {
+    const mx = (x1 + x2) / 2 + tremble(a), my = (y1 + y2) / 2 + tremble(a);
+    return `M${r(x1 + tremble(.6))} ${r(y1 + tremble(.6))} Q${r(mx)} ${r(my)} ${r(x2 + tremble(.6))} ${r(y2 + tremble(.6))}`;
+  };
+  const cadre = (x, y, w, h, { pointille = false } = {}) => {
+    const d = [segment(x, y, x + w, y), segment(x + w, y, x + w, y + h), segment(x + w, y + h, x, y + h), segment(x, y + h, x, y)].join(' ');
+    el('path', { d, class: 'trait' + (pointille ? ' pointille' : '') });
+    if (!pointille) el('path', { d: [segment(x - 1, y + 1, x + w + 2, y - 1, 1.6), segment(x + w + 1, y - 2, x + w - 1, y + h + 1, 1.6)].join(' '), class: 'reprise' });
+  };
+  // Une flèche : l'eau en trait plein, l'air en pointillés, ce qui est à sec en trait pâle
+  const fleche = (x1, y1, x2, y2, { style = 'eau', courbe = 0 } = {}) => {
+    const mx = (x1 + x2) / 2 + courbe, my = (y1 + y2) / 2;
+    const classe = { eau: 'trait', air: 'trait pointille', sec: 'reprise' }[style];
+    el('path', { d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`, class: classe });
+    if (style === 'eau') el('path', { d: `M${x1 + 2} ${y1} Q${mx + 2} ${my} ${x2 + 2} ${y2 - 3}`, class: 'reprise' });
+    const ang = Math.atan2(y2 - my, x2 - mx), l = 7;
+    const p = s => `${r(x2 - l * Math.cos(ang + s * .45) + tremble(.3))} ${r(y2 - l * Math.sin(ang + s * .45) + tremble(.3))}`;
+    el('path', { d: `M${p(1)} L${x2} ${y2} L${p(-1)}`, class: style === 'sec' ? 'reprise' : 'trait' });
+  };
+  const texte = (x, y, lignes, { pas = 13, ancre = 'start' } = {}) => lignes.forEach(([t, c], i) => {
+    const retrait = /^\s+/.test(t) ? 11 : 0; t = t.trim();
+    const e = el('text', { x: x + retrait, y: y + i * pas, 'text-anchor': ancre, class: c || '' });
+    e.textContent = t;
+  });
+
+  // ── En haut : la Cité, où l'eau est bue, chauffée, salie ──
+  cadre(70, 6, 200, 64);
+  texte(170, 23, [['La Cité Intérieure', 'titre'], ['les réservoirs du haut, les fontaines,', 'sous'], ['les cuisines, les rues lavées à grande eau', 'sous'], ['et les Bains de Vapeur des Halls de Vie', '']], { ancre: 'middle', pas: 12.5 });
+
+  // ── À gauche : l'eau monte ──
+  fleche(60, 152, 98, 74, { courbe: -16 });
+  texte(8, 100, [['les Grandes', 'lien'], ['Pompes la font', 'lien'], ['monter', 'lien']], { pas: 11 });
+  cadre(4, 156, 150, 104);
+  texte(12, 173, [['Les Réservoirs', 'titre'], ['six cuves de pierre noire', 'sous'], ['la Doyenne, une pompe', ''], ['   au balancier long', 'sous'], ['   comme un navire', 'sous'], ['graissée à chaud par la', 'sous'], ['Conduite de Graisse', '']], { pas: 12.5 });
+  fleche(26, 292, 34, 264);
+  texte(4, 304, [['les sources du fond', 'sous']]);
+
+  // ── Le souffle : l'air d'en haut, en pointillés ──
+  fleche(176, 72, 178, 268, { style: 'air', courbe: 6 });
+  texte(170, 128, [['l’air', 'lien'], ['d’en haut', 'lien']], { ancre: 'end', pas: 11 });
+  cadre(162, 272, 118, 60);
+  texte(170, 289, [['Les Puits d’air', 'titre'], ['le Grand Souffle pousse', 'sous'], ['l’air dans tout le fond', 'sous'], ['et tire les fumées', 'sous']], { pas: 12 });
+
+  // ── À droite : l'eau sale descend ──
+  fleche(262, 72, 276, 96);
+  cadre(196, 98, 140, 42);
+  texte(204, 115, [['Les égouts de la Cité', 'titre'], ['une grande conduite de cuivre', 'sous']]);
+  fleche(300, 142, 300, 178);
+  texte(294, 156, [['les nuits de Chasse,', 'lien'], ['tout d’un coup', 'lien']], { ancre: 'end', pas: 11 });
+  cadre(196, 182, 140, 80);
+  texte(204, 199, [['Le Déversoir', 'titre'], ['l’eau tombe de la paroi', 'sous'], ['en chute, dans un bassin', 'sous'], ['on y repêche tout ce', ''], ['que la Cité perd', '']], { pas: 12.5 });
+  fleche(316, 264, 316, 360);
+  texte(310, 352, [['le canal', 'lien']], { ancre: 'end' });
+
+  // ── En bas : les Égouts, où l'on vit sur l'eau ──
+  cadre(186, 364, 150, 60);
+  texte(194, 381, [['Les Égouts', 'titre'], ['un canal d’eau grise et tiède', 'sous'], ['on a bâti dessus :', 'sous'], ['les Planches', '']], { pas: 12.5 });
+
+  // ── Au milieu, à gauche : ce qui est à sec ──
+  fleche(110, 262, 96, 330, { style: 'sec', courbe: 8 });
+  texte(108, 300, [['autrefois', 'lien']]);
+  cadre(4, 334, 150, 48, { pointille: true });
+  texte(12, 351, [['Les Citernes Royales', 'titre'], ['de vieilles cuves, à sec', 'sous'], ['depuis des siècles', 'sous']], { pas: 12 });
+  fleche(60, 384, 60, 410, { style: 'sec' });
+  cadre(4, 414, 150, 48, { pointille: true });
+  texte(12, 431, [['Les Ratières', 'titre'], ['les vieux collecteurs et', 'sous'], ['le Grand Collecteur, presque à sec', 'sous']], { pas: 12 });
+  fleche(156, 432, 184, 412, { style: 'sec' });
+
+  // ── La légende et une note ──
+  el('path', { d: 'M4 482 L28 482', class: 'trait' }); texte(32, 485, [['l’eau', 'sous']]);
+  el('path', { d: 'M70 482 L94 482', class: 'trait pointille' }); texte(98, 485, [['l’air', 'sous']]);
+  el('path', { d: 'M134 482 L158 482', class: 'reprise' }); texte(162, 485, [['à sec', 'sous']]);
+  texte(4, 506, [['Tout ce qui tombe d’en haut finit au Déversoir.', 'note']]);
+})();
+</script>
+</body>
+</html>

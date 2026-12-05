@@ -285,6 +285,15 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 .encre-fond .lettre { display: inline-block; height: 1em; vertical-align: baseline; }
 @media print { .encre-fond { visibility: hidden; } }
 
+/* Le schéma caché (poussiere.js) : une page vide, de la taille du dessin (data-vue), que la traînée découvre et où la
+   poussière reste. Le dessin n'est que peint sur un canevas : rien à sélectionner, copier, chercher ni inspecter.
+   Le doigt y balaie au lieu de faire défiler. En bloc insécable (inline-block), comme le SVG d'un schéma : jamais coupé
+   entre deux colonnes. */
+.schema-poussiere { display: inline-block; vertical-align: top; position: relative; width: 100%; break-inside: avoid; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: none; forced-color-adjust: none; }
+.schema-poussiere-toile { display: block; }
+@media print { .schema-poussiere { visibility: hidden; } }
+
 /* L'encre qui se réchauffe (encre.js) : invisible ; elle apparaît quand on la frotte (--vu posé par le script) */
 .encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; opacity: var(--vu, 0); line-height: 0;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; transition: opacity .25s linear; }
@@ -292,6 +301,7 @@ html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale
 /* Le mode MJ : toute l'encre est visible, la phrase couleur du papier est soulignée */
 html.voir-encre .encre { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; outline: 1px dashed red; }
 html.voir-encre .encre-fond { outline: 1px dashed red; }
+html.voir-encre .schema-poussiere { outline: 1px dashed red; }
 
 /* Les marges d'Aelys : un blanc au bas d'une rubrique, où l'encre cachée porte une note manuscrite (Caveat) */
 html.dans-carnet main.page > .marge-aelys, .marge-aelys { position: relative; break-inside: avoid; }

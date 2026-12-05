@@ -114,6 +114,8 @@
       if (vivant) win.requestAnimationFrame(repeindre); else peint = false;
     };
     const reveiller = (x, y) => {
+      // Un schéma caché (poussiere.js) : la poussière y reste
+      if (racine.HarmoniaPoussiere) racine.HarmoniaPoussiere.balayer(doc, x, y);
       let touche = false;
       const tous = [...doc.querySelectorAll('.encre-fond')]; for (const r of racines) if (r.isConnected) tous.push(...r.querySelectorAll('.encre-fond'));
       for (const bloc of tous) {

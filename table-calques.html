@@ -32,7 +32,7 @@
 /* La table : le document en grand, le calque posé dessus */
 .table { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: rgba(12,8,5,.94); }
 .table.ouverte { display: flex; }
-.table .barre { display: flex; gap: .6rem; align-items: center; justify-content: flex-end; padding: .6rem .8rem; }
+.table .barre { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: flex-end; padding: .6rem .8rem; }
 .table .barre button { font-family: var(--f-ui); font-weight: 700; font-size: .85rem; padding: .35rem .8rem; border: 0; border-radius: 3px; cursor: pointer; background: rgba(243,233,211,.92); color: #2b2116; }
 .table .barre .legende { margin-right: auto; color: #f3e7cc; font-family: var(--f-ui); font-size: .85rem; }
 .table .scene { flex: 1; overflow: auto; padding: 0 1rem 1.5rem; }
@@ -77,6 +77,7 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
     <button type="button" id="gauche" title="Tourner d'un quart de tour vers la gauche">↺ Tourner</button>
     <button type="button" id="droite" title="Tourner d'un quart de tour vers la droite">Tourner ↻</button>
     <button type="button" id="decaler" aria-pressed="false">Décaler le calque</button>
+    <button type="button" id="surPage" title="Ramener le calque au carnet, posé sur une page">Poser sur une page du carnet</button>
     <button type="button" id="reprendre">Reprendre le calque ✕</button>
   </div>
   <div class="scene"><div class="support" id="support"></div></div>
@@ -87,7 +88,7 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
   Harmonia · campagne de Fabian
 </footer>
 <script src="donnees.js"></script>
-<script src="handouts.js"></script>
+<script src="handouts.js?v=75"></script>   <!-- même version que le reste du carnet : à monter avec VERSION_RUBRIQUES (index.html) -->
 <script src="coffre.js"></script>
 <script src="commun.js" defer></script>
 <script>
@@ -176,6 +177,17 @@ html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: 
   const fermer = () => { $('table').classList.remove('ouverte'); $('support').innerHTML = ''; pose = null; };
   $('reprendre').addEventListener('click', fermer);
   addEventListener('keydown', e => { if (e.key === 'Escape' && pose) fermer(); });
+  // Poser sur une page du carnet : la table et les documents se ferment, le carnet revient à la dernière page lue,
+  // le calque (dans le sens choisi ici) posé au-dessus. Hors du carnet : on y va, et il s'y pose à l'ouverture.
+  const enCarnet = document.documentElement.classList.contains('dans-carnet') && window.parent !== window;
+  $('surPage').addEventListener('click', () => {
+    if (!calque) return;
+    const c = { nom: calque.nom, html: calque.html, tour };
+    fermer();
+    if (enCarnet) { window.parent.postMessage({ harmonia: 'calque-page', calque: c }, location.origin); return; }
+    try { sessionStorage.setItem('harmonia-calque-page', JSON.stringify(c)); } catch (e) { /* stockage refusé : tant pis */ }
+    location.href = 'index.html';
+  });
   addEventListener('resize', caler);
 })();
 </script>

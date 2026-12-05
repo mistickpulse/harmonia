@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Harmonia · La coupe d'une cuve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* Une page volante du carnet (V3), après « Prochaine séance » : la coupe d'archive d'une citerne, sur les deux pages */
+/* Une double page : le plan court sur les deux pages ; chaque page en montre sa moitié (la gouttière avale 56 px du dessin) */
+.page-volante { position: relative; break-inside: avoid; height: var(--page-h, auto); overflow: hidden; }
+/* Le schéma : tracé à l'encre, à main levée (mêmes réglages que « Qui tient Gravathor ») */
+.schema { display: block; width: 100%; margin: 0; break-inside: avoid; }
+.schema .trait { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.1; stroke-opacity: .85; }
+.schema .reprise { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .55; stroke-opacity: .4; }
+.schema .pointille { stroke-dasharray: 2.5 3.5; }
+.schema .fin { stroke-width: .7; }
+.schema .hachure { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .6; stroke-opacity: .45; }
+.schema text { fill: #33291f; font-family: "IM Fell English", serif; font-size: 11px; }
+.schema .titre { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .02em; }
+.schema .sous { font-style: italic; fill: #5b4d3d; }
+.schema .lien { font-style: italic; font-size: 10.5px; fill: #5b4d3d; }
+.schema .note { font-family: "Caveat", cursive; font-size: 15px; fill: #24425a; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-volante">
+    <svg class="schema" id="gauche" viewBox="0 0 378 688" role="img" aria-label="Plan d'archive : coupe d'une citerne, moitié gauche"></svg>
+  </div>
+  <div class="page-volante">
+    <svg class="schema" id="droite" viewBox="434 0 378 688" role="img" aria-label="Plan d'archive : coupe d'une citerne, moitié droite"></svg>
+    <!-- Une annotation d'Aelys, à l'encre cachée, sous la légende de la chambre de garde des eaux (la note bleue est descendue sous la chambre) -->
+    <span class="encre" style="--x: 52px; --y: 474px; rotate: -2deg; font-size: 1.1rem;" data-texte="JQ4cTR8cDAwBBABNDhoMDQEEAENlIovh8QQTGE8Ki+HxABACHQpFQQQAUh0AHB0ESAQcHhoHHQRG"></span>
+  </div>
+</main>
+<script>
+// La coupe : un seul dessin de 812 × 688 (deux pages de 378 et la gouttière de 56 entre x = 378 et x = 434),
+// tracé dans chacune des deux pages, qui n'en montrent chacune que leur moitié. Rien d'important dans la gouttière.
+// (dessiné deux fois avec la même graine : un <use> ne recevrait pas les styles de la page)
+['gauche', 'droite'].forEach(function (id) {
+  const svg = document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+  let graine = 23; const alea = () => { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; };
+  const tremble = (a = 1.1) => (alea() - .5) * 2 * a;
+  const el = (nom, att, parent = svg) => { const e = document.createElementNS(NS, nom); for (const k in att) e.setAttribute(k, att[k]); parent.appendChild(e); return e; };
+  const segment = (x1, y1, x2, y2, a) => {
+    const mx = (x1 + x2) / 2 + tremble(a), my = (y1 + y2) / 2 + tremble(a);
+    return `M${x1 + tremble(.6)} ${y1 + tremble(.6)} Q${mx} ${my} ${x2 + tremble(.6)} ${y2 + tremble(.6)}`;
+  };
+  // Un trait à main levée, avec sa reprise plus fine
+  const trait = (x1, y1, x2, y2, { classe = '', reprise = true } = {}) => {
+    el('path', { d: segment(x1, y1, x2, y2), class: 'trait ' + classe });
+    if (reprise) el('path', { d: segment(x1 + .8, y1 - .6, x2 - .5, y2 + .7, 1.6), class: 'reprise' });
+  };
+  // Une ligne brisée à main levée
+  const ligne = (pts, classe = '') => { for (let i = 1; i < pts.length; i++) trait(...pts[i - 1], ...pts[i], { classe, reprise: !classe }); };
+  const cadre = (x, y, w, h, classe = '') => ligne([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], classe);
+  const fleche = (x1, y1, x2, y2, { pointille = false, courbe = 0 } = {}) => {
+    const mx = (x1 + x2) / 2 + courbe, my = (y1 + y2) / 2;
+    el('path', { d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`, class: 'trait fin' + (pointille ? ' pointille' : '') });
+    const ang = Math.atan2(y2 - my, x2 - mx), l = 6;
+    const p = s => `${x2 - l * Math.cos(ang + s * .45) + tremble(.3)} ${y2 - l * Math.sin(ang + s * .45) + tremble(.3)}`;
+    el('path', { d: `M${p(1)} L${x2} ${y2} L${p(-1)}`, class: 'trait fin' });
+  };
+  const texte = (x, y, lignes, { pas = 13.5, ancre = 'start' } = {}) => lignes.forEach(([t, c], i) => {
+    const e = el('text', { x, y: y + i * pas, 'text-anchor': ancre, class: c || '' }); e.textContent = t;
+  });
+  // Une voûte : demi-ellipse tremblée, tracée par petits arcs
+  const VX = 380, VY = 140;
+  const voute = (rx, ry, classe = '') => {
+    const n = 24, pts = [];
+    for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; pts.push([VX - rx * Math.cos(a), VY - ry * Math.sin(a)]); }
+    ligne(pts, classe);
+  };
+  const hautVoute = (x, rx, ry) => { const u = (x - VX) / rx; return Math.abs(u) >= 1 ? VY : VY - ry * Math.sqrt(1 - u * u); };
+  // Un petit volant de vanne
+  const volant = (x, y) => { el('circle', { cx: x, cy: y, r: 5, class: 'trait' }); trait(x - 5, y, x + 5, y, { reprise: false }); trait(x, y - 5, x, y + 5, { reprise: false }); };
+
+  // ── La roche : des hachures, partout hors de la cuve, des conduits et des écritures ──
+  const libre = [
+    [0, 0, 36, 688],          // les cotes
+    [36, 0, 58, 160],         // le conduit d'arrivée
+    [700, 180, 714, 600],     // le conduit des trop-pleins
+    [712, 282, 812, 402],     // la chambre de garde
+    [712, 400, 812, 456],     // la note sous la chambre
+    [240, 556, 262, 650],     // la vidange
+    [250, 574, 712, 592],     // le collecteur
+    [40, 592, 246, 622],      // la légende de la vanne
+    [0, 630, 250, 666],       // la décharge et son écriteau
+    [462, 592, 812, 688]      // le cartouche
+  ];
+  const roche = (x, y) => {
+    if (libre.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)) return false;
+    if (x < 60 || x > 700) return true;
+    if (y > 566) return true;
+    return y < hautVoute(x, 320, 110) - 3;
+  };
+  for (let i = 0; i < 2600; i++) {
+    const x = alea() * 812, y = alea() * 688;
+    if (roche(x, y) && roche(x + 5, y - 5)) el('path', { d: `M${x} ${y} L${x + 5 + tremble(.6)} ${y - 5 + tremble(.6)}`, class: 'hachure' });
+  }
+
+  // ── La cuve : voûte, parois, radier ──
+  voute(310, 100); voute(320, 110, 'fin');
+  ligne([[70, 140], [70, 560], [690, 560], [690, 140]]);
+  ligne([[60, 140], [60, 566], [700, 566], [700, 140]], 'fin');
+  texte(300, 74, [['voûte', 'sous']]);
+
+  // Les cotes de profondeur (14 px la toise, 0 à la naissance de la voûte)
+  trait(28, 40, 28, 560, { reprise: false });
+  for (let t = 0; t <= 30; t += 5) { const y = 140 + 14 * t; trait(24, y, 33, y, { reprise: false }); texte(21, y + 4, [[t ? '−' + t : '0', 'lien']], { ancre: 'end' }); }
+  trait(24, 40, 33, 40, { reprise: false }); texte(21, 44, [['+7', 'lien']], { ancre: 'end' });
+  texte(8, 22, [['cotes', 'lien'], ['en toises', 'lien']]);
+
+  // Les plus hautes eaux
+  trait(72, 156, 688, 156, { classe: 'pointille fin', reprise: false });
+  texte(520, 152, [['plus hautes eaux', 'sous']]);
+
+  // La passerelle de visite, pendue à la voûte
+  trait(70, 137, 690, 137); trait(70, 142, 690, 142, { reprise: false });
+  for (let x = 150; x <= 610; x += 92) { if (x > 370 && x < 440) continue; trait(x, 137, x + tremble(1), hautVoute(x, 310, 100), { classe: 'fin', reprise: false }); }
+  texte(470, 132, [['passerelle de visite', 'sous']]);
+
+  // L'arrivée des eaux hautes et son clapet
+  ligne([[42, 0], [42, 152], [70, 152]]); ligne([[50, 0], [50, 144], [70, 144]], 'fin');
+  trait(70, 144, 77, 155, { reprise: false });
+  texte(104, 112, [['arrivée des eaux hautes', 'sous'], ['et son clapet de bronze', 'sous']]);
+  fleche(102, 124, 77, 147, { courbe: -6 });
+
+  // La rigole de garde : deux tours en spirale sur la paroi du fond, de l'arrivée au trop-plein n° 3
+  trait(74, 166, 686, 238, { classe: 'pointille', reprise: false });
+  trait(74, 250, 684, 320, { classe: 'pointille', reprise: false });
+  fleche(560, 305, 600, 310); fleche(200, 181, 240, 186);
+  texte(96, 196, [['rigole de garde,', 'sous'], ['sur la paroi du fond', 'sous']]);
+
+  // Les trop-pleins
+  const bouche = (x, y) => { cadre(x - 3, y - 3, 6, 6); };
+  bouche(690, 196); texte(644, 200, [['trop-plein n° 1', '']], { ancre: 'end' });
+  bouche(70, 280); texte(80, 296, [['trop-plein n° 2', '']]);
+  bouche(690, 322); texte(644, 336, [['trop-plein n° 3', '']], { ancre: 'end' });
+  // Leur conduit, dans l'épaisseur de la paroi, jusqu'au collecteur
+  ligne([[693, 196], [704, 196], [704, 580]], 'fin'); trait(693, 322, 704, 322, { classe: 'fin', reprise: false });
+  ligne([[710, 190], [710, 586], [284, 586]], 'fin'); ligne([[704, 580], [280, 580]], 'fin');
+  trait(60, 280, 52, 280, { classe: 'fin', reprise: false }); trait(52, 280, 52, 560, { classe: 'pointille fin', reprise: false });
+  texte(480, 600, [['collecteur des trop-pleins', 'sous']]);
+
+  // L'échelle de service et la banquette des fontainiers
+  trait(650, 142, 650, 362, { reprise: false }); trait(660, 142, 660, 362, { reprise: false });
+  for (let y = 152; y < 362; y += 11) trait(650, y, 660, y, { classe: 'fin', reprise: false });
+  texte(644, 262, [['échelle de service', 'sous']], { ancre: 'end' });
+  trait(660, 362, 690, 362); trait(672, 362, 690, 372, { classe: 'fin', reprise: false });
+  texte(644, 374, [['banquette des fontainiers', 'sous']], { ancre: 'end' });
+
+  // La chambre de garde des eaux, dans la roche, derrière le sceau (en pointillés : on ne la voit pas)
+  cadre(716, 290, 90, 104, 'pointille');
+  // Dedans : ses automates de technomagie (des rouages, un bras, une figure assise)
+  const rouage = (cx, cy, r, n) => {
+    el('circle', { cx, cy, r, class: 'trait fin' }); el('circle', { cx, cy, r: r * .3, class: 'trait fin' });
+    for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; trait(cx + r * Math.cos(a), cy + r * Math.sin(a), cx + (r + 3) * Math.cos(a), cy + (r + 3) * Math.sin(a), { classe: 'fin', reprise: false }); }
+  };
+  rouage(740, 316, 12, 10); rouage(762, 304, 7, 7); rouage(733, 345, 6, 6);
+  // la figure : tête, corps, bras tendu vers le sceau, socle
+  el('circle', { cx: 784, cy: 322, r: 6, class: 'trait fin' });
+  ligne([[778, 330], [790, 330], [792, 358], [776, 358], [778, 330]], 'fin');
+  ligne([[778, 336], [764, 344], [752, 342]], 'fin');
+  ligne([[772, 358], [796, 358], [796, 368], [772, 368]], 'fin');
+  ligne([[778, 368], [778, 384]], 'fin'); ligne([[790, 368], [790, 384]], 'fin');
+  for (let x = 722; x < 804; x += 7) trait(x, 386, x + 4, 386, { classe: 'fin', reprise: false });
+  trait(690, 336, 716, 336, { classe: 'pointille', reprise: false }); trait(690, 352, 716, 352, { classe: 'pointille', reprise: false });
+  el('circle', { cx: 690, cy: 344, r: 9, class: 'trait' });
+  [-3, 0, 3].forEach(d => el('path', { d: `M${684} ${344 + d} q1.5 -2 3 0 t3 0 t3 0 t3 0`, class: 'trait fin' }));
+  texte(480, 410, [['chambre de garde des eaux', 'titre'], ['et ses automates de technomagie', 'sous'], ['fermée d’un sceau d’eau, cote −14', 'sous'], ['ne s’ouvre que cuve en eau', 'sous']]);
+  fleche(642, 404, 712, 360, { pointille: true, courbe: -10 });
+  texte(714, 414, [['Celle-là n’est', 'note'], ['sur aucune carte', 'note'], ['de la cuve.', 'note']], { pas: 15 });
+
+  // Le fond : la bonde et la vidange
+  trait(244, 560, 256, 560, { classe: 'fin', reprise: false });
+  for (let x = 246; x <= 254; x += 4) trait(x, 557, x, 563, { classe: 'fin', reprise: false });
+  texte(262, 552, [['bonde, sous sa grille', 'sous']]);
+  ligne([[246, 562], [246, 644], [0, 644]], 'fin'); ligne([[254, 562], [254, 636], [0, 636]], 'fin');
+  ligne([[280, 583], [256, 628]], 'fin');
+  volant(268, 606);
+  texte(240, 604, [['vanne du collecteur,', 'sous'], ['dans le coude', 'sous']], { ancre: 'end' });
+  texte(8, 660, [['← vers la décharge basse', 'sous']]);
+  texte(120, 552, [['radier', 'sous']]);
+
+  // ── Le cartouche ──
+  cadre(470, 606, 330, 78);
+  texte(480, 624, [['Citerne la Grande', 'titre'], ['coupe sur l’axe, regardant le nord', 'sous'], ['relevé des maîtres fontainiers · archive III-7', 'sous']]);
+  trait(482, 664, 622, 664, { reprise: false });
+  [0, 70, 140].forEach((d, i) => { trait(482 + d, 660, 482 + d, 668, { reprise: false }); texte(482 + d, 679, [[['0', '5', '10 toises'][i], 'lien']], { ancre: i === 2 ? 'start' : 'middle' }); });
+  trait(690, 668, 710, 668, { classe: 'pointille', reprise: false }); texte(716, 664, [['caché', 'lien'], ['dans la roche', 'lien']], { pas: 12 });
+
+});
+window.exporterSchema = () => document.getElementById('gauche').outerHTML + document.getElementById('droite').outerHTML;
+</script>
+</body>
+</html>

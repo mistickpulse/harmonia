@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Harmonia · L’armorial des clans</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* Une page volante du carnet (V5), après « Financement » : l’armorial des clans à gauche, Aelys à droite. */
+/* Une double page : la page de gauche (le schéma), puis celle de droite (le lore), chacune de la hauteur d'une page */
+.page-volante { break-inside: avoid; height: var(--page-h, auto); overflow: hidden; }
+/* Le schéma : tracé à l'encre, à main levée (mêmes réglages que « Qui tient Gravathor ») */
+.schema { display: block; width: 100%; margin: .2rem 0 0; break-inside: avoid; }
+.schema .trait { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.1; stroke-opacity: .85; }
+.schema .reprise { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .55; stroke-opacity: .4; }
+.schema .pointille { stroke-dasharray: 2.5 3.5; }
+.schema .hachure { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .6; stroke-opacity: .5; }
+.schema text { fill: #33291f; font-family: "IM Fell English", serif; font-size: 11px; }
+.schema .titre { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .02em; }
+.schema .sous { font-style: italic; fill: #5b4d3d; }
+.schema .lien { font-style: italic; font-size: 10.5px; fill: #5b4d3d; }
+.schema .vu { fill: #8a1c1c; }
+.schema .note { font-family: "Caveat", cursive; font-size: 15px; fill: #24425a; }
+.schema .plein { fill: #3b3128; fill-opacity: .8; stroke: none; }
+.schema .enigme { font-family: "IM Fell English", serif; font-size: 34px; fill: #3b3128; }
+/* La page de lore, en face : écriture du carnet */
+.lore h2 { margin: .2rem 0 .5rem; font-size: 1.9rem; }
+.lore p { margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.22; }
+.lore b { font-weight: 700; }
+.lore .citation { font-family: "IM Fell English", serif; font-style: italic; text-align: center; font-size: 1.15rem; margin: .7rem 0; }
+.lore .note { font-family: "Caveat", cursive; color: #24425a; font-size: 1.25rem; margin-top: .8rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-volante">
+    <h1>L’armorial des clans</h1>
+    <svg class="schema" id="schema" viewBox="0 0 340 535" role="img" aria-label="Les blasons des clans de Gravathor"></svg>
+  </div>
+  <div class="page-volante lore" id="en-face">
+    <span class="kicker">Ce qu’on en dit à Gravathor</span>
+    <h2>Aelys Vhorian</h2>
+    <p>Ici, tout le monde le connaît : c’est <b>le Père de la technomagie</b>. Il a montré qu’on pouvait <b>stabiliser et amplifier la magie</b> par des circuits qui résonnent : c’est sa <b>Théorie des Résonances Harmoniques</b>.</p>
+    <p>Sans lui, pas d’ascenseurs, pas de tableaux runiques, pas de lampadaires dans les avenues. On ne dit d’ailleurs pas « un lampadaire » mais <b>« un vhorien »</b>.</p>
+    <p>Il a aussi inventé le <b>Langage d’Écho</b>, une façon d’écrire les vibrations du Chant en chiffres, qu’on enseigne encore.</p>
+    <p>La plus grande école de technomagie du royaume, <b>l’Institut Vhorian</b>, porte son nom. On y forme les ingénieurs qui entretiennent la ville.</p>
+    <p class="citation">« Toute grande œuvre commence par une étincelle. »</p>
+    <p>Jeune encore, il a <b>quitté Gravathor</b> pour parcourir les Sept Royaumes. Pourquoi ? À l’Institut, on parle d’un « malentendu d’une autre époque », puis on change de sujet. On le dit <b>mort</b>, disparu sans laisser de trace.</p>
+    <p class="note">Mort ? Il nous a parlé, au Refuge Déphasé.</p>
+  </div>
+</main>
+<script>
+// L'armorial : neuf écus tracés à main levée (même générateur que « Qui tient Gravathor »)
+(function () {
+  const svg = document.getElementById('schema'), NS = 'http://www.w3.org/2000/svg';
+  let graine = 41; const alea = () => { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; };
+  const tremble = (a = 1.1) => (alea() - .5) * 2 * a;
+  let cible = svg;
+  const el = (nom, att, parent = cible) => { const e = document.createElementNS(NS, nom); for (const k in att) e.setAttribute(k, att[k]); parent.appendChild(e); return e; };
+  const r = v => Math.round(v * 10) / 10;
+  const segment = (x1, y1, x2, y2, a, debut = true) => {
+    const mx = (x1 + x2) / 2 + tremble(a), my = (y1 + y2) / 2 + tremble(a);
+    return `${debut ? `M${r(x1 + tremble(.4))} ${r(y1 + tremble(.4))} ` : ''}Q${r(mx)} ${r(my)} ${r(x2 + tremble(.4))} ${r(y2 + tremble(.4))}`;
+  };
+  const ligne = (pts, { classe = 'trait', a = .5, reprise = false } = {}) => {
+    const d = pts.slice(1).map((p, i) => segment(pts[i][0], pts[i][1], p[0], p[1], a, i === 0)).join(' ');
+    el('path', { d, class: classe });
+    if (reprise) el('path', { d: pts.slice(1).map((p, i) => segment(pts[i][0] - .8, pts[i][1] + .8, p[0] + .8, p[1] - .8, 1.2, i === 0)).join(' '), class: 'reprise' });
+  };
+  // un petit cercle à main levée (plein ou non)
+  const rond = (x, y, ray, plein = false) => {
+    const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10 * Math.PI * 2; pts.push([x + ray * Math.cos(t) * (1 + tremble(.06)), y + ray * Math.sin(t) * (1 + tremble(.06))]); }
+    if (plein) el('path', { d: 'M' + pts.map(p => `${r(p[0])} ${r(p[1])}`).join(' L') + 'Z', class: 'plein' });
+    else ligne(pts, { a: .15 });
+  };
+  const texte = (x, y, lignes, { pas = 12.5, ancre = 'start' } = {}) => lignes.forEach(([t, c], i) => {
+    const e = el('text', { x, y: y + i * pas, 'text-anchor': ancre, class: c || '' });
+    t.split(/(★)/).forEach(b => { if (!b) return; const s = el('tspan', b === '★' ? { class: 'vu' } : {}, e); s.textContent = b; });
+  });
+  // L'écu : bord droit en haut, flancs, pointe ; un second trait fin le reprend
+  const ecu = (cx, y) => {
+    const l = 28, h = 64, pts = [[cx - l, y], [cx + l, y], [cx + l, y + h * .5], [cx + l * .7, y + h * .8], [cx, y + h], [cx - l * .7, y + h * .8], [cx - l, y + h * .5], [cx - l, y]];
+    ligne(pts, { a: .7, reprise: true });
+  };
+  // Une silhouette pleine à main levée : un ou plusieurs contours fermés (un trou = un contour intérieur)
+  const forme = (...contours) => {
+    const d = contours.map(pts => pts.slice(1).map((p, i) => segment(pts[i][0], pts[i][1], p[0], p[1], .25, i === 0)).join(' ') + ' Z').join(' ');
+    el('path', { d, class: 'plein', 'fill-rule': 'evenodd' });
+  };
+  const cercle = (x, y, ray, n = 12) => { const pts = []; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2; pts.push([x + ray * Math.cos(t), y + ray * Math.sin(t)]); } return pts; };
+
+  // Une seule figure pleine par écu, simple à décrire et à refaire
+  const MEUBLES = {
+    // Brisecœur : un cœur fendu en deux
+    coeur(cx, cy) {
+      forme([[cx - 2, cy - 8], [cx - 7, cy - 13], [cx - 13, cy - 9], [cx - 13, cy - 1], [cx - 2, cy + 13], [cx - 4, cy + 4], [cx, cy - 2], [cx - 2, cy - 8]]);
+      forme([[cx + 2, cy - 8], [cx + 7, cy - 13], [cx + 13, cy - 9], [cx + 13, cy - 1], [cx + 2, cy + 13], [cx, cy + 4], [cx + 4, cy - 2], [cx + 2, cy - 8]]);
+    },
+    // Clefdargent : une clé debout
+    cle(cx, cy) {
+      forme(cercle(cx, cy - 11, 7), cercle(cx, cy - 11, 3, 8));
+      forme([[cx - 2, cy - 5], [cx + 2, cy - 5], [cx + 2, cy + 17], [cx - 2, cy + 17], [cx - 2, cy - 5]]);
+      forme([[cx + 2, cy + 8], [cx + 8, cy + 8], [cx + 8, cy + 11], [cx + 2, cy + 11], [cx + 2, cy + 8]]);
+      forme([[cx + 2, cy + 13], [cx + 6, cy + 13], [cx + 6, cy + 16], [cx + 2, cy + 16], [cx + 2, cy + 13]]);
+    },
+    // Marteaugris : un marteau debout
+    enclume(cx, cy) {
+      forme([[cx - 12, cy - 15], [cx + 12, cy - 15], [cx + 12, cy - 6], [cx - 12, cy - 6], [cx - 12, cy - 15]]);
+      forme([[cx - 2.5, cy - 6], [cx + 2.5, cy - 6], [cx + 2.5, cy + 17], [cx - 2.5, cy + 17], [cx - 2.5, cy - 6]]);
+    },
+    // Neufsceau : neuf points en cercle
+    neuf(cx, cy) { for (let k = 0; k < 9; k++) { const t = k / 9 * Math.PI * 2 - Math.PI / 2; forme(cercle(cx + 13 * Math.cos(t), cy + 13 * Math.sin(t), 2.6, 8)); } },
+    // Lentepierre : un pic de mineur
+    mine(cx, cy) {
+      forme([[cx - 16, cy - 4], [cx - 8, cy - 12], [cx, cy - 14], [cx + 8, cy - 12], [cx + 16, cy - 4], [cx + 7, cy - 8], [cx, cy - 9], [cx - 7, cy - 8], [cx - 16, cy - 4]]);
+      forme([[cx - 2.5, cy - 12], [cx + 2.5, cy - 12], [cx + 2.5, cy + 17], [cx - 2.5, cy + 17], [cx - 2.5, cy - 12]]);
+    },
+    // Ambremont : une enclume et une étincelle
+    lampe(cx, cy) {
+      forme([[cx - 16, cy + 2], [cx + 10, cy + 2], [cx + 17, cy - 1], [cx + 10, cy + 7], [cx + 6, cy + 8], [cx + 5, cy + 12], [cx + 10, cy + 17], [cx - 10, cy + 17], [cx - 5, cy + 12], [cx - 6, cy + 8], [cx - 10, cy + 6], [cx - 16, cy + 2]]);
+      // l'étincelle : une étoile à quatre branches au-dessus de l'enclume
+      const ex = cx - 1, ey = cy - 12;
+      forme([[ex, ey - 9], [ex + 2.2, ey - 2.2], [ex + 9, ey], [ex + 2.2, ey + 2.2], [ex, ey + 9], [ex - 2.2, ey + 2.2], [ex - 9, ey], [ex - 2.2, ey - 2.2], [ex, ey - 9]]);
+    },
+    // Orfilée : un fuseau
+    fuseau(cx, cy) {
+      forme([[cx, cy - 12], [cx + 7, cy], [cx, cy + 12], [cx - 7, cy], [cx, cy - 12]]);
+      forme([[cx - 1.2, cy - 19], [cx + 1.2, cy - 19], [cx + 1.2, cy + 19], [cx - 1.2, cy + 19], [cx - 1.2, cy - 19]]);
+    },
+    // Pariedor : deux écus d'or côte à côte
+    pieces(cx, cy) { forme(cercle(cx - 9, cy, 8)); forme(cercle(cx + 9, cy, 8)); },
+    // Vieilleroche : une tour sur un rocher
+    tour(cx, cy) {
+      forme([[cx - 7, cy + 8], [cx - 7, cy - 12], [cx - 9, cy - 12], [cx - 9, cy - 19], [cx - 5, cy - 19], [cx - 5, cy - 15], [cx - 1.5, cy - 15], [cx - 1.5, cy - 19], [cx + 1.5, cy - 19], [cx + 1.5, cy - 15], [cx + 5, cy - 15], [cx + 5, cy - 19], [cx + 9, cy - 19], [cx + 9, cy - 12], [cx + 7, cy - 12], [cx + 7, cy + 8], [cx - 7, cy + 8]]);
+      forme([[cx - 18, cy + 17], [cx - 10, cy + 8], [cx + 10, cy + 8], [cx + 18, cy + 17], [cx - 18, cy + 17]]);
+    }
+  };
+
+  // Chaque clan : [meuble, nom (★ si nous en avons croisé quelqu'un), rang, devise sur deux lignes]
+  const CLANS = [
+    ['coeur', 'Brisecœur', 'tailleurs de pierre · Sénat', ['« Le cœur cède,', 'la pierre tient. »']],
+    ['cle', 'Clefdargent', 'serruriers · Sénat', ['« Ce qui est fermé', 'reste à nous. »']],
+    ['enclume', '★ Marteaugris', 'grand clan · Sénat', ['« Frappe d’abord,', 'parle ensuite. »']],
+    ['neuf', '★ Neufsceau', 'jeune sang · Sénat', ['« Neuf témoins', 'valent une loi. »']],
+    ['mine', 'Lentepierre', 'mineurs · Sénat', ['« Lentement,', 'mais à nous. »']],
+    ['lampe', '★ Ambremont', 'vieux clan', ['« Une étincelle', 'suffit. »']],
+    ['fuseau', '★ Orfilée', 'clan des Terrasses', ['« Tout se tisse,', 'même le silence. »']],
+    ['pieces', '★ Pariedor', 'clan des Terrasses', ['« Qui ose', 'empoche. »']],
+    ['tour', 'Vieilleroche', 'bâtisseurs de remparts', ['« Debout', 'sur la roche. »']]
+  ];
+  CLANS.forEach(([meuble, nom, rang, devise], i) => {
+    const cx = 57 + (i % 3) * 113, y = 4 + Math.floor(i / 3) * 166;
+    ecu(cx, y);
+    cible = el('g', { transform: `translate(${cx} ${y + 30}) scale(1.35) translate(${-cx} ${-(y + 30)})` }, svg);
+    MEUBLES[meuble](cx, y + 30); cible = svg;
+    texte(cx, y + 86, [[nom, 'titre']], { ancre: 'middle' });
+    texte(cx, y + 99, [[rang, 'lien']], { ancre: 'middle' });
+    texte(cx, y + 116, devise.map(t => [t, 'sous']), { ancre: 'middle', pas: 12 });
+  });
+
+  texte(4, 508, [['★ = un clan dont nous avons croisé quelqu’un', 'sous']]);
+  texte(4, 530, [['Aux Terrasses, un blason sur chaque porte.', 'note']]);
+})();
+</script>
+</body>
+</html>

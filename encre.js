@@ -24,6 +24,7 @@
       toile.width = w * dpr; toile.height = h * dpr; toile.style.width = w + 'px'; toile.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = police; ctx.fillStyle = e.dataset.couleur || '#24425a'; ctx.textBaseline = 'top';
       lignes.forEach((l, i) => ctx.fillText(l, 2, 2 + i * haut));
+      if (e.__placerSigle) e.__placerSigle();
     };
     peindre();
     // La plume (Caveat, graisse 600) n'est demandée par aucun texte de la page : on la charge pour la toile, puis on repeint
@@ -34,11 +35,49 @@
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(peindre);
   }
 
+  // Le sigle de la chaleur (trois ondes) : toujours visible, au coin bas gauche de la zone où l'on frotte (l'encre et ses 24 px autour).
+  // C'est un frère de l'encre (l'encre est invisible tant qu'on ne la chauffe pas) : une boîte vide qui reprend son style
+  // (mêmes --x, --y, left, top, translate, rotate…) et sa taille, et le dessin dans son coin. Une encre avec data-sans-sigle n'en a pas.
+  const ONDES = 'M7 19q2.2-3 0-6q-2.2-3 0-6q1.1-1.5 0-3M12 19q2.2-3 0-6q-2.2-3 0-6q1.1-1.5 0-3M17 19q2.2-3 0-6q-2.2-3 0-6q1.1-1.5 0-3M3.5 21.5H20.5';
+  function sigle(e) {
+    const doc = e.ownerDocument, win = doc.defaultView;
+    const s = doc.createElement('span'); s.className = 'sigle-chaleur'; s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = 'position:absolute;left:var(--x,0);top:var(--y,0);' + (e.getAttribute('style') || '')
+      + ';z-index:0;opacity:1;pointer-events:none;line-height:0;';
+    const coul = e.dataset.couleur || '#3b3128';
+    s.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" style="position:absolute;left:-${MARGE}px;top:calc(100% + ${MARGE - 16}px);overflow:visible"`
+      + ` fill="none" stroke="${coul}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"><path d="${ONDES}"/></svg>`;
+    e.after(s);
+    // data-sigle-sous="sélecteur" : le sigle sort sous ce voisin (la couverture : sous l'emblème, centré, 2 px sous son bas)
+    const sous = e.dataset.sigleSous && e.parentElement && e.parentElement.querySelector(e.dataset.sigleSous);
+    if (sous) {
+      s.style.cssText = 'position:absolute;z-index:0;pointer-events:none;line-height:0;width:16px;height:0;';
+      const svg = s.firstElementChild; svg.style.left = '0'; svg.style.top = '0';
+      // (l'emblème est un SVG, sans offsetLeft : on mesure à l'écran, puis on retire l'échelle du carnet, lue sur l'encre)
+      const p = e.parentElement;
+      e.__placerSigle = () => {
+        const k = e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 0; if (!k) return;
+        const r = sous.getBoundingClientRect(), q = p.getBoundingClientRect();
+        s.style.left = ((r.left + r.width / 2 - q.left) / k - p.clientLeft - 8).toFixed(1) + 'px';
+        s.style.top = ((r.bottom - q.top) / k - p.clientTop + 2).toFixed(1) + 'px';
+      };
+      e.__placerSigle();
+      if (win.ResizeObserver) { const ro = new win.ResizeObserver(e.__placerSigle); ro.observe(sous); ro.observe(e); }
+      win.addEventListener('resize', e.__placerSigle);
+      return;
+    }
+    // la boîte prend la taille de l'encre (sans les transformations : la page, la caméra du téléphone, le zoom n'y changent rien)
+    e.__placerSigle = () => { if (e.offsetWidth || e.offsetHeight) { s.style.width = e.offsetWidth + 'px'; s.style.height = e.offsetHeight + 'px'; } };
+    e.__placerSigle();
+    if (win.ResizeObserver) new win.ResizeObserver(e.__placerSigle).observe(e);
+  }
+
   function preparer(zone) {
     const win = zone.ownerDocument.defaultView;
     zone.querySelectorAll('.encre:not([data-prete])').forEach(e => {
       e.dataset.prete = '1'; e.setAttribute('aria-hidden', 'true');
       const p = e.parentElement; if (p && win.getComputedStyle(p).position === 'static') p.style.position = 'relative';
+      if (!('sansSigle' in e.dataset)) sigle(e);
       if (e.dataset.texte) ecrire(e);
     });
   }

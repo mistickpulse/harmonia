@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Harmonia · La Transcendance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<script src="transcendance-donnees.js?v=75"></script>
+<style>
+/* Une page volante du carnet (V6), après « Progression » : la Transcendance (planche ChatGPT décalquée, tatouages cachés sous la poussière)
+   à gauche ; le Chant des Cieux selon les peuples, et le cristal annoté par Aelys (caché sous la poussière) à droite. */
+/* Une double page : la page de gauche (le schéma), puis celle de droite (le lore), chacune de la hauteur d'une page */
+.page-volante { break-inside: avoid; height: var(--page-h, auto); overflow: hidden; }
+/* Le schéma : tracé à l'encre, à main levée (mêmes réglages que « Qui tient Gravathor ») */
+.schema { display: block; width: 100%; margin: .2rem 0 0; break-inside: avoid; }
+.schema .trait { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.1; stroke-opacity: .85; }
+.schema .reprise { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .55; stroke-opacity: .4; }
+.schema .pointille { stroke-dasharray: 2.5 3.5; }
+.schema .hachure { fill: none; stroke: #3b3128; stroke-linecap: round; stroke-width: .6; stroke-opacity: .5; }
+.schema text { fill: #33291f; font-family: "IM Fell English", serif; font-size: 11px; }
+.schema .titre { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .02em; }
+.schema .sous { font-style: italic; fill: #5b4d3d; }
+.schema .lien { font-style: italic; font-size: 10.5px; fill: #5b4d3d; }
+.schema .vu { fill: #8a1c1c; }
+.schema .note { font-family: "Caveat", cursive; font-size: 15px; fill: #24425a; }
+.schema .plein { fill: #3b3128; fill-opacity: .8; stroke: none; }
+.schema .enigme { font-family: "IM Fell English", serif; font-size: 34px; fill: #3b3128; }
+/* La page de lore, en face : écriture du carnet */
+.lore h2 { margin: .2rem 0 .5rem; font-size: 1.9rem; }
+.lore p { margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.22; }
+.lore b { font-weight: 700; }
+.lore .note { font-family: "Caveat", cursive; color: #24425a; font-size: 1.25rem; margin-top: .8rem; }
+.lore .filet { display: block; width: 60%; margin: .3rem auto .6rem; height: 8px; }
+.lore .peuple { margin: 0 0 .2rem; font-size: .94rem; line-height: 1.18; }
+/* Le cristal, et ce qu'en dit Aelys, de sa main (visible, pas à l'encre cachée) */
+.cristal-cache { margin-top: .5rem; }
+.cristal-aelys { display: flex; gap: .5rem; align-items: flex-start; margin-top: .4rem; }
+.cristal-aelys .cristal { flex: 0 0 64px; width: 64px; height: auto; margin-top: .1rem; }
+.cristal-aelys .fin { stroke-width: .7; }
+.main-aelys { margin: 0; font-family: "Caveat", cursive; color: #24425a; font-size: 1.02rem; line-height: 1.02; rotate: -1.2deg; }
+.schema .decalque { fill: #3b3128; fill-opacity: .85; stroke: none; }
+.planche-tatouee { position: relative; }
+.planche-tatouee .tatouages-caches { position: absolute; left: 0; top: 0; width: 100%; margin: 0; }
+.schema .tatouage { fill: none; stroke: #2c5f80; stroke-linecap: round; stroke-width: 1.5; stroke-opacity: .95; filter: drop-shadow(0 0 1.6px rgba(90,160,210,.75)); }
+.lore .peuple b { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-volante">
+    <h1>La Transcendance</h1>
+    <div class="planche-tatouee">
+    <svg class="schema" id="schema" viewBox="0 0 340 548" role="img" aria-label="Le tatouage de Transcendance, palier par palier, sur un corps vu de dos"></svg>
+      <!-- Les tatouages, cachés sous la poussière ; source : Harmonia/Harmonia/PROPS/Schemas/tatouages-transcendance.svg -->
+      <div data-cache="tatouages"></div>
+    </div>
+  </div>
+  <div class="page-volante lore">
+    <span class="kicker">Chacun l’entend à sa façon</span>
+    <h2>Le Chant des Cieux, selon les peuples</h2>
+    <p class="peuple"><b>Les érudits</b> racontent qu’un homme sans nom l’a <i>volé</i> au Dieu Créateur. Volé, donc abîmé : il donne la Transcendance, et la folie.</p>
+    <p class="peuple"><b>Les humains</b> se partagent. Les uns y entendent un appel à l’unité, comme le roi Alcaris, dont la voix calmait les tempêtes ; les autres le craignent, et Valemir se souvient du Fléau.</p>
+    <p class="peuple"><b>Les nains</b> l’écoutent monter de la pierre : il guide les mineurs vers les filons. Certains y voient une menace pour la tradition.</p>
+    <p class="peuple"><b>Les Elfes Fey</b> y entendent la volonté de la terre ; un arbre ancien l’aurait bu, et donné des visions.</p>
+    <p class="peuple"><b>Les Elfes Sylphoriens</b> disent qu’il trouble leur lien avec la forêt, et refusent de toucher à ses artefacts.</p>
+    <p class="peuple"><b>Les Dragonborn</b> le reçoivent comme un appel des ancêtres dragons : un cadeau, que seuls les plus nobles savent ouvrir.</p>
+    <p class="peuple"><b>Les Tieflins</b> s’en méfient : une force qui corrompt. Certains y cherchent pourtant la clé de leur sang.</p>
+    <p class="peuple"><b>Les Halfelins</b> en rient : un héros l’aurait chanté pour chasser la nuit. Beaucoup y semblent presque sourds.</p>
+    <p class="peuple">Les uns le disent tombé du ciel, les autres monté de la pierre ; ancien comme le monde, ou arrivé d’hier.</p>
+    <!-- Le cristal et la note d’Aelys : cachés sous la poussière (poussiere.js) ; source : Harmonia/Harmonia/PROPS/Schemas/cristal-aelys.svg,
+         brouillée par encoder-schema.mjs -->
+    <div data-cache="cristal"></div>
+  </div>
+</main>
+<script>
+// Les deux schémas cachés (tatouages, cristal) viennent de transcendance-donnees.js
+document.querySelectorAll('[data-cache]').forEach(el => { el.outerHTML = window.HarmoniaTranscendance.caches[el.dataset.cache]; });
+// La Transcendance : la planche des cinq paliers, ses étiquettes (mêmes outils de tracé que « Qui tient Gravathor »)
+(function () {
+  const svg = document.getElementById('schema'), NS = 'http://www.w3.org/2000/svg';
+  let graine = 61; const alea = () => { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; };
+  const tremble = (a = 1.1) => (alea() - .5) * 2 * a;
+  const el = (nom, att, parent = svg) => { const e = document.createElementNS(NS, nom); for (const k in att) e.setAttribute(k, att[k]); parent.appendChild(e); return e; };
+  const r = v => Math.round(v * 10) / 10;
+  const segment = (x1, y1, x2, y2, a = 1.1) => {
+    const mx = (x1 + x2) / 2 + tremble(a), my = (y1 + y2) / 2 + tremble(a);
+    return `M${r(x1 + tremble(.5))} ${r(y1 + tremble(.5))} Q${r(mx)} ${r(my)} ${r(x2 + tremble(.5))} ${r(y2 + tremble(.5))}`;
+  };
+  const cadre = (x, y, w, h) => {
+    el('path', { d: [segment(x, y, x + w, y), segment(x + w, y, x + w, y + h), segment(x + w, y + h, x, y + h), segment(x, y + h, x, y)].join(' '), class: 'trait' });
+    el('path', { d: [segment(x - 1, y + 1, x + w + 2, y - 1, 1.6), segment(x + w + 1, y - 2, x + w - 1, y + h + 1, 1.6)].join(' '), class: 'reprise' });
+  };
+  const fleche = (x1, y1, x2, y2) => {
+    el('path', { d: segment(x1, y1, x2, y2, .8), class: 'trait' });
+    const ang = Math.atan2(y2 - y1, x2 - x1), l = 6;
+    const p = s => `${r(x2 - l * Math.cos(ang + s * .45))} ${r(y2 - l * Math.sin(ang + s * .45))}`;
+    el('path', { d: `M${p(1)} L${x2} ${y2} L${p(-1)}`, class: 'trait' });
+  };
+  const texte = (x, y, lignes, { pas = 12.5, ancre = 'start' } = {}) => lignes.forEach(([t, c], i) => {
+    const e = el('text', { x, y: y + i * pas, 'text-anchor': ancre, class: c || '' }); e.textContent = t;
+  });
+  const cercle = (x, y, ray, classe = 'trait') => {
+    const pts = []; for (let k = 0; k <= 14; k++) { const t = k / 14 * Math.PI * 2; pts.push(`${r(x + ray * Math.cos(t) * (1 + tremble(.05)))} ${r(y + ray * Math.sin(t) * (1 + tremble(.05)))}`); }
+    el('path', { d: 'M' + pts.join(' L'), class: classe });
+  };
+  // Le motif d'un palier : un cercle, et des rayons de plus en plus nombreux et longs
+  const motif = (x, y, n) => {
+    cercle(x, y, 3 + n);
+    if (n >= 2) cercle(x, y, 1.5 + n * .5, 'reprise');
+    const rayons = [0, 4, 6, 8, 10, 14][n], long = [0, 4, 6, 8, 9, 10][n];
+    for (let k = 0; k < rayons; k++) {
+      const t = k / rayons * Math.PI * 2 + n, r0 = 3 + n + 1.5, r1 = r0 + long * (k % 2 ? .6 : 1);
+      el('path', { d: segment(x + r0 * Math.cos(t), y + r0 * Math.sin(t), x + r1 * Math.cos(t), y + r1 * Math.sin(t), .3), class: 'trait' });
+    }
+    if (n >= 4) cercle(x, y, 3 + n + long + 3, 'trait pointille');
+  };
+
+  // ── La planche tatouée par ChatGPT (Harmonia/Harmonia/PROPS/Schemas/planche-transcendance-tatouee.png, 1024 × 1535) :
+  //    à gauche la main, l'avant-bras, le bras avec l'épaule ; à droite le personnage entier. Décalque à deux couleurs, choisi par Fabian
+  //    (réduction 2, gris + contraste, seuil 0,45 pour le trait sépia ; les pixels où le bleu dépasse le rouge de 30 forment
+  //    le calque des tatouages, caché sous la poussière).
+  const IMG = { l: 1024, h: 1535 }, K = 340 / IMG.l;                      // une seule échelle : l'image prend toute la largeur
+  const P = ([X, Y]) => [r(X * K), r(Y * K)];                              // pixel de l'image → unité de la page
+  {
+    const D = { l: 512, h: 767, encre: window.HarmoniaTranscendance.encre };
+    const g = el('g', { transform: 'scale(' + r(340 / D.l * 1000) / 1000 + ')' });
+    el('path', { d: D.encre, class: 'decalque' }, g);
+  }
+  // Les tatouages (le bleu du décalque) et les pointillés des jambes sont dans un calque à part, caché sous la poussière.
+  // Paliers (Fabian, 02/12/2026) : 4 · l'Ascendance = les jambes (en pointillés) ; 5 · l'Apothéose = tout le dos, la nuque, le visage
+  // (div .tatouages-caches posé exactement sur ce dessin : même vue 340 × 548, même échelle).
+
+  // Les étiquettes, dans les blancs de la planche (coordonnées en pixels de l'image)
+  const etiquette = (pt, n, nom, zones, ancre = 'start') => { const [x, y] = P(pt);
+    texte(x, y, [[n + ' · ' + nom, 'titre']].concat(zones.map(z => [z, 'sous'])), { pas: 12, ancre }); };
+  etiquette([300, 150], 1, 'le Germe', ['le dos de la main']);
+  etiquette([250, 470], 2, 'l’Éveil', ['la main,', 'l’avant-bras']);
+  etiquette([238, 990], 3, 'le Nexus', ['les épaules,', 'la nuque, le torse :', 'des deux côtés']);
+  etiquette([1016, 60], 5, 'l’Apothéose', ['tout le dos,', 'la nuque, le visage'], 'end');
+  texte(338, 526, [['4 · l’Ascendance', 'titre'], ['les jambes (pointillés)', 'sous']], { pas: 12, ancre: 'end' });
+  el('path', { d: segment(300, 516, 262, 478, .3), class: 'reprise' });   // vers les jambes
+  texte(4, 542, [['Certains, en montant, y perdent la raison.', 'note']]);
+})();
+</script>
+</body>
+</html>

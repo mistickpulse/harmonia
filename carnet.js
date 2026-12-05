@@ -17,7 +17,7 @@
   const html = document.documentElement;
   html.classList.add('dans-carnet');
   if (html.dataset.carnet) html.classList.add(html.dataset.carnet);
-  const VERSION = '62';   // la même pour carnet.css et les petits scripts du carnet (cache)
+  const VERSION = '75';   // la même pour carnet.css et les petits scripts du carnet (cache)
   const lien = document.createElement('link'); lien.rel = 'stylesheet'; lien.href = new URL('carnet.css', ICI).href + '?v=' + VERSION;
   document.head.appendChild(lien);
   const police = document.createElement('link'); police.rel = 'stylesheet';
@@ -60,7 +60,7 @@
   // Les scripts sont pris à côté de carnet.js ; une page d'essai peut demander d'autres sceaux (<html data-sceaux="…">)
   const BASE = new URL('.', ICI);
   const EFFETS = [html.dataset.sceaux ? new URL(html.dataset.sceaux, location.href).href : new URL('sceaux.js', BASE).href]
-    .concat(['sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'encre.js'].map(f => new URL(f, BASE).href));
+    .concat(['sceaux-lecteur.js', 'ornements.js', 'trace.js', 'traine.js', 'poussiere.js', 'encre.js'].map(f => new URL(f, BASE).href));
   const effetsCharges = Promise.all(EFFETS.map(f => new Promise(r => {
     const s = document.createElement('script'); s.src = f + '?v=' + VERSION; s.async = false;
     s.onload = r; s.onerror = () => { console.warn('Carnet : ' + f + ' introuvable'); r(); };
@@ -72,6 +72,7 @@
     const main = document.querySelector('main.page');
     if (window.HarmoniaOrnements) HarmoniaOrnements.ornerDocument(document);
     if (window.HarmoniaTraine) HarmoniaTraine.demarrer(document);
+    if (window.HarmoniaPoussiere) HarmoniaPoussiere.preparer(document);
     if (window.HarmoniaEncre) HarmoniaEncre.demarrer(document, main || document.body);
     voirEncre(encreDemandee());
     if (main && window.HarmoniaTrace && window.HarmoniaSceaux) {
