@@ -180,6 +180,8 @@
     };
     const tenir = () => {
       if (!fige) return;
+      // (une page qu'on quitte pendant le geste ne reçoit jamais le lever des doigts : sans nouvelle d'eux, on relâche)
+      if (performance.now() - fige.vu > 500) { fige = null; return; }
       if (fige.m && (fige.m.scrollTop !== fige.haut || fige.m.scrollLeft !== fige.gauche)) { fige.m.scrollTop = fige.haut; fige.m.scrollLeft = fige.gauche; }
       for (const [w, x, y] of fige.fenetres) if (w.scrollX !== x || w.scrollY !== y) w.scrollTo(x, y);
     };
@@ -188,7 +190,7 @@
     const deuxDoigts = e => {
       if (e.touches.length < 2) { doigts.clear(); fige = null; return; }
       if (e.cancelable) e.preventDefault();
-      else { if (!fige) figer(); tenir(); }
+      else { if (!fige) figer(); fige.vu = performance.now(); tenir(); }
       for (const t of e.touches) { const p = { x: t.clientX, y: t.clientY }; trajet(doigts.get(t.identifier), p, t.target); doigts.set(t.identifier, p); }
     };
     doc.addEventListener('pointermove', suivre, { capture: true, passive: true });

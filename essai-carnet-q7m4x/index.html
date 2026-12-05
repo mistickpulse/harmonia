@@ -454,15 +454,16 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
 </main>
 <script src="donnees.js"></script>
 <script src="seances.js"></script>
-<script src="sceaux.js?v=77"></script>
-<script src="sceaux-lecteur.js?v=77"></script>
-<script src="ornements.js?v=77"></script>
-<script src="trace.js?v=77"></script>
-<script src="traine.js?v=77"></script>
-<script src="encre.js?v=77"></script>
-<script src="reliure.js?v=77"></script>
-<script src="volantes.js?v=77"></script>
-<script src="calque-page.js?v=77"></script>
+<script src="sceaux.js?v=78"></script>
+<script src="sceaux-lecteur.js?v=78"></script>
+<script src="ornements.js?v=78"></script>
+<script src="trace.js?v=78"></script>
+<script src="traine.js?v=78"></script>
+<script src="encre.js?v=78"></script>
+<script src="reliure.js?v=78"></script>
+<script src="volantes.js?v=78"></script>
+<script src="calque-page.js?v=78"></script>
+<script src="feuilles-factices.js?v=78"></script>
 <script>
 (() => {
   const H = window.HARMONIA;
@@ -548,7 +549,7 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
 
   // La version des rubriques : la changer (avec celle de carnet.js) à chaque mise à jour du contenu, pour que les
   // navigateurs ne gardent pas une ancienne page en cache
-  const VERSION_RUBRIQUES = '77';
+  const VERSION_RUBRIQUES = '78';
   // Les marque-pages : « Sommaire », puis une rubrique par entrée de donnees.js
   const COULEURS = ['#7a2e2e', '#2e5a3a', '#24425a', '#8a5d1c', '#4a2c5a', '#1f5f66', '#6a4426', '#5e6b2a', '#8a1c3c', '#333033', '#9a5b12', '#3f7a4f'];
   // L'ordre de lecture : celui du sommaire, avec les pages volantes (sans onglet ni ligne au sommaire, volantes.js)
@@ -668,7 +669,10 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     const voulue = decodeURIComponent(location.hash.slice(1)).split('/')[0];
     const premiere = rubriques.some(d => d.page === voulue + '.html') ? voulue + '.html' : (lecture()[1] || '');
     if (premiere) charger(premiere);
-    enFile.push(...rubriques.map(d => d.page).filter(p => p !== premiere));
+    // (la file : les voisines de la page ouverte, puis les rubriques des onglets, qu'on ouvre d'un geste, puis le reste)
+    const L0 = lecture(), i0 = L0.indexOf(premiere), voisines = [L0[i0 - 1], L0[i0 + 1]].filter(Boolean);
+    const ordre = [...voisines, ...rubriques.filter(d => !d.sansOnglet).map(d => d.page), ...rubriques.map(d => d.page)];
+    enFile.push(...ordre.filter((p, k) => p !== premiere && ordre.indexOf(p) === k));
     const fond = () => auRepos(pomper);
     if (document.readyState === 'complete') fond(); else addEventListener('load', fond, { once: true });
     // Les handouts glissés dans le carnet (handouts.js est lourd, et ses codes coûtent du calcul) : une fois au repos
@@ -920,42 +924,10 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     return liste;
   }
   // Les feuilles d'un saut (un onglet, le sommaire, un numéro de page) : du papier, jamais une copie des vraies pages.
-  // Elles portent un faux contenu, léger et générique (des lignes griffonnées, pas du texte ; un croquis ; une tache ;
-  // une marge), dessiné une fois en SVG et réutilisé : à la vitesse d'un tour, on croit feuilleter un carnet rempli.
-  // Leur nombre suit le saut (1 feuille pour 1 double page, jusqu'à 5), et une liasse plus épaisse passe pour les longs
-  // sauts. Seul le tour d'une page à la fois (préparé à l'avance, voir preparerTours) montre les vraies pages.
-  let motifs = null;
-  function motifsDesFeuilles() {
-    if (motifs) return motifs;
-    let g = 11; const alea = () => { g = (g * 16807) % 2147483647; return (g - 1) / 2147483646; };
-    const r1 = v => Math.round(v * 10) / 10;
-    // une ligne d'écriture : des « mots » ondulés, séparés de blancs (rien de lisible)
-    const ligne = (x0, x1, y, h) => { let d = '', x = x0;
-      while (x < x1 - 8) { const l = Math.min(x1 - x, 14 + alea() * 46); d += `M${r1(x)} ${r1(y)}`;
-        for (let t = 4; t <= l; t += 4) d += ` Q${r1(x + t - 2)} ${r1(y - h * (alea() * .9 + .2))} ${r1(x + t)} ${r1(y + (alea() - .5) * 1.2)}`;
-        x += l + 5 + alea() * 6; }
-      return d; };
-    const bloc = (x0, x1, y0, n, pas, h) => { let d = ''; for (let k = 0; k < n; k++) d += ligne(x0 + (k === 0 ? 14 : 0), k === n - 1 ? x0 + (x1 - x0) * (.35 + alea() * .5) : x1 - alea() * 22, y0 + k * pas, h); return d; };
-    const encre = '#3b3128', bleue = '#24425a';
-    const svg = corps => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 786' preserveAspectRatio='none'>${corps}</svg>`) + '")';
-    const trait = (d, c = encre, w = 1.1, o = .5) => `<path d='${d}' fill='none' stroke='${c}' stroke-width='${w}' stroke-opacity='${o}' stroke-linecap='round'/>`;
-    motifs = [
-      // 1. une page d'écriture serrée, un titre griffonné plus gras
-      svg(trait(ligne(46, 250, 78, 4), encre, 2, .55) + trait(bloc(46, 400, 128, 13, 25, 2.6)) + trait(bloc(46, 400, 470, 9, 25, 2.6))),
-      // 2. de l'écriture, puis un petit croquis à la plume (une montagne, une porte, des hachures)
-      svg(trait(bloc(46, 400, 70, 9, 25, 2.6)) + trait('M80 560 C120 520 150 470 180 430 C205 465 235 520 290 560 M108 560 H262 M170 560 V530 Q180 518 190 530 V560', encre, 1.3, .5)
-        + trait('M120 545 l10 -14 M140 545 l10 -14 M220 545 l10 -14 M240 545 l10 -14', encre, .8, .4) + trait(bloc(46, 400, 620, 4, 25, 2.6))),
-      // 3. une liste avec des puces, une note en marge à l'encre bleue, une tache d'encre
-      svg(trait('M60 60 V740', '#8a1c1c', .8, .25) + [0, 1, 2, 3, 4, 5, 6].map(k => `<circle cx='76' cy='${118 + k * 62}' r='2.4' fill='${encre}' fill-opacity='.45'/>`).join('')
-        + trait([0, 1, 2, 3, 4, 5, 6].map(k => ligne(88, 360 + alea() * 40, 120 + k * 62, 2.6) + ligne(88, 300, 145 + k * 62, 2.4)).join(' '))
-        + trait(ligne(250, 395, 640, 3.4) + ligne(250, 380, 664, 3.4), bleue, 1.3, .55)
-        + `<path d='M330 700 q12 -14 26 -2 q16 10 4 24 q-10 14 -24 6 q-18 -8 -6 -28z' fill='${encre}' fill-opacity='.28'/>`),
-      // 4. deux blocs, un schéma de cases reliées, quelques ratures
-      svg(trait(bloc(46, 400, 70, 6, 25, 2.6)) + trait('M80 300 h90 v50 h-90 z M250 300 h100 v50 h-100 z M165 420 h110 v50 h-110 z M170 325 h80 M125 350 L195 420 M300 350 L245 420', encre, 1.1, .45)
-        + trait(bloc(46, 400, 530, 7, 25, 2.6)) + trait('M120 545 L210 538 M260 620 L330 612', encre, 1.4, .45))
-    ];
-    return motifs;
-  }
+  // Elles portent un faux contenu, léger et générique (feuilles-factices.js : des pages griffonnées, sans aucun texte,
+  // dessinées une fois et gardées) : à la vitesse d'un tour, on croit feuilleter un carnet rempli. Leur nombre suit le
+  // saut (1 feuille pour 1 double page, jusqu'à 5), et une liasse plus épaisse passe pour les longs sauts. Seul le tour
+  // d'une page à la fois (préparé à l'avance, voir preparerTours) montre les vraies pages.
   // Le plan d'un saut de P doubles pages : l'épaisseur de chaque feuille qui tourne (0 : une feuille ; plus : une liasse)
   function planDuSaut(P) {
     if (P <= 1) return [0];
@@ -967,17 +939,18 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
   // La tranche d'une liasse : des feuilles empilées sur son bord libre (l'ombre de la page en plus)
   const tranche = (e, signe) => { const l = []; for (let k = 1; k <= e; k++) l.push(`${signe * k}px ${(k * .25).toFixed(2)}px 0 ${k % 2 ? '#e2d2ae' : '#c4ad80'}`); return l.join(', '); };
   function feuillesDeSaut(P, sens) {
-    const plan = planDuSaut(P), liste = feuillets(plan.length), m = motifsDesFeuilles();
+    const plan = planDuSaut(P), liste = feuillets(plan.length), F = window.HarmoniaFeuillesFactices;
     liste.forEach((f, i) => {
       for (const [face, k] of [[f.querySelector('.recto'), 2 * i], [f.querySelector('.verso'), 2 * i + 1]]) {
         face.className = face.classList.contains('recto') ? 'recto' : 'verso'; face.innerHTML = '';
-        const d = document.createElement('div'); d.className = 'motif'; d.style.backgroundImage = m[(k + (sens === 'g' ? 0 : 1)) % m.length]; face.appendChild(d);
+        const d = document.createElement('div'); d.className = 'motif'; if (F) d.style.backgroundImage = `url("${F.motif(k % F.NOMBRE)}")`; face.appendChild(d);
         face.style.boxShadow = plan[i] ? (face.classList.contains('recto') ? 'inset 42px 0 46px -30px rgba(70,40,12,.6), ' + tranche(plan[i], 1) : 'inset -42px 0 46px -30px rgba(70,40,12,.6), ' + tranche(plan[i], -1)) : '';
       }
     });
     return liste;
   }
-  async function animer(liste, sens, avant, pendant, deja) {
+  // (finir : appelé juste avant de retirer les feuilles, dans la même image : la page d'arrivée est déjà là dessous)
+  async function animer(liste, sens, avant, pendant, deja, finir) {
     // 1. Les feuilles se posent à leur place de départ (elles couvrent l'ancienne page) ;
     // 2. seulement alors on prépare le dessous (avant) ; 3. on laisse dessiner, puis le mouvement part.
     // (deja : une feuille préparée à l'avance, déjà posée et dessinée : tout se fait dans la même image, sans attente)
@@ -1006,6 +979,7 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     // (téléphone : la caméra accompagne la feuille, en même temps, même durée, même courbe que .feuillet)
     if (pendant) pendant((liste.length - 1) * ecart + duree);
     await attendre((liste.length - 1) * ecart + duree + 30);
+    if (finir) finir();
     liste.forEach(f => { if (f !== feuillet) f.remove(); });
     feuillet.className = 'feuillet'; feuillet.style.zIndex = ''; feuillet.style.animationDelay = '';
     feuillet.querySelector('.recto').innerHTML = ''; feuillet.querySelector('.verso').innerHTML = '';
@@ -1025,6 +999,8 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     const rang = p => p ? rubriques.findIndex(d => d.page === p) : -1;
     const sens = rang(page) > rang(ancienne) ? 'g' : 'd';     // en avant : la page tourne vers la gauche
     $('onglets').querySelectorAll('.onglet').forEach(a => a.classList.toggle('actif', a.dataset.page === page));
+    // Téléphone : si le carnet avait défilé (vers la prière, en bas), le livre revient en haut de l'écran pour le saut
+    if (etroit.matches && scrollY > 0) scrollTo({ top: 0, behavior: lente ? 'auto' : 'smooth' });
 
     // 1. La nouvelle rubrique se charge et s'écrit, cachée
     if (page && !estPret(page)) { $('chargement').hidden = false; await charger(page); $('chargement').hidden = true; }
@@ -1048,13 +1024,6 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     // Téléphone : la caméra est là où la feuille part (en avant : la page de droite ; en arrière : la page de gauche),
     // puis la suit pendant qu'elle tourne, jusqu'à la page d'arrivée (la première page ; en reculant, la dernière
     // page de la rubrique précédente, ou le sommaire)
-    let pendant = null;
-    if (etroit.matches) {
-      const depart = sens === 'g' ? 1 : 0, arrivee = vise ? vise.cote : !page || (parLaFin && cadre && etatRubrique(cadre)) ? 1 : 0;
-      if (cam !== depart) await camTo(depart, 450);
-      if (arrivee !== depart) pendant = d => camTo(arrivee, d);
-    }
-
     // 2. Les feuilles qui tournent. La rubrique voisine, page par page : la feuille est déjà prête, avec les vraies pages
     //    (voir preparerTours). Sinon (un saut, une ancre, une page visée) : des feuilles au faux contenu, leur nombre selon
     //    le nombre de doubles pages sautées (celles des rubriques traversées, plus une).
@@ -1064,6 +1033,17 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
     let P = 1; for (let k = Math.min(a, b) + 1; k < Math.max(a, b); k++) P += doubles(rubriques[k - 1].page);
     const liste = tour ? [tour.f] : feuillesDeSaut(P, sens);
 
+    // Téléphone : pour un tour de page, la caméra est là où la feuille part (en avant : la page de droite ; en arrière :
+    // la page de gauche), puis la suit pendant qu'elle tourne, jusqu'à la page d'arrivée. Pour un saut, la caméra ne
+    // bouge pas avant : les feuilles partent tout de suite (elles entrent dans le champ en tournant), et la caméra
+    // rejoint la page d'arrivée pendant qu'elles tournent.
+    let pendant = null;
+    if (etroit.matches) {
+      const depart = sens === 'g' ? 1 : 0, arrivee = vise ? vise.cote : !page || (parLaFin && cadre && etatRubrique(cadre)) ? 1 : 0;
+      if (tour && cam !== depart) await camTo(depart, 450);
+      if (arrivee !== cam) pendant = d => camTo(arrivee, d);
+    }
+
     // 3. Les feuilles tournent, en enfilade. Une fois posées, le dessous se prépare :
     // la nouvelle page du côté qui se découvre, l'ancienne de l'autre.
     const coteNouveau = sens === 'g' ? 'droite' : 'gauche', coteAncien = sens === 'g' ? 'gauche' : 'droite';
@@ -1072,9 +1052,8 @@ body.calque-pose .camera-nav .folio-c:not(:disabled) { pointer-events: auto; cur
       if (ancienCadre) ancienCadre.style.clipPath = moitieDe(ancienCadre, coteAncien);
       vue.style.clipPath = cadre && ancienCadre ? '' : moitie(cadre ? coteNouveau : coteAncien);
       vue.classList.add('ouverte');
-    }, pendant, !!tour);
-    fin();
-    preparerTours();
+    }, pendant, !!tour, fin);
+    preparerTours(tour ? 120 : 900);   // (après un saut : la page d'arrivée s'affiche d'abord, en paix)
   }
   // Les tours de page préparés à l'avance. Pour la double page affichée, la suivante ET la précédente sont prêtes à
   // tourner : une feuille déjà remplie (recto et verso) et posée à sa place de départ, invisible, et, pour un tour dans
