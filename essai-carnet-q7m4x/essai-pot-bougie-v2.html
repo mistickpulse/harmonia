@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Essai v2 · Le sachet de poudre et la bougie gravée</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Essai v2 (avant tout changement du carnet) : les deux objets font partie du décor du carnet, sans place en plus.
+   - La poudre est un SIGNET : un petit sachet de tissu glissé parmi les marque-pages du bord droit, sans libellé.
+     Le toucher charge le doigt de poudre (1 500 px de trajet) ; la poudre déposée reste jusqu'au changement de page.
+   - La bougie est une ESTAMPILLE gravée dans le cuir, au coin bas droit du livre (sous le pouce droit, au téléphone).
+     On garde le doigt dessus 1,5 s (un anneau discret se remplit pendant l'appui) : le doigt est chaud 6 s.
+   Doigt chargé : un doigt frotte, la page ne défile pas ; la charge épuisée, le défilement revient. Toucher de nouveau
+   le sachet ou l'estampille range la charge. Une lueur sur l'objet, et un petit arc près du doigt, montrent ce qui reste. */
+:root { --encre: #3b3128; --papier: #efe3c6; --papier-clair: #f6edd6; --papier-sombre: #d9c59c; --cuir: #5a3119; --cuir-sombre: #2f170b; --barre: 52px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #2c2016 0%, #120d09 60%, #070506 100%), #070506; color: var(--encre);
+  font-family: "IM Fell English", Georgia, serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+/* Le livre : sa couverture de cuir autour des pages ; les marque-pages sur sa tranche droite */
+.livre { position: absolute; left: 50%; top: 18px; bottom: calc(var(--barre) + 6px); width: min(900px, calc(100vw - 190px)); translate: -50% 0;
+  border-radius: 6px 10px 10px 6px; padding: 9px; background: radial-gradient(ellipse at 50% 50%, #6b3b1e, var(--cuir) 55%, var(--cuir-sombre) 100%);
+  box-shadow: 0 30px 60px rgba(0,0,0,.7), inset 0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 6px rgba(214,164,74,.14); }
+/* Les pages : on y lit, et (doigt vide) on y fait défiler au doigt */
+.feuilles { height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; align-items: flex-start; background: var(--papier); border-radius: 2px; }
+html.charge .feuilles { touch-action: none; }
+.page { position: relative; flex: 1 1 0; min-height: 900px; padding: 30px 30px 60px; background: radial-gradient(ellipse at 50% 45%, var(--papier-clair) 30%, var(--papier) 62%, var(--papier-sombre) 115%); line-height: 1.5; font-size: 16px; }
+.page + .page { box-shadow: inset 30px 0 36px -26px rgba(70,40,12,.6); }
+.page h2 { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 1.45rem; margin: 0 0 .6rem; }
+.page p { margin: 0 0 .8rem; }
+.note { font-family: "Caveat", cursive; color: #24425a; font-size: 1.2rem; }
+.encre { position: absolute; left: 36px; top: 520px; font-family: "Caveat", cursive; font-size: 1.45rem; color: #24425a; opacity: var(--vu, 0); line-height: 1.1; }
+.toile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Les marque-pages, sur la tranche droite (ordinateur : leur nom à l'horizontale ; téléphone : à la verticale) */
+.onglets { position: absolute; left: 100%; top: 3%; bottom: 3%; display: flex; flex-direction: column; gap: 3px; width: 150px; z-index: 5; }
+.onglet { flex: 1 1 0; min-height: 0; display: flex; align-items: center; padding: 0 .55rem; border: 0; border-left: 4px solid var(--c); border-radius: 0 5px 5px 0; cursor: pointer;
+  background: linear-gradient(90deg, #e9dbb8, #f3e9d3); color: #3b2a1a; font: 1rem/1 "Caveat", cursive; text-align: left; box-shadow: 2px 2px 5px rgba(0,0,0,.45); touch-action: manipulation; transition: translate .2s ease, box-shadow .3s; }
+.onglet:active { translate: 3px 0; }
+/* Le sachet de poudre : un marque-page de toile, noué d'un cordon, saupoudré d'or — sans nom */
+.onglet.sachet { position: relative; background: repeating-linear-gradient(45deg, rgba(120,80,40,.10) 0 2px, transparent 2px 5px), linear-gradient(90deg, #d8c79e, #ecdcb4); }
+.onglet.sachet svg { width: 86px; height: 35px; flex: none; }
+.onglet.sachet.actif { translate: 6px 0; box-shadow: 2px 2px 5px rgba(0,0,0,.45), 0 0 14px rgba(255,214,130,calc(.25 + var(--reste, 1) * .6)); }
+
+/* La bougie gravée : une estampille dans le cuir, au coin bas droit du livre */
+.estampille { position: absolute; right: -14px; bottom: -14px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; z-index: 6; cursor: pointer; touch-action: none;
+  background: radial-gradient(circle at 40% 35%, #6e3f20, #3a1d0c 75%); box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 0 0 1.5px rgba(214,164,74,.35); }
+.estampille svg { width: 30px; height: 30px; overflow: visible; }
+.estampille .anneau { position: absolute; inset: -3px; width: auto; height: auto; pointer-events: none; }
+.estampille .anneau circle { fill: none; stroke: rgba(255,200,110,.85); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); opacity: 0; transition: opacity .2s; }
+.estampille.prise .anneau circle { opacity: 1; }
+.estampille.actif { box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 0 0 1.5px rgba(214,164,74,.5), 0 0 calc(6px + var(--reste, 1) * 16px) rgba(255,170,80,calc(.2 + var(--reste, 1) * .6)); }
+.estampille.actif .flamme, .estampille.prise .flamme { fill: rgba(255,207,106,.9); }
+
+/* La barre du bas du carnet (elle existe déjà) : tourner la page */
+.camera-nav { position: fixed; left: 0; right: 0; bottom: 0; height: var(--barre); display: flex; justify-content: center; align-items: center; gap: 1.4rem;
+  background: linear-gradient(rgba(7,5,6,0), rgba(7,5,6,.88) 55%); }
+.camera-nav button { border: 0; background: none; font: 1.25rem "Caveat", cursive; color: #e3cf9f; cursor: pointer; }
+.camera-nav span { font: 1.05rem "Caveat", cursive; color: #b89b66; }
+
+/* Près du doigt : un petit arc de ce qui reste (poudre ou chaleur), et la lueur du doigt chaud */
+.reste { position: fixed; left: 0; top: 0; width: 30px; height: 30px; margin: -46px 0 0 14px; pointer-events: none; z-index: 30; opacity: 0; transition: opacity .25s; }
+.reste.la { opacity: .9; }
+.lueur { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; pointer-events: none; z-index: 29; opacity: 0;
+  background: radial-gradient(circle, rgba(255,200,110,.45), rgba(255,160,80,.15) 45%, transparent 70%); }
+.mesure { position: fixed; left: 6px; top: 2px; z-index: 40; font: 11px/1.3 sans-serif; color: #8d7a5a; }
+
+@media (max-width: 760px) {
+  /* téléphone : une page à la fois (les deux pages l'une sous l'autre ici), les marque-pages à la verticale sur la tranche */
+  .livre { left: 6px; right: 40px; width: auto; translate: none; top: 20px; }
+  .feuilles { flex-direction: column; align-items: stretch; }
+  .page { flex: none; padding: 26px 22px 60px; }
+  .page + .page { box-shadow: inset 0 30px 30px -26px rgba(70,40,12,.4); }
+  .onglets { width: 32px; }
+  .onglet { writing-mode: vertical-rl; justify-content: center; padding: .3rem 0; font-size: .82rem; }
+  .onglet.sachet svg { width: 54px; height: 22px; rotate: 90deg; }   /* (le sachet couché le long du marque-page vertical) */
+  .estampille { right: -10px; bottom: -12px; }
+}
+</style>
+</head>
+<body>
+<div class="mesure" id="mesure"></div>
+<div class="livre" id="livre">
+  <div class="feuilles" id="feuilles">
+    <section class="page">
+      <h2>Page d'essai</h2>
+      <p>Parmi les marque-pages, sur la tranche du carnet, l'un n'est pas comme les autres : un petit <em>sachet de poudre</em>. Le toucher charge le doigt de poudre ; en glissant sur la page, elle se dépose et reste, jusqu'à ce qu'on tourne la page.</p>
+      <p>Au coin du carnet, une <em>bougie</em> est gravée dans le cuir. Y garder le doigt le chauffe ; chaud, il révèle l'encre cachée sous lui, puis sa chaleur baisse.</p>
+      <p>Doigt vide : un doigt fait défiler la page. Doigt chargé : il frotte, et la page ne bouge pas. Toucher de nouveau le sachet ou la bougie range tout.</p>
+      <p class="note">(Sur ordinateur : cliquer le sachet, ou garder le clic sur la bougie, puis frotter bouton enfoncé.)</p>
+      <p>Plus bas dort une encre qui ne se lit qu'à chaud, et une phrase sous la poussière.</p>
+      <span class="encre" data-chaleur>Le doigt chaud lit l'encre cachée.</span>
+      <p style="margin-top: 260px">Encore un peu de texte, pour qu'on ait de quoi faire défiler.</p>
+    </section>
+    <section class="page">
+      <h2>Seconde page</h2>
+      <p>Ici, un petit schéma attend sous la poussière, au milieu de la page.</p>
+      <p style="margin-top: 420px">Le texte continue, pour le défilement. Le texte continue, pour le défilement.</p>
+    </section>
+  </div>
+  <nav class="onglets" aria-label="Marque-pages">
+    <button type="button" class="onglet" style="--c:#7a2e2e">Dernière</button>
+    <button type="button" class="onglet" style="--c:#2e5a3a">Fil</button>
+    <button type="button" class="onglet" style="--c:#24425a">Calendrier</button>
+    <button type="button" class="onglet" style="--c:#8a5d1c">Prochaine</button>
+    <button type="button" class="onglet sachet" id="sachet" style="--c:#9a7a3c" aria-label="Un sachet de poudre">
+      <svg viewBox="0 0 54 22" aria-hidden="true" fill="none" stroke="#7a5a2c" stroke-width="1.1" stroke-linecap="round">
+        <!-- un sachet de toile noué d'un cordon ; quelques grains d'or -->
+        <path d="M6 11 Q10 4 20 5 L40 5 Q48 6 48 11 Q48 16 40 17 L20 17 Q10 18 6 11 Z" fill="rgba(200,170,110,.35)"/>
+        <path d="M18 4.5 Q16 11 18 17.5 M20.5 4 Q22 11 20.5 18" stroke-width=".9"/>
+        <path d="M17 6 q-4 -3 -7 -1 M17 16 q-4 3 -7 1" stroke-width=".8"/>
+        <g fill="#c99a3c" stroke="none"><circle cx="30" cy="9" r=".8"/><circle cx="36" cy="13" r=".7"/><circle cx="42" cy="9.5" r=".6"/><circle cx="27" cy="14" r=".6"/></g>
+      </svg>
+    </button>
+    <button type="button" class="onglet" style="--c:#4a2c5a">Monde</button>
+    <button type="button" class="onglet" style="--c:#1f5f66">Histoire</button>
+    <button type="button" class="onglet" style="--c:#6a4426">Finances</button>
+    <button type="button" class="onglet" style="--c:#333033">Prière</button>
+  </nav>
+  <div class="estampille" id="bougie" role="button" aria-label="Une bougie gravée dans le cuir">
+    <svg class="anneau" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23.5" pathLength="100" transform="rotate(-90 26 26)"/></svg>
+    <svg viewBox="0 0 30 30" fill="none" stroke="#d6a44a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- la bougie, gravée au trait d'or dans le cuir -->
+      <path d="M8 26 Q15 28 22 26"/><path d="M11 26 V13 H19 V26"/><path d="M15 13 V10.5"/>
+      <path class="flamme" d="M15 10.5 C12 8 13.5 5 15 2.5 C16.5 5 18 8 15 10.5 Z"/>
+    </svg>
+  </div>
+</div>
+<nav class="camera-nav"><button type="button">‹ page précédente</button><span id="folio">page 1</span><button type="button" id="suite">page suivante ›</button></nav>
+<svg class="reste" id="reste" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/><circle id="resteArc" cx="15" cy="15" r="11" fill="none" stroke="#d6a44a" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 15 15)"/></svg>
+<div class="lueur" id="lueur" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const html = document.documentElement;
+  const CHAUFFE_MS = 1500, CHALEUR_MS = 6000, POUDRE_PX = 1500, RAYON_POUDRE = 13, RAYON_CHALEUR = 46;
+  let charge = null;
+
+  // ── Sous la poussière : une phrase (page 1), un schéma (page 2), dessinés une fois hors de la page ──
+  const pages = [...document.querySelectorAll('.page')].map(el => ({ el }));
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  function preparer(p, k) {
+    const w = p.el.clientWidth, h = p.el.clientHeight;
+    for (const nom of ['masque', 'dessous']) p[nom] = document.createElement('canvas');
+    for (const nom of ['poudre', 'revele']) { p[nom] = document.createElement('canvas'); p[nom].className = 'toile'; p.el.appendChild(p[nom]); }
+    for (const c of [p.masque, p.dessous, p.poudre, p.revele]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const d = p.dessous.getContext('2d'); d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    d.strokeStyle = '#3b3128'; d.fillStyle = '#3b3128'; d.lineWidth = 1.2; d.lineCap = 'round';
+    if (k === 0) { d.font = 'italic 19px "IM Fell English", serif'; d.fillText('La poudre découvre ce qui dort', 34, 650); d.fillText('sous la page.', 34, 676); }
+    else {
+      const cx = w / 2, cy = 300;
+      for (const [x, y, t] of [[cx - 80, cy - 40, 'A'], [cx + 80, cy - 40, 'B'], [cx, cy + 60, 'C']]) { d.beginPath(); d.arc(x, y, 24, 0, 6.283); d.stroke(); d.font = '18px "IM Fell English SC", serif'; d.fillText(t, x - 6, y + 6); }
+      d.beginPath(); d.moveTo(cx - 56, cy - 40); d.lineTo(cx + 56, cy - 40); d.moveTo(cx - 66, cy - 22); d.lineTo(cx - 16, cy + 44); d.moveTo(cx + 66, cy - 22); d.lineTo(cx + 16, cy + 44); d.stroke();
+      d.font = 'italic 15px "IM Fell English", serif'; d.fillText('schéma d’essai', cx - 48, cy + 112);
+    }
+  }
+  const aPeindre = new Set(); let prevu = false;
+  const peindre = () => {
+    prevu = false;
+    for (const p of aPeindre) for (const [toile, fond] of [[p.poudre, null], [p.revele, p.dessous]]) {
+      const c = toile.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, toile.width, toile.height);
+      c.drawImage(p.masque, 0, 0); c.globalCompositeOperation = 'source-in';
+      if (fond) c.drawImage(fond, 0, 0); else { c.fillStyle = 'rgba(196,160,92,.42)'; c.fillRect(0, 0, toile.width, toile.height); }
+      c.globalCompositeOperation = 'source-over';
+    }
+    aPeindre.clear();
+  };
+  const plusTard = p => { aPeindre.add(p); if (!prevu) { prevu = true; requestAnimationFrame(peindre); } };
+  function deposer(p, x, y) {
+    const c = p.masque.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = RAYON_POUDRE * (.75 + Math.random() * .5);
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.6, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x + (Math.random() - .5) * 4, y + (Math.random() - .5) * 4, r, 0, 6.283); c.fill();
+    plusTard(p);
+  }
+
+  // ── La charge du doigt : une lueur sur l'objet, et un petit arc près du doigt ──
+  const lueur = $('lueur'), reste = $('reste'), arc = $('resteArc'), sachet = $('sachet'), bougie = $('bougie');
+  const fraction = () => !charge ? 0 : charge.genre === 'poudre' ? charge.reste / POUDRE_PX : charge.reste;
+  const montrer = () => {
+    const f = Math.max(0, fraction());
+    arc.setAttribute('stroke-dashoffset', (100 - f * 100).toFixed(1));
+    arc.setAttribute('stroke', charge && charge.genre === 'chaleur' ? '#ff9a3c' : '#d6a44a');
+    sachet.style.setProperty('--reste', f.toFixed(2)); bougie.style.setProperty('--reste', f.toFixed(2));
+  };
+  function charger(genre) {
+    charge = genre === 'chaleur' ? { genre, reste: 1 } : { genre, reste: POUDRE_PX };
+    html.classList.add('charge');
+    sachet.classList.toggle('actif', genre === 'poudre'); bougie.classList.toggle('actif', genre === 'chaleur');
+    if (navigator.vibrate) navigator.vibrate(15);
+    montrer(); if (genre === 'chaleur') refroidir();
+  }
+  function decharger() {
+    charge = null; html.classList.remove('charge'); sachet.classList.remove('actif'); bougie.classList.remove('actif');
+    lueur.style.opacity = 0; reste.classList.remove('la'); eteindreEncres(); montrer();
+  }
+  function refroidir() {
+    if (!charge || charge.genre !== 'chaleur') return;
+    const t = performance.now(), dt = t - (charge.vu || t); charge.vu = t;
+    charge.reste -= dt / CHALEUR_MS;
+    if (charge.reste <= 0) { decharger(); return; }
+    montrer(); requestAnimationFrame(refroidir);
+  }
+
+  // ── Le sachet : un appui charge le doigt (il n'ouvre aucune rubrique) ; un autre appui le range ──
+  sachet.addEventListener('pointerdown', e => { e.preventDefault(); if (charge && charge.genre === 'poudre') decharger(); else charger('poudre'); });
+  sachet.addEventListener('click', e => e.preventDefault());
+  // (les autres marque-pages ouvriraient leur rubrique : rien dans l'essai)
+  // ── La bougie gravée : garder le doigt dessus 1,5 s ; un appui bref, quand le doigt est chaud, le range ──
+  let enChauffe = null;
+  bougie.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (charge && charge.genre === 'chaleur') { decharger(); return; }
+    const t0 = performance.now(); bougie.classList.add('prise');
+    try { bougie.setPointerCapture(e.pointerId); } catch (err) {}
+    const tic = () => {
+      if (!enChauffe) return;
+      const p = Math.min(1, (performance.now() - t0) / CHAUFFE_MS);
+      bougie.style.setProperty('--p', p.toFixed(3));
+      if (p >= 1) { enChauffe = null; bougie.classList.remove('prise'); bougie.style.setProperty('--p', 0); charger('chaleur'); return; }
+      enChauffe = requestAnimationFrame(tic);
+    };
+    enChauffe = requestAnimationFrame(tic);
+  });
+  const lacher = () => { if (enChauffe) { cancelAnimationFrame(enChauffe); enChauffe = null; bougie.classList.remove('prise'); bougie.style.setProperty('--p', 0); } };
+  bougie.addEventListener('pointerup', lacher); bougie.addEventListener('pointercancel', lacher);
+
+  // ── Frotter : un doigt chargé (ou la souris, bouton enfoncé) sur une page ──
+  const encres = [...document.querySelectorAll('[data-chaleur]')];
+  function chaufferEncres(x, y) {
+    const i = charge ? charge.reste : 0;
+    for (const e of encres) {
+      const b = e.getBoundingClientRect();
+      const m = `radial-gradient(circle ${RAYON_CHALEUR}px at ${(x - b.left).toFixed(1)}px ${(y - b.top).toFixed(1)}px, #000 55%, transparent 100%)`;
+      e.style.webkitMaskImage = m; e.style.maskImage = m; e.style.transition = 'opacity .12s linear'; e.style.setProperty('--vu', Math.min(1, i * 1.3).toFixed(2));
+    }
+  }
+  function eteindreEncres() { for (const e of encres) { e.style.transition = 'opacity .45s linear'; e.style.setProperty('--vu', '0'); } }
+  let dernier = null;
+  const pageSous = (x, y) => pages.find(p => { const b = p.el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  function frotter(x, y) {
+    const p = pageSous(x, y);
+    if (!p || !charge) { dernier = null; return; }
+    reste.style.transform = `translate(${x}px, ${y}px)`; reste.classList.add('la');
+    if (charge.genre === 'chaleur') {
+      lueur.style.transform = `translate(${x}px, ${y}px)`; lueur.style.opacity = (charge.reste * .95).toFixed(2);
+      if (dernier) charge.reste -= Math.hypot(x - dernier.x, y - dernier.y) / 9000;
+      chaufferEncres(x, y);
+    } else {
+      const b = p.el.getBoundingClientRect(), de = dernier && dernier.p === p ? dernier : null;
+      if (de) {
+        const d = Math.hypot(x - de.x, y - de.y), n = Math.max(1, Math.ceil(d / 4));
+        for (let i = 1; i <= n; i++) deposer(p, de.x - b.left + (x - de.x) * i / n, de.y - b.top + (y - de.y) * i / n);
+        charge.reste -= d;
+      } else deposer(p, x - b.left, y - b.top);
+      if (charge.reste <= 0) { decharger(); return; }
+    }
+    montrer(); dernier = { x, y, p };
+  }
+  const touche = e => e.pointerType !== 'mouse' || e.buttons;
+  const surLesPages = e => e.target.closest && e.target.closest('.feuilles');
+  document.addEventListener('pointerdown', e => { if (charge && touche(e) && surLesPages(e)) frotter(e.clientX, e.clientY); }, true);
+  document.addEventListener('pointermove', e => { if (charge && touche(e) && surLesPages(e)) frotter(e.clientX, e.clientY); else dernier = null; }, { capture: true, passive: true });
+  const lever = () => { dernier = null; reste.classList.remove('la'); lueur.style.opacity = 0; if (charge && charge.genre === 'chaleur') eteindreEncres(); };
+  document.addEventListener('pointerup', lever, true); document.addEventListener('pointercancel', lever, true);
+  document.addEventListener('touchmove', e => { if (charge && e.cancelable && surLesPages(e)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ── Page suivante : la poudre retombe ──
+  let folio = 1;
+  $('suite').addEventListener('click', () => {
+    for (const p of pages) { p.masque.getContext('2d').clearRect(0, 0, p.masque.width, p.masque.height); plusTard(p); }
+    eteindreEncres(); $('feuilles').scrollTo({ top: 0 }); $('folio').textContent = 'page ' + (++folio);
+  });
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => pages.forEach(preparer));
+  let images = 0, t0 = performance.now();
+  (function compter() { images++; const t = performance.now(); if (t - t0 >= 1000) { $('mesure').textContent = `${Math.round(images * 1000 / (t - t0))} im/s`; images = 0; t0 = t; } requestAnimationFrame(compter); })();
+})();
+</script>
+</body>
+</html>
