@@ -1,8 +1,11 @@
-/* La traînée de paillettes : une courte poussière d'or suit la souris ou le doigt, partout sur le site.
-   Elle réveille aussi l'encre « couleur du papier » (.encre-fond) : les lettres proches luisent un instant.
-   Le canevas ne prend jamais les clics (pointer-events: none). Chaque document (le carnet, chaque rubrique) a le sien. */
+/* La traînée de paillettes : une courte poussière d'or suit la souris, ou les doigts, partout sur le site.
+   Elle réveille aussi l'encre « couleur du papier » (.encre-fond) : les lettres proches luisent un instant ; et la
+   poussière des schémas cachés (poussiere.js). Au téléphone, un doigt fait défiler, deux doigts frottent.
+   Les étincelles ne prennent jamais les clics (pointer-events: none) et ne naissent pas sur ce qu'on clique. */
 (function (racine) {
   const DUREE = 400, DISTANCE = 28, LUEUR = 600;
+  // Ce qu'on clique : pas d'étincelle dessus
+  const INTERACTIF = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), .glisse, .onglet';
 
   // La phrase cachée n'existe jamais en clair dans la page : ni dans la source (data-texte, brouillée puis en base64),
   // ni dans le document (des cases vides de la largeur de chaque lettre). Les lettres ne vivent qu'en mémoire et ne sont
@@ -75,36 +78,46 @@
     decouper(doc);
     new win.MutationObserver(() => decouper(doc)).observe(doc.documentElement, { childList: true, subtree: true });
 
-    const toile = doc.createElement('canvas'); toile.className = 'traine'; toile.setAttribute('aria-hidden', 'true');
-    toile.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483646;';
-    const poser = () => { if (doc.body && !toile.isConnected) doc.body.appendChild(toile); };
+    // La traînée : de petites étincelles, des éléments minuscules animés par le compositeur (transform, opacity), nées au
+    // point de contact puis recyclées. Pas de canevas, pas de surface réservée : rien n'existe tant qu'on ne frotte pas.
+    // Un plafond d'étincelles vivantes et un écart minimal entre deux semis. Pas d'étincelle sur ce qu'on clique.
+    const PLAFOND = calme ? 16 : 48, ECART = 14;
+    const couche = doc.createElement('div'); couche.className = 'traine'; couche.setAttribute('aria-hidden', 'true');
+    couche.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:2147483646;contain:layout style size;';
+    const feuille = doc.createElement('style');
+    feuille.textContent = '.traine i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;'
+      + 'background:radial-gradient(circle,#fff3c4 0 38%,#e2b45a 62%,rgba(226,180,90,0) 72%)}'
+      + '.traine i.eclat::before,.traine i.eclat::after{content:"";position:absolute;left:50%;top:50%;background:rgba(240,200,120,.5);transform:translate(-50%,-50%)}'
+      + '.traine i.eclat::before{width:180%;height:.6px}.traine i.eclat::after{width:.6px;height:180%}';
+    const poser = () => { if (doc.head && !feuille.isConnected) doc.head.appendChild(feuille); if (doc.body && !couche.isConnected) doc.body.appendChild(couche); };
     if (doc.body) poser(); else doc.addEventListener('DOMContentLoaded', poser);
-    const ctx = toile.getContext && toile.getContext('2d');
-    let dpr = 1;
-    const taille = () => { dpr = Math.min(2, win.devicePixelRatio || 1); toile.width = win.innerWidth * dpr; toile.height = win.innerHeight * dpr; };
-    taille(); win.addEventListener('resize', taille);
-
-    const grains = []; let anime = false, dernier = null;
-    const semer = (x, y) => {
-      const n = calme ? 1 : 3;
-      for (let i = 0; i < n; i++) grains.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 6,
-        vx: (Math.random() - .5) * .25, vy: Math.random() * .3 + .05, t: performance.now(), r: (calme ? .8 : 1) + Math.random() * 1.6 });
-      if (grains.length > 160) grains.splice(0, grains.length - 160);
-      if (!anime && ctx) { anime = true; win.requestAnimationFrame(peindre); }
+    // La réserve : chaque étincelle garde sa taille (et son éclat), on ne fait que la relancer. Les semis d'un événement
+    // sont mis de côté et lancés une fois par image : la page n'est jamais réécrite entre deux lectures de position
+    // (sinon chaque point forcerait une mise en page).
+    const libres = [], aSemer = []; let vivantes = 0, dernierSemis = 0, prevu = false;
+    const nouvelle = () => {
+      const s = couche.appendChild(doc.createElement('i')), r = (calme ? .8 : 1) + Math.random() * 1.6;
+      s.className = !calme && r > 2 ? 'eclat' : ''; s.style.width = s.style.height = (2 * r).toFixed(1) + 'px'; s.r = r;
+      return s;
     };
-    function peindre(maintenant) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
-      for (let i = grains.length - 1; i >= 0; i--) {
-        const g = grains[i], age = (maintenant - g.t) / (calme ? DUREE * .6 : DUREE);
-        if (age >= 1) { grains.splice(i, 1); continue; }
-        const x = g.x + g.vx * age * 30, y = g.y + g.vy * age * 30, a = (1 - age) * (calme ? .5 : .9);
-        ctx.globalAlpha = a; ctx.fillStyle = age < .3 ? '#fff3c4' : '#e2b45a';
-        ctx.beginPath(); ctx.arc(x, y, g.r * (1 - age * .5), 0, 6.2832); ctx.fill();
-        if (!calme && g.r > 2) { ctx.globalAlpha = a * .5; ctx.fillRect(x - g.r * 1.8, y - .3, g.r * 3.6, .6); ctx.fillRect(x - .3, y - g.r * 1.8, .6, g.r * 3.6); }
+    const lancer = () => {
+      prevu = false;
+      for (const [x, y] of aSemer.splice(0)) {
+        if (vivantes >= PLAFOND) break;
+        const s = libres.pop() || nouvelle(), r = s.r;
+        const x0 = x + (Math.random() - .5) * 6 - r, y0 = y + (Math.random() - .5) * 6 - r;
+        const vx = (Math.random() - .5) * 7.5, vy = (Math.random() * .3 + .05) * 30;
+        vivantes++;
+        const anim = s.animate([{ transform: `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px) scale(1)`, opacity: calme ? .5 : .9 },
+          { transform: `translate(${(x0 + vx).toFixed(1)}px,${(y0 + vy).toFixed(1)}px) scale(.5)`, opacity: 0 }], { duration: calme ? DUREE * .6 : DUREE, easing: 'linear' });
+        anim.onfinish = anim.oncancel = () => { vivantes--; libres.push(s); };
       }
-      ctx.globalAlpha = 1;
-      if (grains.length) win.requestAnimationFrame(peindre); else { anime = false; ctx.clearRect(0, 0, toile.width, toile.height); }
-    }
+    };
+    const semer = (x, y) => {
+      for (let k = 0, n = calme ? 1 : 3; k < n; k++) aSemer.push([x, y]);
+      if (aSemer.length > PLAFOND) aSemer.splice(0, aSemer.length - PLAFOND);
+      if (!prevu) { prevu = true; win.requestAnimationFrame(lancer); }
+    };
 
     // Les lettres proches du passage luisent 600 ms (peintes sur le canevas de leur phrase)
     let peint = false;
@@ -132,19 +145,53 @@
     // Mode MJ : quand « voir l'encre » change, on repeint
     new win.MutationObserver(() => { for (const el of blocs) if (el.ownerDocument === doc) peindreBloc(el); })
       .observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Un point du passage : les zones cachées réagissent toujours ; une étincelle naît, sauf sur ce qu'on clique
+    const passer = (x, y, cible) => {
+      reveiller(x, y);
+      const t = performance.now();
+      if (t - dernierSemis < ECART || (cible && cible.closest && cible.closest(INTERACTIF))) return;
+      dernierSemis = t; semer(x, y);
+    };
+    // le trajet entre deux événements, semé tous les 10 px (8 points au plus)
+    const trajet = (de, a, cible) => {
+      if (de) { const d = Math.hypot(a.x - de.x, a.y - de.y), n = Math.min(8, Math.floor(d / 10));
+        for (let i = 1; i <= n; i++) { const t = i / (n + 1); reveiller(de.x + (a.x - de.x) * t, de.y + (a.y - de.y) * t); if (i % 2 === 0) semer(de.x + (a.x - de.x) * t, de.y + (a.y - de.y) * t); } }
+      passer(a.x, a.y, cible);
+    };
+    // La souris (ou le stylet) frotte en passant. Au doigt, un doigt fait défiler la page comme d'habitude, et ne frotte
+    // pas : on frotte à DEUX doigts. Deux doigts posés : ni zoom ni défilement, et chaque doigt frotte.
     const suivre = e => {
+      if (e.pointerType === 'touch') return;
       const p = { x: e.clientX, y: e.clientY };
-      if (dernier) {   // entre deux événements, on sème le long du trajet
-        const d = Math.hypot(p.x - dernier.x, p.y - dernier.y), n = Math.min(8, Math.floor(d / 10));
-        for (let i = 1; i <= n; i++) { const t = i / (n + 1); semer(dernier.x + (p.x - dernier.x) * t, dernier.y + (p.y - dernier.y) * t); reveiller(dernier.x + (p.x - dernier.x) * t, dernier.y + (p.y - dernier.y) * t); }
-      }
-      semer(p.x, p.y); reveiller(p.x, p.y); dernier = p;
+      trajet(dernier, p, e.target); dernier = p;
+    };
+    let dernier = null;
+    const doigts = new Map();
+    const deuxDoigts = e => {
+      if (e.touches.length < 2) { doigts.clear(); return; }
+      if (e.cancelable) e.preventDefault();
+      for (const t of e.touches) { const p = { x: t.clientX, y: t.clientY }; trajet(doigts.get(t.identifier), p, t.target); doigts.set(t.identifier, p); }
     };
     doc.addEventListener('pointermove', suivre, { capture: true, passive: true });
     doc.addEventListener('pointerdown', suivre, { capture: true, passive: true });
     doc.addEventListener('pointerleave', () => { dernier = null; }, true);
     doc.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') dernier = null; }, true);
+    doc.addEventListener('touchstart', deuxDoigts, { capture: true, passive: false });
+    doc.addEventListener('touchmove', deuxDoigts, { capture: true, passive: false });
+    const leve = e => { for (const t of e.changedTouches) doigts.delete(t.identifier); if (e.touches.length < 2) doigts.clear(); };
+    doc.addEventListener('touchend', leve, true); doc.addEventListener('touchcancel', leve, true);
+    // Safari (iPhone) : le pincement passe aussi par ses « gesture » : bloqués pendant qu'on frotte à deux doigts
+    const sansZoom = e => { if (e.cancelable) e.preventDefault(); };
+    doc.addEventListener('gesturestart', sansZoom, { capture: true, passive: false });
+    doc.addEventListener('gesturechange', sansZoom, { capture: true, passive: false });
   }
 
-  racine.HarmoniaTraine = { demarrer, decouper, decoder, suivre };
+  // Un point (x, y) dans une zone : ses rectangles (une ligne de texte à la fois), agrandis de sa marge.
+  // rects : [{ left, top, right, bottom }] ; (x, y) dans les mêmes coordonnées (celles de la fenêtre).
+  function dansUneZone(rects, x, y, marge) {
+    for (const r of rects) if (x >= r.left - marge && x <= r.right + marge && y >= r.top - marge && y <= r.bottom + marge) return true;
+    return false;
+  }
+
+  racine.HarmoniaTraine = { demarrer, decouper, decoder, suivre, dansUneZone };
 })(window);
