@@ -1,0 +1,315 @@
+/* Une rubrique affichée DANS le carnet (accueil) : encre sur papier, sans en-tête ni pied de page.
+   Le contenu coule sur deux colonnes = la double page ; on tourne les pages en défilant d'une double page à la fois.
+   Chargé par carnet.js seulement quand la page est ouverte dans le carnet. */
+html.dans-carnet {
+  --encre: #2f2114; --encre-pale: #6a4f33; --encre-bleue: #24425a;
+  --parchemin: #2f2114; --cendre: #6a4f33; --laiton: #8a5d1c;
+  --f-main: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --gouttiere: 56px;   /* fixe : la rubrique est toujours dessinée à 812 × 720 (deux pages de 378), voir index.html */
+  background: transparent; height: 100%;
+}
+html.dans-carnet body { background: transparent; color: var(--encre); height: 100%; overflow: hidden; min-height: 0; }
+html.dans-carnet .entete, html.dans-carnet .pied { display: none; }
+html.dans-carnet a { color: var(--encre-bleue); }
+/* Le carnet est un objet, pas une page web : pas de sélection de texte (ni surlignage pendant un tracé, ni loupe ou menu
+   « Copier » au doigt), sauf dans les champs à remplir et ce qui doit se copier (codes de handouts). */
+html.dans-carnet body, html.dans-carnet body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.dans-carnet :is(input, textarea, select, [contenteditable], [contenteditable] *) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+html.dans-carnet b, html.dans-carnet strong { color: var(--encre); font-weight: 700; }
+
+/* La double page : deux colonnes, la gouttière au milieu, défilement horizontal page par page */
+html.dans-carnet main.page {
+  max-width: none; margin: 0; height: 100%; padding: 0 0 2rem; position: relative;
+  /* Une page = une colonne, en px de conception (le cadre fait toujours 812 × 720, padding bas de 2rem compris) :
+     pour dessiner autour de la page k, un élément absolu de --page-l × --page-h décalé de k × (--page-l + --gouttiere) */
+  --page-l: 378px; --page-h: 688px;
+  columns: 2; column-gap: var(--gouttiere); column-fill: auto;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+html.dans-carnet main.page::-webkit-scrollbar { display: none; }
+html.dans-carnet.une-page main.page { columns: 1; }
+html.dans-carnet.defile main.page { columns: auto; overflow-y: auto; overflow-x: hidden; scroll-snap-type: none; padding-right: 6px; }
+html.dans-carnet main.page > * { break-inside: avoid-column; }
+html.dans-carnet main.page > section, html.dans-carnet main.page > div:not(.encadre):not(.frontispice), html.dans-carnet main.page > ul, html.dans-carnet main.page > ol { break-inside: auto; }
+
+/* Les titres de rubrique, écrits à la plume */
+html.dans-carnet .kicker { color: var(--encre-pale); font-family: var(--f-main); font-size: 1.15rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
+html.dans-carnet h1 { font-family: "IM Fell English", Georgia, serif; font-style: italic; color: var(--encre); font-size: clamp(2rem, 4vw, 3rem); margin: .1rem 0 .4rem; }
+html.dans-carnet h2 { color: var(--encre); font-family: "IM Fell English", Georgia, serif; font-style: italic; }
+html.dans-carnet .chapeau { color: var(--encre-bleue); font-family: var(--f-main); font-style: normal; font-size: clamp(1.15rem, 1.9vw, 1.4rem); line-height: 1.25; }
+
+/* Les blocs « papier » des pages deviennent des feuilles collées dans le carnet */
+html.dans-carnet .feuille { background: none; box-shadow: none; padding: 0; margin-top: 1rem; }
+html.dans-carnet .doc { box-shadow: 1px 2px 6px rgba(60,35,10,.35); }
+
+/* Les flèches pour tourner les pages, dans les coins bas */
+.tourner { position: fixed; bottom: 0; z-index: 10; border: 0; background: none; cursor: pointer; padding: .2rem .4rem;
+  font-family: var(--f-main); font-size: 1.35rem; color: var(--encre-pale); }
+.tourner:hover, .tourner:focus-visible { color: var(--encre); outline: none; }
+.tourner[hidden] { display: none; }
+.tourner.precedente { left: 0; } .tourner.suivante { right: 0; }
+.folio-rubrique { position: fixed; bottom: .2rem; left: 50%; transform: translateX(-50%); font-family: var(--f-main); font-size: 1.1rem; color: var(--encre-pale); pointer-events: none; }
+
+/* Dans le carnet, boutons et numéro de page sont ceux de l'accueil, en bas de l'écran (index.html) */
+html.nav-accueil .tourner, html.nav-accueil .folio-rubrique { display: none !important; }
+
+/* Boutons et sélecteurs des rubriques : à l'encre, sur le papier */
+html.dans-carnet .bouton-notes { font-family: var(--f-main); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
+  background: none; box-shadow: none; border-bottom: 1.5px solid currentColor; border-radius: 0; padding: 0; }
+html.dans-carnet .prendre-notes { text-align: left; margin: .6rem 0; }
+html.dans-carnet .choix-seance a { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; color: var(--encre); background: none; border: 0; border-bottom: 1px dashed rgba(47,33,20,.35); border-radius: 0; padding: 0 .1rem; }
+html.dans-carnet .choix-seance a[aria-current] { color: var(--encre-bleue); background: none; border-bottom: 1.5px solid currentColor; font-weight: 700; }
+html.dans-carnet input, html.dans-carnet textarea, html.dans-carnet select { color: var(--encre); background: rgba(255,250,235,.55); border-color: rgba(47,33,20,.4); }
+
+/* Le monde : onglets, recherche, arbre des lieux et fiches, à l'encre */
+html.dans-carnet .onglets button { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--encre); background: none; border: 0; border-bottom: 1px dashed rgba(47,33,20,.35); border-radius: 0; padding: .1rem .5rem; }
+html.dans-carnet .onglets button[aria-selected="true"] { background: none; color: var(--encre-bleue); border-bottom: 2px solid currentColor; font-weight: 700; }
+html.dans-carnet .recherche input { color: var(--encre); background: rgba(255,250,235,.55); border-color: rgba(47,33,20,.35); }
+html.dans-carnet .arbre { background: rgba(255,250,235,.35); border-color: rgba(47,33,20,.25); }
+html.dans-carnet .arbre summary { color: var(--encre-pale); }
+html.dans-carnet .arbre button { color: var(--encre); }
+html.dans-carnet .arbre button:hover { background: rgba(47,33,20,.08); }
+html.dans-carnet .arbre button[aria-current="true"] { background: rgba(36,66,90,.15); color: var(--encre-bleue); }
+html.dans-carnet .fiche { background: rgba(255,250,235,.45); box-shadow: 1px 2px 5px rgba(60,35,10,.25); }
+html.dans-carnet .fiches h3.groupe { color: var(--encre-pale); }
+
+/* Vidéothèque et handouts */
+html.dans-carnet .film { background: rgba(255,250,235,.4); border-color: rgba(47,33,20,.25); grid-template-columns: 1fr; break-inside: avoid; }
+html.dans-carnet .film:hover { background: rgba(255,250,235,.6); }
+html.dans-carnet .ecran .gros { background: linear-gradient(180deg, #f3e9d3 35%, #d6a44a); -webkit-background-clip: text; background-clip: text; }
+html.dans-carnet .serrure label { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+html.dans-carnet .serrure input { color: var(--encre-bleue); background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0;
+  font-family: var(--f-main); font-size: 1.5rem; letter-spacing: .08em; padding: .2rem .1rem; box-shadow: none; }
+html.dans-carnet .serrure input::placeholder { color: rgba(47,33,20,.35); }
+html.dans-carnet .serrure input:focus { box-shadow: 0 1.5px 0 var(--encre-bleue); border-bottom-color: var(--encre-bleue); }
+html.dans-carnet .serrure button { font-family: var(--f-main); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue);
+  background: none; border: 1.5px solid var(--encre-bleue); border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .15rem 1.2rem; }
+html.dans-carnet .serrure .message { font-family: var(--f-main); font-size: 1.15rem; color: var(--encre-pale); }
+html.dans-carnet .serrure .message.non { color: var(--encre-rouge); } html.dans-carnet .serrure .message.oui { color: #2e5a3a; }
+html.dans-carnet .onglets a { color: var(--encre); background: rgba(255,250,235,.5); }
+html.dans-carnet .onglets a[aria-current] { color: var(--encre-bleue); background: rgba(255,250,235,.85); font-weight: 700; }
+
+/* ================================================================
+   Tout le contenu à la façon d'un carnet de notes : pas de panneaux ni de cartes,
+   des notes à l'encre, des dates en marge, des encadrés tracés à la main,
+   et les rares objets (billet, reçu) collés avec un morceau de ruban adhésif.
+   ================================================================ */
+html.dans-carnet { --main-ui: var(--f-main); --encre-rouge: #8e2a1c; }
+html.dans-carnet body, html.dans-carnet main.page { font-family: "IM Fell English", Georgia, serif; font-size: 17px; line-height: 1.5; }
+html.dans-carnet h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+html.dans-carnet h3 { font-family: var(--f-main) !important; font-size: 1.35rem !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--encre-bleue) !important; font-weight: 700 !important; }
+/* Tout ce qui était en caractères d'interface s'écrit à la main */
+html.dans-carnet .meta, html.dans-carnet .legende, html.dans-carnet .vide, html.dans-carnet .note .quand, html.dans-carnet .chiffres span,
+html.dans-carnet .champs, html.dans-carnet .talon small, html.dans-carnet .billet .compagnie, html.dans-carnet .papier .guichet,
+html.dans-carnet .adu .aide, html.dans-carnet .nouveau p, html.dans-carnet .badge-spin, html.dans-carnet .note-source, html.dans-carnet .entete-feuille,
+html.dans-carnet .rubrique h2 small, html.dans-carnet .progression p, html.dans-carnet .fiche .source, html.dans-carnet .provenance {
+  font-family: var(--f-main) !important; letter-spacing: 0 !important; text-transform: none !important; font-size: 1.1rem !important; color: var(--encre-pale) !important; }
+/* Panneaux et cartes : plus de fond, un simple trait d'encre */
+html.dans-carnet .affiche, html.dans-carnet .note, html.dans-carnet .nouveau, html.dans-carnet .adu, html.dans-carnet .suite,
+html.dans-carnet .attente, html.dans-carnet .souci, html.dans-carnet .recap-attente, html.dans-carnet .fiche, html.dans-carnet .film {
+  background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin-top: 1.2rem !important; color: var(--encre) !important; }
+html.dans-carnet .note, html.dans-carnet .fiche, html.dans-carnet .adu, html.dans-carnet .nouveau, html.dans-carnet .suite {
+  padding-left: .9rem !important; border-left: 2px solid rgba(47,33,20,.35) !important; }
+html.dans-carnet .note h3, html.dans-carnet .fiche h2 { color: var(--encre) !important; }
+
+/* Calendrier : les dates dans la marge, aujourd'hui entouré à l'encre rouge */
+html.dans-carnet .affiche .titre-affiche { border-bottom: 0; padding: 0; margin: 0 0 .3rem; }
+html.dans-carnet .affiche .titre-affiche h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+html.dans-carnet .affiche .titre-affiche span { font-family: var(--f-main); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+html.dans-carnet .jour { grid-template-columns: 4.2rem 1fr; gap: .8rem; padding: .55rem 0; border-bottom: 0; background: none !important; margin: 0 !important; break-inside: auto; }
+html.dans-carnet .evt { break-inside: avoid; }
+html.dans-carnet .jour + .jour { border-top: 1px dashed rgba(47,33,20,.25); }
+html.dans-carnet .jour .date { font-family: var(--f-main); font-size: 1.6rem; line-height: 1; color: var(--encre); }
+html.dans-carnet .jour .date small { font-family: var(--f-main); font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); margin-top: .2rem; }
+html.dans-carnet .jour.aujourdhui .date { display: inline-block; }
+html.dans-carnet .jour.aujourdhui .date::after { content: ""; display: block; width: 3.6rem; height: 2.2rem; margin: -2.25rem 0 0 -.55rem; border: 2px solid var(--encre-rouge); border-radius: 50% 45% 55% 48%; transform: rotate(-6deg); opacity: .8; }
+html.dans-carnet .jour.aujourdhui .date small { color: var(--encre-rouge); font-weight: 700; }
+html.dans-carnet .jour.passe { opacity: .6; }
+html.dans-carnet .evt strong { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre); }
+html.dans-carnet .evt .h { font-family: var(--f-main); font-size: 1.25rem; color: var(--encre-bleue); }
+html.dans-carnet .evt p { color: var(--encre); margin-top: 0; }
+html.dans-carnet .bientot h3 { margin-top: 1rem; }
+
+/* Fil d'Ariane : cases cochées à la main */
+html.dans-carnet .rubrique h2 { border-bottom: 0; }
+html.dans-carnet .rubrique li { border-bottom: 0; }
+html.dans-carnet .rubrique li strong { font-family: var(--f-main); font-size: 1.25rem; }
+html.dans-carnet .rubrique li::before { border-color: var(--encre); border-radius: 3px 1px 4px 2px; }
+html.dans-carnet .rubrique li.fait::before { color: var(--encre-bleue); border-color: var(--encre); }
+html.dans-carnet .progression .jauge { background: none; border: 1.5px solid var(--encre); border-radius: 2px; height: 12px; }
+html.dans-carnet .progression .jauge i { background: repeating-linear-gradient(-45deg, var(--encre) 0 2px, transparent 2px 6px); }
+
+/* Dernière séance */
+html.dans-carnet .note { margin-top: 1.4rem !important; }
+html.dans-carnet .coche { font-family: var(--f-main); font-size: 1.05rem; letter-spacing: 0; text-transform: none; background: none; border: 1.5px solid currentColor; border-radius: 40% 50% 45% 55%; }
+
+/* Les objets collés dans le carnet : billet, reçu, documents */
+html.dans-carnet .billet, html.dans-carnet .papier { position: relative; transform: rotate(-1.2deg); box-shadow: 1px 3px 8px rgba(60,35,10,.35) !important; margin-top: 1.6rem; }
+html.dans-carnet .billet::before, html.dans-carnet .papier::before { content: ""; position: absolute; z-index: 3; top: -10px; left: 50%; width: 90px; height: 22px; transform: translateX(-50%) rotate(3deg);
+  background: rgba(235,225,190,.75); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+
+/* Financement, progression : tableaux tracés à la main */
+html.dans-carnet .papier table, html.dans-carnet .registre table { font-family: "IM Fell English", Georgia, serif; }
+html.dans-carnet .registre th, html.dans-carnet .papier th { font-family: var(--f-main); font-size: 1.1rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); border-bottom: 1.5px solid var(--encre) !important; }
+html.dans-carnet .registre td { border-bottom: 1px dashed rgba(47,33,20,.25) !important; }
+html.dans-carnet .adu .somme { color: var(--encre) !important; }
+html.dans-carnet .montant { font-family: var(--f-main) !important; color: var(--encre-bleue) !important; }
+
+/* L'histoire : la frise tracée à l'encre */
+html.dans-carnet .frise::before { background: var(--encre); width: 1.5px; opacity: .5; }
+html.dans-carnet .etape::before { background: var(--papier, #efe2c4); border: 2px solid var(--encre); }
+html.dans-carnet .etape .kicker { font-size: 1.1rem; }
+
+/* Le monde : fiches comme des notes */
+html.dans-carnet .fiche .resume { font-family: var(--f-main); font-size: 1.15rem; font-style: normal; color: var(--encre-bleue); }
+html.dans-carnet .fiche li { color: var(--encre); }
+
+/* Vidéothèque : les vignettes collées */
+html.dans-carnet .vignette { transform: rotate(-1deg); box-shadow: 1px 3px 8px rgba(60,35,10,.4); }
+
+/* Encres trop claires sur le papier (chiffres en jaune des pages sombres) */
+html.dans-carnet .registre .val, html.dans-carnet .cumul .val { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre-rouge); white-space: nowrap; padding-right: .25em; }
+html.dans-carnet .chiffres b { color: var(--encre-rouge); text-shadow: none; font-family: var(--f-main); }
+html.dans-carnet .chiffres span { color: var(--encre-pale) !important; }
+html.dans-carnet { --encre-pale: #533c24; --cendre: #533c24; }
+html.dans-carnet .registre td, html.dans-carnet .registre td em, html.dans-carnet .registre small { color: var(--encre); }
+
+/* Les objets collés et les documents ne se coupent jamais entre deux pages */
+/* (seulement les petits objets : un grand tableau qui « évite » la coupure laisserait une page vide) */
+html.dans-carnet .billet, html.dans-carnet .film, html.dans-carnet .part, html.dans-carnet tr { break-inside: avoid; }
+html.dans-carnet main.page { overflow-x: hidden; }
+
+/* Plus aucune police « d'interface » dans le carnet : tout est écrit à la plume ou imprimé à l'ancienne */
+html.dans-carnet { --f-ui: "IM Fell English", Georgia, serif; }
+
+/* Financement : le reçu et le registre recopiés à l'encre, directement sur la page */
+html.dans-carnet .papier { background: none !important; box-shadow: none !important; transform: none !important; border: 0 !important; padding: 0 !important; margin-top: 1.4rem !important; color: var(--encre) !important; }
+html.dans-carnet .papier::before { display: none !important; }
+html.dans-carnet .papier h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); text-align: left; }
+html.dans-carnet .papier .guichet { text-align: left !important; }
+html.dans-carnet .tampon { font-family: var(--f-main) !important; font-size: 1.05rem !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--encre-rouge) !important; border-color: var(--encre-rouge) !important; background: none !important; }
+html.dans-carnet .part { background: none !important; border: 1.5px solid var(--encre) !important; border-radius: 6px 3px 7px 4px !important; box-shadow: none !important; padding: .8rem 1rem !important; transform: rotate(-.6deg); break-inside: avoid; }
+html.dans-carnet .part b, html.dans-carnet .adu .somme b { font-family: var(--f-main) !important; font-weight: 700; color: var(--encre-rouge) !important; font-size: clamp(2.2rem, 4.2vw, 3rem) !important; }
+html.dans-carnet .adu .somme { font-family: var(--f-main) !important; font-size: 1.3rem !important; }
+html.dans-carnet .adu ul, html.dans-carnet .adu li { font-family: "IM Fell English", Georgia, serif; }
+html.dans-carnet .merci { font-family: var(--f-main) !important; font-size: 1.2rem !important; color: var(--encre-bleue) !important; }
+html.dans-carnet .papier table th { border-bottom: 1.5px solid var(--encre) !important; }
+html.dans-carnet .papier table td { border-bottom: 1px dashed rgba(47,33,20,.25) !important; }
+html.dans-carnet .marque-paye { font-family: var(--f-main) !important; font-size: 1rem !important; letter-spacing: 0 !important; text-transform: none !important; background: none !important; }
+html.dans-carnet .encours { background: rgba(36,66,90,.07) !important; }
+
+
+/* Petit écran : le registre de Progression passe en fiches ; un seul trait sous chaque ligne (pas sous chaque case) */
+@media (max-width: 560px) {
+  html.dans-carnet .registre td { border-bottom: 0 !important; }
+  html.dans-carnet .registre tr { border-bottom: 1px dashed rgba(47,33,20,.3) !important; }
+  html.dans-carnet .registre .detail { line-height: 1.45; padding-top: .1em; }
+}
+
+/* Le carnet du scribe : écrit directement sur la page, des lignes pour écrire */
+html.dans-carnet .carnet { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; margin-top: 1rem; }
+html.dans-carnet .champ > span, html.dans-carnet .champ .etiquette { font-family: var(--f-main); font-size: 1.25rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue); }
+html.dans-carnet .champ > span small { font-family: "IM Fell English", Georgia, serif; font-size: .85rem; }
+html.dans-carnet .carnet input, html.dans-carnet .carnet select { background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0; padding: .3rem .1rem; font-family: var(--f-main); font-size: 1.25rem; color: var(--encre); }
+html.dans-carnet .carnet textarea { background-color: transparent; border: 1px solid rgba(47,33,20,.3); border-radius: 2px; font-family: var(--f-main); font-size: 1.2rem; color: var(--encre);
+  background-image: repeating-linear-gradient(transparent, transparent 1.75rem, rgba(36,66,90,.18) 1.75rem, rgba(36,66,90,.18) calc(1.75rem + 1px)); line-height: 1.75rem; }
+html.dans-carnet .case, html.dans-carnet details.plus summary { font-family: var(--f-main); font-size: 1.15rem; color: var(--encre); }
+html.dans-carnet .aide, html.dans-carnet .case small, html.dans-carnet .etat, html.dans-carnet .secours { font-family: "IM Fell English", Georgia, serif; color: var(--encre-pale); }
+html.dans-carnet .envoyer { font-family: var(--f-main); font-size: 1.4rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--encre-bleue); background: none; border: 1.5px solid var(--encre-bleue); border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .3rem 1.4rem; cursor: pointer; }
+html.dans-carnet .message { font-family: var(--f-main); font-size: 1.15rem; }
+
+/* Les champs restent à la main du carnet : pas de cadre d'interface, pas de contour qui déborde de la page */
+html.dans-carnet input:focus-visible, html.dans-carnet select:focus-visible, html.dans-carnet textarea:focus-visible,
+html.dans-carnet .carnet :focus-visible, html.dans-carnet .choix > button:focus-visible { outline: none; }
+html.dans-carnet input:not([type=checkbox]):focus-visible, html.dans-carnet .choix > button:focus-visible { border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
+html.dans-carnet textarea:focus-visible { border-color: var(--encre-bleue); }
+/* Case à cocher : un carré tracé à l'encre, coché d'un trait bleu */
+html.dans-carnet input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 1.15rem; height: 1.15rem; min-width: 1.15rem; padding: 0; margin: 0 .45rem 0 0; vertical-align: -.15em;
+  display: inline-grid; place-content: center; background: transparent; border: 1.5px solid var(--encre); border-radius: 3px 2px 4px 2px; transform: rotate(-2deg); cursor: pointer; box-shadow: none; }
+html.dans-carnet input[type=checkbox]::after { content: "✓"; font-family: var(--f-main); font-size: 1.45rem; font-weight: 700; line-height: 1; color: var(--encre-bleue); transform: translate(.12rem, -.18rem) scale(0); }
+html.dans-carnet input[type=checkbox]:checked::after { transform: translate(.12rem, -.18rem) scale(1); }
+html.dans-carnet input[type=checkbox]:focus-visible { border-color: var(--encre-bleue); box-shadow: 0 0 0 1px var(--encre-bleue); }
+/* Liste déroulante : la vraie liste est cachée, on écrit le choix à la main et la liste s'ouvre sur un bout de papier */
+html.dans-carnet .choix { position: relative; display: block; width: 100%; }
+html.dans-carnet .choix > select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+html.dans-carnet .choix > button { display: flex; align-items: baseline; gap: .5rem; width: 100%; text-align: left; cursor: pointer; background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0;
+  padding: .3rem .1rem; font-family: var(--f-main); font-size: 1.25rem; color: var(--encre); }
+html.dans-carnet .choix > button .vide { color: var(--encre-pale); }
+html.dans-carnet .choix > button::after { content: "▾"; margin-left: auto; font-size: 1rem; color: var(--encre-pale); }
+html.dans-carnet .choix-liste { position: fixed; z-index: 50; margin: 0; padding: .35rem 0; list-style: none; max-height: 16rem; overflow: auto;
+  background: #f3e7cc; border: 1px solid rgba(47,33,20,.35); border-radius: 2px 4px 3px 2px; box-shadow: 2px 3px 8px rgba(47,33,20,.25); transform: rotate(-.4deg); }
+html.dans-carnet .choix-liste li { padding: .2rem .9rem; font-family: var(--f-main); font-size: 1.25rem; color: var(--encre); cursor: pointer; }
+html.dans-carnet .choix-liste li[aria-selected="true"] { color: var(--encre-bleue); font-weight: 700; }
+html.dans-carnet .choix-liste li.actif { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; color: var(--encre-bleue); }
+html.dans-carnet .choix-liste li[aria-disabled="true"] { color: var(--encre-pale); cursor: default; }
+
+/* Les ornements (ornements.js) : fleurons, étoiles, frises brodées, empreinte, lettres dorées.
+   Pas de préfixe html.dans-carnet : ils se dessinent pareil dans le carnet et ailleurs. */
+.or { color: #a87a26; text-shadow: 0 .5px 0 rgba(255,230,170,.55), 0 -.5px 0 rgba(60,35,10,.35); }
+.fleuron, .etoile { display: inline-block; vertical-align: middle; line-height: 0; }
+.fleuron svg { width: 2.4rem; height: 2.4rem; }
+.encadre { position: relative; padding: 1.3rem 1.5rem; margin: 1rem 0; break-inside: avoid; }
+.encadre[data-style="pixel"] { padding: 2.2rem 2.4rem; }
+.encadre > .encadre-dessin { position: absolute; inset: 0; pointer-events: none; line-height: 0; }
+.encadre > .encadre-dessin svg { width: 100%; height: 100%; overflow: visible; }
+.frise-rosaces-orn { display: block; line-height: 0; margin: .8rem auto; text-align: center; }
+.frise-rosaces-orn svg { height: 1.7rem; width: auto; max-width: 100%; }
+.frontispice { display: block; height: 9rem; margin: .4rem 0 1rem; line-height: 0; break-inside: avoid; }
+.frontispice svg { width: 100%; height: 100%; }
+.frise-rosaces-orn .orn-frise-pixels { height: 1rem; }
+.rosace { display: inline-block; vertical-align: middle; line-height: 0; }
+.rosace svg { width: 1.9rem; height: 1.9rem; }
+.etoile svg { width: 1.7rem; height: 1.2rem; }
+.frise-morse { display: block; line-height: 0; margin: .6rem auto; text-align: center; color: #a87a26; }
+.frise-morse svg { height: .8rem; width: auto; max-width: 100%; }
+.empreinte { position: relative; display: inline-block; width: 3.4rem; height: 4.3rem; vertical-align: middle; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.empreinte .trace-empreinte { position: absolute; inset: 0; line-height: 0; transform: rotate(-14deg); }
+.empreinte .trace-empreinte svg { width: 100%; height: 100%; }
+
+/* Les chiffres d'une clé écrits en clair, chacun avec sa fleur dessous ; un mot chiffré ; le renvoi qui les relie († ‡ § ¶) */
+.cle-fleurs { display: flex; justify-content: space-between; align-items: flex-start; margin: 2.2rem 1.2rem .6rem; font-family: "Caveat", cursive; font-size: 1.6rem; color: #6a4f33; break-inside: avoid; }
+.cle-chiffre { display: flex; flex-direction: column; align-items: center; gap: .1rem; line-height: 1; }
+.cle-chiffre .fleuron svg { width: 1.5rem; height: 1.5rem; }
+.rang-fleurs { display: flex; justify-content: center; align-items: flex-start; gap: 1.6rem; margin: 2.4rem 0 .6rem; break-inside: avoid; }
+.rang-fleurs .fleuron svg { width: 2rem; height: 2rem; }
+.rang-fleurs .renvoi { font-size: 1.1rem; margin-left: -1.2rem; }
+.mot-chiffre { margin: 1.6rem .4rem 0; text-align: right; font-family: "Caveat", cursive; font-size: 1.5rem; letter-spacing: .18em; color: #6a4f33; }
+.renvoi { font-family: "IM Fell English", Georgia, serif; font-style: normal; font-size: .55em; letter-spacing: 0; color: #8a6a44; vertical-align: super; margin-left: .05em; line-height: 0; }
+/* Un mot chiffré glissé dans une phrase, comme un mot ordinaire ; son renvoi en exposant juste après */
+.mot-code { letter-spacing: .04em; }
+
+/* La phrase couleur du papier (traine.js) : transparente au repos, sur n'importe quel papier, clair ou sombre.
+   Ses lettres ne sont que peintes sur un canevas (traine.js) : rien à sélectionner, copier, chercher ni inspecter. */
+.encre-fond { color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; forced-color-adjust: none; }
+.encre-fond .mot { white-space: nowrap; }
+.encre-fond .lettre { display: inline-block; height: 1em; vertical-align: baseline; }
+@media print { .encre-fond { visibility: hidden; } }
+
+/* Le schéma caché (poussiere.js) : une page vide, de la taille du dessin (data-vue), que la traînée découvre et où la
+   poussière reste. Le dessin n'est que peint sur un canevas : rien à sélectionner, copier, chercher ni inspecter.
+   Le doigt y balaie au lieu de faire défiler. En bloc insécable (inline-block), comme le SVG d'un schéma : jamais coupé
+   entre deux colonnes. */
+.schema-poussiere { display: inline-block; vertical-align: top; position: relative; width: 100%; break-inside: avoid; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: none; forced-color-adjust: none; }
+.schema-poussiere-toile { display: block; }
+@media print { .schema-poussiere { visibility: hidden; } }
+
+/* L'encre qui se réchauffe (encre.js) : invisible ; elle apparaît quand on la frotte (--vu posé par le script) */
+.encre { position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 1; opacity: var(--vu, 0); line-height: 0;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; transition: opacity .25s linear; }
+.encre::before { content: ""; position: absolute; inset: -24px; }   /* la zone où l'on frotte (le doigt n'y fait pas défiler la page) */
+/* Le mode MJ : toute l'encre est visible, la phrase couleur du papier est soulignée */
+html.voir-encre .encre { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; outline: 1px dashed red; }
+html.voir-encre .encre-fond { outline: 1px dashed red; }
+html.voir-encre .schema-poussiere { outline: 1px dashed red; }
+
+/* Les marges d'Aelys : un blanc au bas d'une rubrique, où l'encre cachée porte une note manuscrite (Caveat) */
+html.dans-carnet main.page > .marge-aelys, .marge-aelys { position: relative; break-inside: avoid; }
+.marge-aelys .encre, .encre[data-texte], .encre:has(> canvas) { font-size: 1.45rem; }
+
+/* Bordures de page (ornements.js) : un cadre de décor (frise grecque, rinceaux, entrelacs, perles, denticules) ou brodé en morse,
+   posé sur la page --k de la rubrique (0 = la première) ; data-page="blanche" : sur la dernière page, si elle est restée blanche */
+.bordure-page { position: absolute; top: 0; left: calc(var(--k, 0) * (var(--page-l, 378px) + var(--gouttiere, 56px))); width: var(--page-l, 378px); height: var(--page-h, 688px);
+  pointer-events: none; line-height: 0; }
+.bordure-page[hidden] { display: none; }
+.bordure-page svg { width: 100%; height: 100%; }

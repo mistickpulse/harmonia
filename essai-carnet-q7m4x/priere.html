@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonia · La prière</title>
+<meta name="description" content="La prière dite au début de chaque séance d'Harmonia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Overpass+Mono:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* La prière, recopiée à la main dans le carnet */
+.texte-priere { max-width: 34rem; margin: 2rem auto 0; font-style: italic; line-height: 1.7; }
+.texte-priere p { margin: 0 0 1.1rem; }
+.texte-priere p:last-child { margin-bottom: 0; }
+.ornement { text-align: center; margin: 1.6rem 0 0; letter-spacing: .6em; color: var(--laiton); }
+html.dans-carnet .texte-priere { font-family: var(--f-main); font-style: normal; font-size: 1.45rem; line-height: 1.55; color: var(--encre-bleue); max-width: none; margin: 1.4rem 0 0; }
+html.dans-carnet .texte-priere p:first-child::first-letter { font-family: "IM Fell English", Georgia, serif; font-size: 2.6em; float: left; line-height: .9; margin: .05em .12em 0 0; color: var(--encre); }
+html.dans-carnet .ornement { color: var(--encre-pale); }
+.mot-tu { display: inline; font-family: "Caveat", cursive; font-size: 1.15em; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="index.html">Harmonia</a>
+  <a href="index.html">‹ Le carnet</a>
+</header>
+
+<main class="page">
+  <!-- Décor : un cadre classique sur la dernière page, si elle est restée blanche (ornements.js) -->
+  <div class="bordure-page" data-bordure="dents" data-page="blanche" aria-hidden="true"></div>
+  <span class="kicker">Page 13</span>
+  <h1>La prière</h1>
+  <p class="chapeau">Dite au début de chaque séance.</p>
+  <div class="texte-priere" id="texte"></div>
+  <p class="ornement" aria-hidden="true">✦ ✦ ✦</p>
+  <!-- Une note d’Aelys à l’encre cachée (encre.js) -->
+  <div class="marge-aelys" aria-hidden="true" style="height: 7rem;"><span class="encre" style="--x: 3rem; --y: 1rem; rotate: -2deg;" data-texte="Jw9SAApODRMNEgEIHQ9JBAZBEB8AABMERms4j+/3CAhIBRcADgANosFBsc1PDQEOARIbH2UCCEEYCBcfHQtJBQ1BFggcHQYUG08="></span></div>
+  <!-- Décor : un cul-de-lampe calligraphié, sans étoile-clé (leurre) -->
+  <div class="frontispice" data-graine="5" aria-hidden="true" style="height: 8.5rem; margin-top: .6rem; break-inside: avoid;"></div>
+</main>
+
+<footer class="pied">
+  <nav id="menuSimple" aria-label="Menu simple"></nav>
+  Harmonia · campagne de Fabian
+</footer>
+<script src="donnees.js"></script>
+<script>
+  (window.HARMONIA.priere || []).forEach(t => document.getElementById('texte').appendChild(Object.assign(document.createElement('p'), { textContent: t })));
+  // Trois mots tus, glissés dans la prière (encre couleur du papier : seule la poussière les révèle)
+  [[0, 6, 'OiQ='], [1, 9, 'KykzOCk='], [2, 5, 'LiQg']].forEach(([n, mot, texte]) => {
+    const p = document.getElementById('texte').children[n]; if (!p) return;
+    const mots = p.textContent.split(' '); p.textContent = '';
+    mots.forEach((m, i) => {
+      if (i) p.append(' ');
+      if (i === mot) { const t = document.createElement('span'); t.className = 'encre-fond mot-tu'; t.setAttribute('aria-hidden', 'true'); t.dataset.texte = texte; p.append(t, ' '); }
+      p.append(m);
+    });
+  });
+</script>
+<script src="commun.js" defer></script>
+</body>
+</html>

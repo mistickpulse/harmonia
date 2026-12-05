@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonia · Carnet du scribe</title>
+<meta name="description" content="Le carnet du scribe : prendre les notes de la séance.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* Le carnet du scribe : une page de papier, des champs comme des lignes d'écriture. */
+.carnet { margin-top: 1.6rem; padding: 1.4rem clamp(1rem, 4vw, 1.8rem) 1.6rem; color: #2b2116; background: linear-gradient(180deg, #f3e9d3, #e8dabb); border-radius: 3px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.ligne2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 520px) { .ligne2 { grid-template-columns: 1fr; } }
+.champ { display: block; margin-bottom: 1.1rem; }
+.champ > span { display: block; font-family: var(--f-ui); font-weight: 700; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #7a5a22; margin-bottom: .3rem; }
+.champ .etiquette { display: block; font-family: var(--f-ui); font-weight: 700; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #7a5a22; margin-bottom: .3rem; }
+.case { display: flex; align-items: center; gap: .45rem; margin-top: .5rem; font-family: var(--f-ui); font-weight: 700; color: #2b2116; cursor: pointer; }
+.carnet .case input { width: 1.15rem; height: 1.15rem; padding: 0; margin: 0; accent-color: #7a5a22; }
+.aide { display: block; margin-top: .3rem; font-family: var(--f-ui); font-size: .8rem; color: #6b5b45; }
+.case small { font-weight: 400; color: #6b5b45; }
+.champ > span small { font-weight: 400; letter-spacing: 0; text-transform: none; color: #8a7a62; margin-left: .3rem; }
+.carnet input, .carnet select, .carnet textarea {
+  width: 100%; font: inherit; font-size: 1.05rem; color: #2b2116; background: rgba(255,255,255,.35);
+  border: 1px solid #b89c66; border-radius: 3px; padding: .55rem .7rem;
+}
+.carnet textarea { min-height: 6rem; resize: vertical; line-height: 1.5; background-image: repeating-linear-gradient(transparent, transparent 1.55rem, rgba(122,90,34,.15) 1.55rem, rgba(122,90,34,.15) 1.6rem); }
+.carnet textarea#recit { min-height: 14rem; }
+.carnet :focus-visible { outline: 2px solid #7a5a22; outline-offset: 1px; }
+details.plus { margin: .4rem 0 1.2rem; }
+details.plus summary { cursor: pointer; font-family: var(--f-ui); font-weight: 700; color: #7a5a22; padding: .4rem 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; margin-top: .6rem; }
+.envoyer { font-family: var(--f-ui); font-weight: 700; font-size: 1rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; color: var(--parchemin); background: #2b2116; border: 0; border-radius: 3px; padding: .85rem 1.6rem; }
+.envoyer[disabled] { opacity: .5; cursor: wait; }
+.etat { font-family: var(--f-ui); font-size: .9rem; color: #6b5b45; }
+.message { margin-top: 1rem; padding: .9rem 1rem; border-radius: 3px; font-family: var(--f-ui); }
+.message.ok { background: rgba(47,107,52,.12); color: #2f6b34; border: 1px solid rgba(47,107,52,.4); }
+.message.erreur { background: rgba(163,40,30,.1); color: #a3281e; border: 1px solid rgba(163,40,30,.4); }
+.secours { margin-top: 1.4rem; font-family: var(--f-ui); font-size: .85rem; color: var(--cendre); }
+/* Les deux temps du carnet du scribe */
+.infos-seance { margin: 1.4rem 0 0; }
+.infos-seance div { margin-bottom: .6rem; }
+.infos-seance dt { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--laiton); }
+.infos-seance dd { margin: .1rem 0 0; }
+.titre-page { font-family: var(--f-titre); font-size: 1.4rem; margin: 0 0 1rem; }
+.titre-page small { font-family: var(--f-ui); font-size: .8rem; color: var(--cendre); }
+.commencer { margin-top: 1.2rem; }
+.retour { font: inherit; cursor: pointer; background: none; border: 0; padding: 0; color: var(--laiton); margin-bottom: .6rem; }
+.rappel { margin: 0 0 1rem; font-style: italic; color: var(--cendre); }
+.recit textarea { min-height: 18rem; }
+details.volet { margin: 0 0 .8rem; border-bottom: 1px dashed rgba(122,90,34,.4); padding-bottom: .5rem; }
+details.volet summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
+details.volet summary small { font-weight: 400; color: #8a7a62; margin-left: .3rem; }
+details.volet textarea { margin-top: .4rem; }
+
+/* Dans le carnet */
+html.dans-carnet #carnet { break-inside: auto; }
+html.dans-carnet .etape-1 .page-d { break-before: column; }
+html.dans-carnet.etape-ecriture main.page { columns: auto; }
+html.dans-carnet .etape-2:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gouttiere); align-items: start; }
+html.dans-carnet .infos-seance dt { font-family: var(--f-main); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+html.dans-carnet .infos-seance dd { font-family: var(--f-main); font-size: 1.45rem; color: var(--encre-bleue); }
+html.dans-carnet .titre-page { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 1.7rem; color: var(--encre); }
+html.dans-carnet .titre-page small { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
+html.dans-carnet .retour { font-family: var(--f-main); font-size: 1.3rem; font-weight: 700; color: var(--encre-bleue); border-bottom: 1.5px solid currentColor; }
+html.dans-carnet .rappel { font-family: var(--f-main); font-size: 1.2rem; color: var(--encre-pale); }
+html.dans-carnet .recit textarea { min-height: calc(100vh - 11rem); }
+html.dans-carnet details.volet { border-bottom-color: rgba(47,33,20,.3); }
+html.dans-carnet details.volet summary { font-family: var(--f-main); font-size: 1.35rem; color: var(--encre-bleue); }
+html.dans-carnet details.volet summary small { font-family: "IM Fell English", Georgia, serif; font-size: .85rem; color: var(--encre-pale); }
+html.dans-carnet .carnet select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--encre) 50%), linear-gradient(135deg, var(--encre) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.6rem; }
+@media (max-width: 640px) { html.dans-carnet .etape-2:not([hidden]) { grid-template-columns: 1fr; } html.dans-carnet .recit textarea { min-height: 50vh; } }
+</style>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="index.html">Harmonia</a>
+  <a href="index.html">‹ Le carnet</a>
+</header>
+
+<main class="page">
+  <form class="carnet" id="carnet" novalidate>
+    <!-- 1. Les paramètres des notes (une double page) -->
+    <section class="etape etape-1" id="etape1">
+      <div class="page-g">
+        <span class="kicker">Réservé au scribe</span>
+        <h1>Carnet du scribe</h1>
+        <p class="chapeau">Écris comme ça vient, dans l’ordre ou en vrac : tout sera rangé après la séance. Tu peux envoyer plusieurs fois.</p>
+        <dl class="infos-seance">
+          <div><dt>Séance en cours</dt><dd id="infoSeance">—</dd></div>
+          <div><dt>Aujourd’hui, en jeu</dt><dd id="infoDate">—</dd></div>
+          <div><dt>Dernières notes reçues</dt><dd id="aideSeance" aria-live="polite">—</dd></div>
+        </dl>
+      </div>
+      <div class="page-d">
+        <p class="titre-page">Les notes de cette séance</p>
+        <label class="champ"><span class="etiquette">Séance</span><input id="seance" name="seance" required autocomplete="off"></label>
+        <label class="case"><input type="checkbox" id="spinoff" name="spinoff"> Spin-off <small>(hors de l’histoire principale)</small></label>
+        <label class="champ"><span class="etiquette">Qui écrit ?</span><select id="auteur" name="auteur" required><option value="">Choisir…</option></select></label>
+        <button class="envoyer commencer" id="commencer" type="button">Commencer à écrire ›</button>
+        <div class="message" id="messageParam" role="status" hidden></div>
+      </div>
+    </section>
+
+    <!-- 2. L'écriture (une double page, la seule qui défile) -->
+    <section class="etape etape-2" id="etape2" hidden>
+      <div class="page-g">
+        <button class="retour" id="modifier" type="button">‹ Modifier les paramètres</button>
+        <p class="rappel" id="rappel"></p>
+        <label class="champ recit"><span class="etiquette">Que s’est-il passé ?</span><textarea id="recit" name="recit" required placeholder="Le récit de la séance, même en vrac."></textarea></label>
+      </div>
+      <div class="page-d">
+        <p class="titre-page">Les détails <small>(facultatifs, chacun se déplie)</small></p>
+      <details class="volet" data-champ="personnages"><summary>Personnages rencontrés <small>un par ligne : son nom, ce qu’on sait de lui</small></summary><textarea id="personnages" name="personnages" aria-label="Personnages rencontrés"></textarea></details>
+      <details class="volet" data-champ="lieux"><summary>Lieux visités <small>le nom, à quoi il ressemble, ce qu’on y a trouvé</small></summary><textarea id="lieux" name="lieux" aria-label="Lieux visités"></textarea></details>
+      <details class="volet" data-champ="quetes"><summary>Quêtes et promesses <small>nouvelles, réglées, promises</small></summary><textarea id="quetes" name="quetes" aria-label="Quêtes et promesses"></textarea></details>
+      <details class="volet" data-champ="objets"><summary>Objets, indices, documents <small>trouvés, reçus ou perdus</small></summary><textarea id="objets" name="objets" aria-label="Objets, indices, documents"></textarea></details>
+      <details class="volet" data-champ="questions"><summary>Questions et théories <small>ce que le groupe se demande ou soupçonne</small></summary><textarea id="questions" name="questions" aria-label="Questions et théories"></textarea></details>
+        <div class="actions">
+          <span class="etat" id="brouillon" aria-live="polite"></span>
+          <button class="envoyer" id="envoyer" type="submit">Envoyer les notes</button>
+        </div>
+        <div class="message" id="message" role="status" hidden></div>
+      </div>
+    </section>
+  </form>
+
+  <p class="secours">Un souci avec le carnet ? <a id="lienSecours" target="_blank" rel="noopener">Ouvrir le formulaire Google</a> à la place.</p>
+</main>
+
+<footer class="pied">
+  <nav id="menuSimple" aria-label="Menu simple"></nav>
+  Harmonia · campagne de Fabian
+</footer>
+<script src="donnees.js"></script>
+<script src="notes.js"></script>
+<script src="commun.js" defer></script>
+<script>
+(() => {
+  const H = window.HARMONIA, F = H.formulaire;
+  const $ = id => document.getElementById(id);
+  const CHAMPS = ['seance', 'auteur', 'recit', 'personnages', 'lieux', 'quetes', 'objets', 'questions'];
+  // « Spin-off » n’est pas une question du formulaire : la case s’ajoute au numéro de séance (« S2-02 · Spin-off »)
+  const CLE = 'harmonia-scribe-brouillon';
+  $('lienSecours').href = H.formulaireNotes;
+  F.auteurs.forEach(a => $('auteur').appendChild(new Option(({ 'Fee BD': 'La Fée BD', Larian: 'Reilbas' })[a] || a, a)));
+
+  // Brouillon : gardé dans ce navigateur, pour ne rien perdre si la page se ferme
+  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { return null; } };
+  const ecrire = v => { try { v ? localStorage.setItem(CLE, JSON.stringify(v)) : localStorage.removeItem(CLE); return true; } catch (e) { return false; } };
+  const b = lire();
+  CHAMPS.forEach(c => { if (b && b[c]) $(c).value = b[c]; });
+  $('spinoff').checked = !!(b && b.spinoff);
+  if (!$('seance').value) $('seance').value = H.seanceEnCours || '';
+  // Numéro de séance automatique : +1 par rapport au dernier numéro reçu (sauf si un brouillon en a déjà un).
+  // Le scribe peut le changer : un numéro déjà connu = on continue cette séance.
+  let connues = [], derniere = '';
+  const expliquer = () => {
+    const id = HarmoniaNotes.idSeance($('seance').value);
+    $('aideSeance').textContent = !derniere ? '—'
+      : connues.includes(id) ? `Suite de la séance ${id} : tes notes s’ajoutent aux précédentes.`
+      : `Dernière séance notée : ${derniere}. Remets ce numéro pour la continuer.`;
+  };
+  $('seance').addEventListener('input', expliquer);
+  (async () => {
+    try {
+      const r = await fetch(F.lecture, { cache: 'no-store' });
+      if (!r.ok) return;
+      const p = HarmoniaNotes.prochaineSeance(HarmoniaNotes.seancesDepuisCSV(await r.text()));
+      if (!p) return;
+      connues = p.connues; derniere = p.derniere;
+      if (!(b && b.seance)) { $('seance').value = p.id; $('spinoff').checked = false; }
+      expliquer();
+    } catch (e) { /* tableur illisible : on garde le numéro par défaut */ }
+  })();
+  ['personnages', 'lieux', 'quetes', 'objets', 'questions'].forEach(c => { if (b && b[c]) $(c).closest('details').open = true; });
+  $('infoSeance').textContent = H.seanceEnCours || '—';
+  $('infoDate').textContent = H.dateEnJeu || '—';
+
+  // Les deux temps : d'abord les paramètres, puis l'écriture. Dans le carnet, la page tourne pour de vrai.
+  const dansCarnet = document.documentElement.classList.contains('dans-carnet') && window.self !== window.top;
+  window.HarmoniaEtape = n => {
+    $('etape1').hidden = n !== 1; $('etape2').hidden = n !== 2;
+    document.documentElement.classList.toggle('defile', n === 2);
+    document.documentElement.classList.toggle('etape-ecriture', n === 2);
+    if (n === 2) {
+      const auteur = $('auteur').selectedOptions[0];
+      $('rappel').textContent = `${$('seance').value}${$('spinoff').checked ? ' · spin-off' : ''} · notes de ${auteur ? auteur.textContent : '?'}`;
+    }
+    const m = document.querySelector('main.page'); if (m) { m.scrollTop = 0; m.scrollLeft = 0; m.dispatchEvent(new Event('scroll')); }
+  };
+  const aller = n => dansCarnet ? window.parent.postMessage({ harmonia: 'tourner', sens: n === 2 ? 'g' : 'd', etape: n }, location.origin) : window.HarmoniaEtape(n);
+  $('commencer').addEventListener('click', () => {
+    const manque = ['seance', 'auteur'].filter(c => !$(c).value.trim());
+    const mp = $('messageParam');
+    if (manque.length) { mp.hidden = false; mp.className = 'message erreur'; mp.textContent = 'Il manque : ' + manque.map(c => ({ seance: 'la séance', auteur: 'qui écrit' })[c]).join(' et ') + '.'; return; }
+    mp.hidden = true; aller(2);
+  });
+  $('modifier').addEventListener('click', () => aller(1));
+  let minuteur;
+  const garder = () => {
+    clearTimeout(minuteur); minuteur = null;
+    const v = Object.fromEntries(CHAMPS.map(c => [c, $(c).value])); v.spinoff = $('spinoff').checked;
+    $('brouillon').textContent = ecrire(v) ? 'Brouillon gardé sur cet appareil' : '';
+  };
+  $('carnet').addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(garder, 500); });
+  // Actualisation ou fermeture pendant la frappe : on garde aussi les dernières lettres
+  addEventListener('pagehide', () => { if (minuteur) garder(); });
+  if (b && b.recit) $('brouillon').textContent = 'Brouillon retrouvé';
+
+  // Envoi au formulaire Google, en coulisses
+  const message = (cls, txt) => { const m = $('message'); m.className = 'message ' + cls; m.textContent = txt; m.hidden = false; };
+  $('carnet').addEventListener('submit', async e => {
+    e.preventDefault();
+    const manque = ['seance', 'auteur', 'recit'].filter(c => !$(c).value.trim());
+    if (manque.length) {
+      message('erreur', 'Il manque : ' + manque.map(c => ({ seance: 'la séance', auteur: 'qui écrit', recit: 'le récit' })[c]).join(', ') + '.');
+      $(manque[0]).focus(); return;
+    }
+    const donnees = new URLSearchParams();
+    CHAMPS.forEach(c => {
+      let v = $(c).value.trim();
+      if (c === 'seance' && $('spinoff').checked && !/spin/i.test(v)) v += ' · Spin-off';
+      if (v) donnees.append(F.champs[c], v);
+    });
+    $('envoyer').disabled = true; $('envoyer').textContent = 'Envoi…';
+    try {
+      // Google ne laisse pas lire sa réponse depuis un autre site : on sait seulement que l'envoi est parti.
+      await fetch(F.envoi, { method: 'POST', mode: 'no-cors', body: donnees });
+      const seance = $('seance').value, auteur = $('auteur').value, spin = $('spinoff').checked;
+      $('carnet').reset(); $('seance').value = seance; $('auteur').value = auteur; $('spinoff').checked = spin;
+      clearTimeout(minuteur); minuteur = null; ecrire(null); $('brouillon').textContent = '';
+      message('ok', 'Notes envoyées. Merci, scribe ! Tu peux en envoyer d’autres quand tu veux.');
+    } catch (err) {
+      message('erreur', 'L’envoi a échoué (pas de connexion ?). Tes notes sont toujours là : réessaie, ou utilise le formulaire Google.');
+    } finally {
+      $('envoyer').disabled = false; $('envoyer').textContent = 'Envoyer les notes';
+    }
+  });
+})();
+</script>
+</body>
+</html>

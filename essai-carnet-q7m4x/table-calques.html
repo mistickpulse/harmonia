@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr" data-carnet="defile">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonia · La table à calques</title>
+<meta name="description" content="Poser un calque sur un document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<link rel="stylesheet" href="documents.css">
+<style>
+/* La table à calques : on choisit un calque, on choisit un document, on pose l'un sur l'autre.
+   N'importe quel calque se pose sur n'importe quel document ; il peut être tourné d'un quart de tour. */
+.bande-titre { margin: 1rem 0 .35rem; font-family: var(--f-ui); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--laiton); }
+.bande { display: flex; gap: .7rem; overflow-x: auto; padding: .3rem .1rem .6rem; }
+.tc-vignette { flex: 0 0 auto; width: 9rem; cursor: pointer; text-align: center; font: inherit; font-size: .8rem; color: inherit; background: none; border: 0; padding: 0; }
+.tc-vignette .apercu { display: block; position: relative; aspect-ratio: 1600 / 1066; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  outline: 2px solid transparent; outline-offset: 2px; background: rgba(255,250,235,.5); }
+.tc-vignette.calque .apercu { background: repeating-conic-gradient(#d8cdb3 0 25%, #c8bb9d 0 50%) 0 0 / 12px 12px; }
+.tc-vignette .apercu img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tc-vignette .apercu .papier { display: grid; place-items: center; height: 100%; padding: .4rem; box-sizing: border-box; font-style: italic; font-size: .85rem; line-height: 1.2; color: #3a2717;
+  background: linear-gradient(180deg, #f3e9d3, #e3d2ae); }
+.tc-vignette .nom { display: block; margin-top: .3rem; line-height: 1.2; }
+.tc-vignette[aria-pressed="true"] .apercu { outline-color: #5a3519; }
+.tc-vignette[aria-pressed="true"] .nom { font-weight: 700; }
+.vide { font-style: italic; opacity: .8; }
+.poser { margin-top: .8rem; font-family: var(--f-ui); font-weight: 700; font-size: .9rem; padding: .45rem 1.1rem; border: 0; border-radius: 3px; cursor: pointer; background: #5a3519; color: #f3e9d3; }
+.poser[disabled] { opacity: .5; cursor: default; }
+/* La table : le document en grand, le calque posé dessus */
+.table { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: rgba(12,8,5,.94); }
+.table.ouverte { display: flex; }
+.table .barre { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: flex-end; padding: .6rem .8rem; }
+.table .barre button { font-family: var(--f-ui); font-weight: 700; font-size: .85rem; padding: .35rem .8rem; border: 0; border-radius: 3px; cursor: pointer; background: rgba(243,233,211,.92); color: #2b2116; }
+.table .barre .legende { margin-right: auto; color: #f3e7cc; font-family: var(--f-ui); font-size: .85rem; }
+.table .scene { flex: 1; overflow: auto; padding: 0 1rem 1.5rem; }
+.table .support { position: relative; max-width: 72rem; margin: 0 auto; }
+.table .support .doc { margin: 0; }
+.table .pose { position: absolute; pointer-events: none; z-index: 5; clip-path: inset(-60%); transition: transform .6s cubic-bezier(.3,.7,.3,1), clip-path .6s cubic-bezier(.3,.7,.3,1); }
+/* Décaler le calque : il part vers le bas à droite, hors de la vue ; seul un petit coin reste posé sur le coin bas droit du document */
+.table .pose.decale { transform: translate(calc(100% - 3.2rem), calc(100% - 2.4rem)); clip-path: inset(0 calc(100% - 3.2rem) calc(100% - 2.4rem) 0); }
+/* Le calque décalé ne doit pas agrandir la zone à faire défiler */
+.table .support:has(.pose.decale) { overflow: clip; }
+.table .pose .feuille-calque { animation: poser-calque .8s cubic-bezier(.2,.7,.2,1) both; }
+.table .pose .feuille-calque, .table .pose .feuille-calque[data-tour] { transition: rotate .45s cubic-bezier(.3,.7,.3,1); }
+@keyframes poser-calque { from { translate: 18% -14%; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+html.dans-carnet .bande-titre { font-family: var(--f-main); font-size: 1.35rem; letter-spacing: 0; text-transform: none; color: var(--encre); }
+html.dans-carnet .tc-vignette .nom { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre); }
+html.dans-carnet .poser { font-family: var(--f-main); font-size: 1.3rem; color: var(--encre-bleue); background: none; border: 1.5px solid var(--encre-bleue); border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; padding: .15rem 1.2rem; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="index.html">Harmonia</a>
+  <a href="index.html">‹ Le carnet</a>
+</header>
+
+<main class="page">
+  <span class="kicker">Table à calques</span>
+  <h1>La table à calques</h1>
+  <p class="chapeau">Choisir un calque, choisir un document, et poser l’un sur l’autre.</p>
+
+  <p class="bande-titre">Les calques</p>
+  <div class="bande" id="calques"><p class="vide">Aucun calque pour l’instant.</p></div>
+
+  <p class="bande-titre">Les documents</p>
+  <div class="bande" id="documents"><p class="vide">Aucun document pour l’instant.</p></div>
+
+  <button type="button" class="poser" id="poser" disabled>Poser le calque sur le document</button>
+</main>
+
+<div class="table" id="table" role="dialog" aria-label="Le calque posé sur le document">
+  <div class="barre">
+    <span class="legende" id="legende"></span>
+    <button type="button" id="gauche" title="Tourner d'un quart de tour vers la gauche">↺ Tourner</button>
+    <button type="button" id="droite" title="Tourner d'un quart de tour vers la droite">Tourner ↻</button>
+    <button type="button" id="decaler" aria-pressed="false">Décaler le calque</button>
+    <button type="button" id="surPage" title="Ramener le calque au carnet, posé sur une page">Poser sur une page du carnet</button>
+    <button type="button" id="reprendre">Reprendre le calque ✕</button>
+  </div>
+  <div class="scene"><div class="support" id="support"></div></div>
+</div>
+
+<footer class="pied">
+  <nav id="menuSimple" aria-label="Menu simple"></nav>
+  Harmonia · campagne de Fabian
+</footer>
+<script src="donnees.js"></script>
+<script src="handouts.js?v=75"></script>   <!-- même version que le reste du carnet : à monter avec VERSION_RUBRIQUES (index.html) -->
+<script src="coffre.js"></script>
+<script src="commun.js" defer></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const C = window.HarmoniaCoffre;
+  // Tous les documents que ce navigateur a ouverts (le MJ les voit tous)
+  const tous = await C.debloques({ avecMJ: true });
+  // Les documents de calques : tous ceux qui portent des feuilles de calque (calques d'assemblage, calque du sceau…)
+  const docsCalques = tous.filter(h => /class="feuille-calque/.test(h.html || ''));
+  const documents = tous.filter(h => !docsCalques.includes(h));
+
+  // Les calques : lus dans les documents de calques trouvés
+  const calques = [];
+  docsCalques.forEach(calquesDoc => {
+    const t = document.createElement('template'); t.innerHTML = calquesDoc.html;
+    t.content.querySelectorAll('.feuille-calque[data-calque]').forEach(f => {
+      calques.push({ id: f.dataset.calque, tour: +f.dataset.tour || 0, nom: f.closest('figure')?.querySelector('figcaption')?.textContent || 'Calque', html: f.outerHTML });
+    });
+  });
+  let calque = null, doc = null, tour = 0;
+
+  const vignette = (cls, contenu, nom, choisir) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-vignette ' + cls; b.setAttribute('aria-pressed', 'false');
+    const a = document.createElement('span'); a.className = 'apercu'; a.append(contenu);
+    const n = document.createElement('span'); n.className = 'nom'; n.textContent = nom;
+    b.append(a, n);
+    b.addEventListener('click', () => { b.parentElement.querySelectorAll('.tc-vignette').forEach(x => x.setAttribute('aria-pressed', String(x === b))); choisir(); $('poser').disabled = !(calque && doc); });
+    return b;
+  };
+  if (calques.length) {
+    $('calques').innerHTML = '';
+    calques.forEach(c => {
+      const t = document.createElement('template'); t.innerHTML = c.html;
+      $('calques').appendChild(vignette('calque', t.content, c.nom, () => { calque = c; }));
+    });
+  }
+  if (documents.length) {
+    $('documents').innerHTML = '';
+    documents.forEach(h => {
+      // Aperçu : l'image du plan s'il y en a une, sinon un bout de papier avec le titre
+      const t = document.createElement('template'); t.innerHTML = h.html;
+      const img = t.content.querySelector('img');
+      let apercu;
+      if (img) { apercu = document.createElement('img'); apercu.src = img.getAttribute('src'); apercu.alt = ''; }
+      else { apercu = document.createElement('span'); apercu.className = 'papier'; apercu.textContent = h.titre; }
+      $('documents').appendChild(vignette('document', apercu, h.titre, () => { doc = h; }));
+    });
+  }
+
+  // La table : le document en grand, le calque posé sur le plan (ou sur le haut du document)
+  let pose = null;
+  function caler() {
+    if (!pose) return;
+    const support = $('support'), cible = support.querySelector('.plan-quartier, .doc img') || support.querySelector('.doc') || support;
+    const r = cible.getBoundingClientRect(), s = support.getBoundingClientRect();
+    const w = r.width, h = cible.tagName === 'IMG' ? r.height : w * 1066 / 1600;
+    Object.assign(pose.style, { left: (r.left - s.left) + 'px', top: (r.top - s.top) + 'px', width: w + 'px', height: h + 'px' });
+  }
+  function tourner(sens) {
+    tour = (tour + sens + 4) % 4;
+    pose.querySelector('.feuille-calque').dataset.tour = String(tour);
+  }
+  $('poser').addEventListener('click', () => {
+    if (!calque || !doc) return;
+    $('support').innerHTML = doc.html;
+    pose = document.createElement('div'); pose.className = 'pose'; pose.innerHTML = calque.html;
+    pose.querySelector('.feuille-calque').classList.remove('petite');
+    tour = calque.tour; pose.querySelector('.feuille-calque').dataset.tour = String(tour);
+    $('support').appendChild(pose);
+    $('legende').textContent = `${calque.nom} sur « ${doc.titre} »`;
+    $('decaler').setAttribute('aria-pressed', 'false'); $('decaler').textContent = 'Décaler le calque';
+    $('table').classList.add('ouverte');
+    const img = $('support').querySelector('img');
+    if (img && !img.complete) img.addEventListener('load', caler, { once: true });
+    requestAnimationFrame(caler);
+  });
+  $('decaler').addEventListener('click', () => {
+    if (!pose) return;
+    const decale = pose.classList.toggle('decale');
+    $('decaler').setAttribute('aria-pressed', String(decale));
+    $('decaler').textContent = decale ? 'Remettre le calque' : 'Décaler le calque';
+  });
+  $('gauche').addEventListener('click', () => tourner(-1));
+  $('droite').addEventListener('click', () => tourner(1));
+  const fermer = () => { $('table').classList.remove('ouverte'); $('support').innerHTML = ''; pose = null; };
+  $('reprendre').addEventListener('click', fermer);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && pose) fermer(); });
+  // Poser sur une page du carnet : la table et les documents se ferment, le carnet revient à la dernière page lue,
+  // le calque (dans le sens choisi ici) posé au-dessus. Hors du carnet : on y va, et il s'y pose à l'ouverture.
+  const enCarnet = document.documentElement.classList.contains('dans-carnet') && window.parent !== window;
+  $('surPage').addEventListener('click', () => {
+    if (!calque) return;
+    const c = { nom: calque.nom, html: calque.html, tour };
+    fermer();
+    if (enCarnet) { window.parent.postMessage({ harmonia: 'calque-page', calque: c }, location.origin); return; }
+    try { sessionStorage.setItem('harmonia-calque-page', JSON.stringify(c)); } catch (e) { /* stockage refusé : tant pis */ }
+    location.href = 'index.html';
+  });
+  addEventListener('resize', caler);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonia · Handouts</title>
+<meta name="description" content="Les documents trouvés par le groupe, à débloquer avec le code donné en séance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<link rel="stylesheet" href="documents.css">
+<style>
+/* Les feuillets volants du carnet : un code pour les débloquer, puis le document lui-même. */
+.serrure { margin: 1.6rem 0 2rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.serrure label { width: 100%; font-family: var(--f-ui); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--laiton); }
+.serrure input { flex: 1 1 14rem; min-width: 0; font-family: "Courier New", monospace; font-size: 1.15rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--parchemin); background: rgba(255,255,255,.04); border: 1px solid rgba(214,164,74,.45); border-radius: 3px; padding: .7rem .9rem; }
+.serrure input:focus { outline: none; border-color: var(--laiton); box-shadow: 0 0 0 3px rgba(214,164,74,.2); }
+.serrure button { font-family: var(--f-ui); font-weight: 700; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  color: var(--nuit); background: var(--laiton); border: 0; border-radius: 3px; padding: .78rem 1.4rem; }
+.serrure button[disabled] { opacity: .6; cursor: wait; }
+.serrure .message { width: 100%; min-height: 1.4em; margin: 0; font-family: var(--f-ui); font-size: .9rem; color: var(--cendre); }
+.serrure .message.non { color: var(--braise); }
+.serrure .message.oui { color: #9fd49a; }
+
+.onglets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.onglets a { display: block; font-family: var(--f-ui); font-size: .85rem; text-decoration: none; color: var(--parchemin);
+  padding: .45rem .9rem .45rem .7rem; border-left: 5px solid var(--c, var(--laiton)); background: rgba(255,255,255,.05); border-radius: 0 3px 3px 0; }
+.onglets a[aria-current] { background: rgba(214,164,74,.18); color: #fff; }
+.vide { font-style: italic; color: var(--cendre); }
+
+.feuillet-ouvert { margin-top: .5rem; }
+.feuillet-ouvert .provenance { font-family: var(--f-ui); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cendre); margin: 0 0 .8rem; }
+
+/* Mode MJ */
+.bandeau-mj { margin: 0 0 .8rem; font-style: italic; color: #8a1c1c; }
+.bandeau-mj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.onglets a.a-venir { text-decoration: line-through; opacity: .7; }
+/* Un document par ligne, compact : les onglets de papier sur toute la ligne, rangés par catégorie (10 par page au moins) */
+.onglets.lignes { display: block; }
+.onglets.lignes li.categorie h3 { margin: .7rem 0 .25rem; font-size: .9rem; letter-spacing: .12em; text-transform: uppercase; color: var(--laiton); }
+.onglets.lignes li.categorie:first-child h3 { margin-top: 0; }
+.onglets.lignes li.categorie h3 button { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: .35rem; width: 100%; }
+.onglets.lignes li.categorie .fleche::before { content: "▸"; display: inline-block; width: .8em; transition: rotate .15s; }
+.onglets.lignes li.categorie.ouverte .fleche::before { rotate: 90deg; }
+.onglets.lignes li.categorie .nb { font-size: .8em; opacity: .7; }
+.onglets.lignes li.categorie h3 button:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; }
+
+.onglets.lignes a { display: grid; gap: 0; margin: 0 0 .2rem; padding: .18rem .6rem .22rem .6rem; line-height: 1.2; }
+.onglets.lignes .nom-doc { font-size: .95rem; font-weight: 700; }
+.onglets.lignes .donne-par, .onglets.lignes .resume { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.onglets.lignes .donne-par { font-style: italic; opacity: .85; }
+html.dans-carnet .onglets.lignes li.categorie h3 { font-family: var(--f-main); font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--encre); border-bottom: 1px solid rgba(47,33,20,.35); padding-bottom: 0; break-after: avoid; }
+html.dans-carnet .onglets.lignes a { break-inside: avoid; }
+html.dans-carnet .onglets.lignes .nom-doc { font-family: var(--f-main); font-size: 1.12rem; color: var(--encre-bleue); }
+html.dans-carnet .onglets.lignes .donne-par { font-family: "IM Fell English", Georgia, serif; font-size: .82rem; color: var(--encre-pale); }
+html.dans-carnet .onglets.lignes .resume { font-family: "IM Fell English", Georgia, serif; font-size: .85rem; color: var(--encre); }
+.onglets.lignes li { margin: 0; position: relative; }
+.onglets.lignes li.a-venir .nom-doc { opacity: .6; }
+.onglets.lignes li:hover .donner, .onglets.lignes .donner:focus-visible { opacity: 1; pointer-events: auto; }
+.onglets.lignes .donner { opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 2; position: absolute; right: .5rem; top: 50%; translate: 0 -50%; background: #f3e9d3 !important; box-shadow: 0 1px 4px rgba(0,0,0,.3); font: inherit; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; border-radius: 3px; padding: .1rem .6rem; }
+.onglets.lignes .don { display: grid; gap: .15rem; padding: .2rem .2rem .8rem .9rem; margin: -.3rem 0 .4rem; }
+.onglets.lignes .don .etiq { font-size: .8rem; opacity: .8; }
+.onglets.lignes .don .code { font-family: "Courier New", monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; user-select: all; }
+.onglets.lignes .don .lien { font-family: "Courier New", monospace; font-size: .75rem; word-break: break-all; user-select: all; }
+.onglets.lignes .don .copier { justify-self: start; font: inherit; cursor: pointer; margin-top: .3rem; }
+html.dans-carnet .onglets.lignes .donner { top: .7rem; }
+html.dans-carnet .onglets.lignes .donner, html.dans-carnet .onglets.lignes .don .copier { font-family: var(--f-main); font-size: 1rem; font-weight: 700; color: var(--encre-bleue); border: 1.2px solid var(--encre-bleue);
+  border-radius: 40% 45% 42% 48% / 60% 55% 62% 58%; background: none; padding: 0 .55rem; line-height: 1.3; }
+html.dans-carnet .onglets.lignes .don { break-inside: avoid; color: var(--encre); }
+html.dans-carnet .onglets.lignes .don .etiq, html.dans-carnet .onglets.lignes .don .ok { font-family: var(--f-main); font-size: 1.05rem; color: var(--encre-pale); }
+.cherche { display: block; margin: 0 0 1rem; }
+.lisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cherche input { width: 100%; font: inherit; padding: .5rem .7rem; color: var(--parchemin); background: rgba(255,255,255,.04); border: 1px solid rgba(214,164,74,.45); border-radius: 3px; }
+html.dans-carnet .cherche input { color: var(--encre-bleue); background: transparent; border: 0; border-bottom: 1.5px solid rgba(47,33,20,.55); border-radius: 0; font-family: var(--f-main); font-size: 1.35rem; padding: .2rem .1rem; }
+html.dans-carnet .cherche input::placeholder { color: rgba(47,33,20,.4); }
+/* Double page : la recherche et les catégories restent sur la page de droite ; la liste défile dans la page au lieu de déborder sur la suivante */
+@media (min-width: 641px) {
+  html.dans-carnet:not(.une-page):not(.defile) #cherche, html.dans-carnet:not(.une-page):not(.defile) #cherche[hidden] + #onglets { break-before: column; }
+  html.dans-carnet:not(.une-page):not(.defile) #onglets { max-height: calc(100vh - 12rem); overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+}
+html.dans-carnet .cherche input:focus { outline: none; border-bottom-color: var(--encre-bleue); box-shadow: 0 1.5px 0 var(--encre-bleue); }
+
+</style>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="index.html">Harmonia</a>
+  <a href="index.html">‹ Le carnet</a>
+</header>
+
+<main class="page">
+  <span class="kicker">Feuillets volants</span>
+  <h1>Handouts</h1>
+  <p class="chapeau">Les documents que le groupe a trouvés. Chacun s’ouvre avec le code donné en séance ; ce navigateur s’en souviendra.</p>
+
+  <form class="serrure" id="serrure" autocomplete="off">
+    <label for="code">Code du document</label>
+    <input id="code" name="code" placeholder="EX. ABCD-EFGH-1234" spellcheck="false" autocapitalize="characters" required>
+    <button type="submit">Ouvrir</button>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+  </form>
+
+  <p class="bandeau-mj" id="bandeauMJ" hidden>Mode MJ · <span id="nbMJ"></span> · <button type="button" id="quitterMJ">quitter</button></p>
+  <label class="cherche" id="cherche" hidden><span class="lisible">Chercher un document</span><input type="search" id="recherche" placeholder="Chercher un document, un personnage…" autocomplete="off"></label>
+  <ul class="onglets" id="onglets" aria-label="Documents débloqués"></ul>
+  <p class="vide" id="vide" hidden>Aucun document pour l’instant. Le MJ vous donnera un code quand vous en trouverez un.</p>
+  <section class="feuillet-ouvert" id="feuillet" aria-live="polite"></section>
+</main>
+
+<footer class="pied">
+  <nav id="menuSimple" aria-label="Menu simple"></nav>
+  Harmonia · campagne de Fabian
+</footer>
+<script src="donnees.js"></script>
+<script src="handouts.js?v=75"></script>   <!-- même version que le reste du carnet : à monter avec VERSION_RUBRIQUES (index.html) -->
+<script src="coffre.js"></script>
+<script src="commun.js" defer></script>
+<script>
+(async () => {
+  const C = window.HarmoniaCoffre;
+  const $ = id => document.getElementById(id);
+  let liste = [];
+
+  // Dans le carnet, un document ne s'affiche pas dans la page : il sort d'entre les pages et se pose dessus (index.html)
+  const enCarnet = document.documentElement.classList.contains('dans-carnet') && window.parent !== window;
+  // Le carnet n'écoute qu'une fois chargé (arrivée directe par un lien du MJ) : on attend qu'il soit prêt
+  const sortir = (h, n = 0) => {
+    let pret = false; try { pret = typeof window.parent.HarmoniaSortir === 'function'; } catch {}
+    if (pret) window.parent.postMessage({ harmonia: 'sortir', h }, location.origin);
+    else if (n < 60) setTimeout(() => sortir(h, n + 1), 300);
+  };
+  function montrer(id) {
+    const h = liste.find(x => x.id === id) || liste[liste.length - 1];
+    $('onglets').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === (h && h.id)));
+    if (!h) { $('feuillet').innerHTML = ''; return; }
+    if (enCarnet) { $('feuillet').innerHTML = '<p class="provenance">Touchez un document : il sort du carnet. Les plus importants dépassent du carnet, à portée de main.</p>'; return; }
+    const mj = h.mj ? ` · <span class="mj-statut">${h.seance === 'à venir' ? 'pas encore donné' : 'déjà donné'}</span>` : '';
+    const echap = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const tete = h.mj ? `<p class="mj-porteur">Porté par <strong>${echap(h.porteur || '—')}</strong> · écrit par <strong>${echap(h.auteur || '—')}</strong> · code <code>${echap(h.code)}</code></p>` : '';
+    $('feuillet').innerHTML = tete + `<p class="provenance">${h.sousTitre} · ${h.dateEnJeu} · séance ${h.seance}${mj}</p>` + h.html;
+  }
+  function afficherListe(choix) {
+    $('onglets').innerHTML = '';
+    // Rangés par catégorie (champ « categorie » du manifeste), chaque catégorie sous son titre
+    const ORDRE = ['Papiers d’Aelys', 'Lettres et billets', 'Rapports', 'Ordres et actes officiels', 'Affiches et proclamations', 'Registres', 'Carnets et cahiers',
+      'Pages arrachées et copies', 'Comptes et ardoises', 'Cartes et plans'];
+    const rang = c => { const i = ORDRE.indexOf(c); return i < 0 ? ORDRE.length : i; };
+    let courante = null;
+    [...liste].sort((a, b) => rang(a.categorie) - rang(b.categorie) || (a.categorie || '').localeCompare(b.categorie || '')).forEach(h => {
+      const cat = h.categorie || 'Divers';
+      if (cat !== courante) {
+        courante = cat;
+        const tete = document.createElement('li'); tete.className = 'categorie'; tete.dataset.cat = cat;
+        const t3 = document.createElement('h3'); const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<span class="fleche" aria-hidden="true"></span><span class="titre-cat"></span> <span class="nb"></span>';
+        b.querySelector('.titre-cat').textContent = cat;
+        b.addEventListener('click', () => { const etait = ouvertes.has(cat); ouvertes.clear(); if (!etait) ouvertes.add(cat); filtrer(); });
+        t3.appendChild(b); tete.appendChild(t3); $('onglets').appendChild(tete);
+      }
+      // Une ligne par document : son nom, qui l'a donné (ou, pour le MJ, qui le porte), et ce que c'est
+      const li = document.createElement('li'); const a = document.createElement('a');
+      a.href = '#' + h.id; a.dataset.id = h.id; a.style.setProperty('--c', h.couleur || '');
+      const t = document.createElement('span'); t.className = 'nom-doc'; t.textContent = h.titre;
+      const p = document.createElement('span'); p.className = 'donne-par';
+      // Pour le MJ, qui le porte ; pour les joueurs, qui le leur a donné (le statut se voit à la pâleur du titre)
+      p.textContent = (h.mj ? h.porteur : h.donnePar) || h.sousTitre || '';
+      a.append(t, p);
+      if (h.resume) { const r = document.createElement('span'); r.className = 'resume'; r.textContent = h.resume; a.appendChild(r); }
+      if (h.mj && h.seance === 'à venir') li.classList.add('a-venir');
+      li.appendChild(a);
+      if (h.mj) {
+        // Le MJ donne le document depuis la liste : le code à dire, ou un lien à envoyer
+        const bouton = document.createElement('button'); bouton.type = 'button'; bouton.className = 'donner'; bouton.textContent = 'Donner';
+        bouton.addEventListener('click', () => {
+          const deja = li.querySelector('.don'); if (deja) { deja.remove(); return; }
+          const propre = String(h.code || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const lien = new URL('./', location.href).href + '#handouts/code=' + propre;
+          const don = document.createElement('div'); don.className = 'don';
+          don.innerHTML = '<span class="etiq">Code à dire à la table</span><span class="code"></span><span class="etiq">Ou ce lien, pour WhatsApp</span><span class="lien"></span><button type="button" class="copier">Copier le lien</button><span class="ok" aria-live="polite"></span>';
+          don.querySelector('.code').textContent = h.code || '';
+          don.querySelector('.lien').textContent = lien;
+          don.querySelector('.copier').addEventListener('click', async () => {
+            const ok = don.querySelector('.ok');
+            try { await navigator.clipboard.writeText(lien); ok.textContent = 'Lien copié.'; }
+            catch { const r = document.createRange(); r.selectNodeContents(don.querySelector('.lien')); getSelection().removeAllRanges(); getSelection().addRange(r); ok.textContent = 'Lien sélectionné : copiez-le.'; }
+          });
+          li.appendChild(don);
+        });
+        li.appendChild(bouton);
+      }
+      $('onglets').appendChild(li);
+    });
+    $('onglets').classList.add('lignes');
+    $('cherche').hidden = liste.length < 2;
+    filtrer();
+    $('vide').hidden = liste.length > 0;
+    montrer(choix || location.hash.slice(1));
+  }
+
+  // Recherche : par nom du document et par personnage (porteur, auteur, donneur, résumé), sans tenir compte des accents
+  const simple = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Les catégories sont repliées par défaut ; pendant une recherche, elles s'ouvrent sur les résultats
+  const ouvertes = new Set();
+  function filtrer() {
+    const mots = simple($('recherche').value).split(/\s+/).filter(Boolean), cherche = mots.length > 0;
+    let tete = null, trouves = 0;
+    const fermer = () => {
+      if (!tete) return;
+      const ouverte = cherche || ouvertes.has(tete.dataset.cat);
+      tete.hidden = cherche && trouves === 0; tete.classList.toggle('ouverte', ouverte);
+      tete.querySelector('.nb').textContent = '(' + trouves + ')';
+      let li = tete.nextElementSibling;
+      while (li && !li.classList.contains('categorie')) { if (!ouverte) li.hidden = true; li = li.nextElementSibling; }
+    };
+    [...$('onglets').children].forEach(li => {
+      if (li.classList.contains('categorie')) { fermer(); tete = li; trouves = 0; return; }
+      const h = liste.find(x => x.id === li.querySelector('a')?.dataset.id);
+      const texte = simple([h?.titre, h?.porteur, h?.auteur, h?.donnePar, h?.resume, h?.sousTitre, h?.categorie].join(' '));
+      li.hidden = !mots.every(m => texte.includes(m));
+      if (!li.hidden) trouves++;
+    });
+    fermer();
+  }
+  $('recherche').addEventListener('input', filtrer);
+
+  // Mode MJ : le code MJ ouvre tous les handouts, même ceux qui ne sont pas encore donnés
+  const majMJ = async () => {
+    const mj = await C.modeMJ();
+    $('bandeauMJ').hidden = !mj;
+    liste = await C.debloques({ avecMJ: true });
+    if (mj) $('nbMJ').textContent = `${liste.length} documents, dont ${liste.filter(h => h.seance === 'à venir').length} pas encore donnés (titres pâles)`;
+    // « Voir l'encre partout » : seulement en mode MJ (le bouton n'existe pas sinon). Montre l'encre cachée, la phrase
+    // couleur du papier et la grille des figures dans tout le carnet (carnet.js lit localStorage['harmonia-voir-encre']).
+    const CLE_ENCRE = 'harmonia-voir-encre';
+    const lire = () => { try { return localStorage.getItem(CLE_ENCRE) === '1'; } catch { return false; } };
+    const ecrire = v => { try { v ? localStorage.setItem(CLE_ENCRE, '1') : localStorage.removeItem(CLE_ENCRE); } catch {} window.HarmoniaVoirEncre && window.HarmoniaVoirEncre(v); };
+    let b = document.getElementById('voirEncre');
+    if (!mj) { if (b) b.remove(); if (lire()) ecrire(false); return; }
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'voirEncre';
+      b.addEventListener('click', () => { ecrire(!lire()); b.textContent = lire() ? 'Cacher l’encre' : 'Voir l’encre partout'; });
+      $('bandeauMJ').append(' · ', b);
+    }
+    b.textContent = lire() ? 'Cacher l’encre' : 'Voir l’encre partout';
+  };
+  $('quitterMJ').addEventListener('click', async () => { await C.quitterMJ(); await majMJ(); afficherListe(); });
+  await majMJ();
+  afficherListe();
+  addEventListener('hashchange', () => montrer(location.hash.slice(1)));
+  // Hors du carnet, le lien du document des calques mène à la page de la table
+  addEventListener('click', e => { const a = e.target.closest('a.vers-table'); if (a && !enCarnet) { e.preventDefault(); location.href = 'table-calques.html'; } });
+  $('onglets').addEventListener('click', e => {
+    const a = e.target.closest('a[data-id]'); if (!a || !enCarnet) return;
+    e.preventDefault(); const h = liste.find(x => x.id === a.dataset.id); if (h) sortir(h);
+  });
+
+  // Lien envoyé par le MJ (…#handouts/code=XXXX) : le document se débloque tout seul et sort du carnet
+  async function codeDansAdresse() {
+    const m = /^#?code=([A-Za-z0-9-]+)/.exec(location.hash); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const h = await C.ouvrirAvec(m[1]);
+    if (!h || h.mj) return;
+    if (!liste.some(x => x.id === h.id)) liste.push(h);
+    $('message').className = 'message oui'; $('message').textContent = `« ${h.titre} » rejoint le carnet.`;
+    afficherListe(h.id);
+    if (enCarnet) sortir(h);
+  }
+  addEventListener('hashchange', codeDansAdresse);
+  codeDansAdresse();
+
+  $('serrure').addEventListener('submit', async e => {
+    e.preventDefault();
+    const bouton = e.target.querySelector('button'); const msg = $('message');
+    bouton.disabled = true; msg.className = 'message'; msg.textContent = 'Le carnet cherche la bonne page…';
+    const h = await C.ouvrirAvec($('code').value);
+    bouton.disabled = false;
+    if (!h) { msg.className = 'message non'; msg.textContent = 'Ce code n’ouvre rien. Vérifiez-le auprès du MJ.'; return; }
+    if (h.mj) { await majMJ(); msg.className = 'message oui'; msg.textContent = 'Mode MJ : tous les documents sont ouverts.'; $('code').value = ''; afficherListe(); return; }
+    if (!liste.some(x => x.id === h.id)) liste.push(h);
+    msg.className = 'message oui'; msg.textContent = `« ${h.titre} » rejoint le carnet.`;
+    $('code').value = '';
+    history.replaceState(null, '', '#' + h.id);
+    afficherListe(h.id);
+    if (enCarnet) sortir(h);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonia · Prochaine séance</title>
+<meta name="description" content="La prochaine séance d'Harmonia et le compte à rebours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Overpass+Mono:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="carnet.js"></script>
+<style>
+/* La prochaine séance, notée dans le carnet : une page de calendrier tracée à la main, le jour entouré, et le compte à rebours. */
+.rendezvous { margin-top: 1.6rem; padding: 1.4rem clamp(1rem, 4vw, 1.8rem); color: #2b2116; background: linear-gradient(180deg, #f3e9d3, #e8dabb); border-radius: 3px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.rendezvous .quand { margin: 0; font-family: var(--f-titre); font-size: clamp(1.6rem, 4.6vw, 2.3rem); line-height: 1.15; color: #2b2116; }
+.rendezvous .quoi { margin: .2rem 0 1.2rem; font-style: italic; color: #4b3d2b; }
+.mois { width: min(100%, 22rem); border-collapse: collapse; table-layout: fixed; }
+.mois caption { text-align: left; font-family: var(--f-titre); font-size: 1.25rem; padding-bottom: .4rem; color: #2b2116; }
+.mois th { font-family: var(--f-ui); font-weight: 700; font-size: .75rem; color: #7a5a22; padding: .2rem 0; border-bottom: 1.5px solid #2b2116; }
+.mois td { text-align: center; padding: .35rem 0; font-size: 1.02rem; color: #2b2116; border-bottom: 1px dashed rgba(122,90,34,.35); position: relative; }
+.mois td.hors { color: transparent; }
+.mois td.dimanche { color: #7a3a1a; }
+.mois td.jourJ { font-weight: 700; }
+.mois td.jourJ::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2.3em; height: 1.9em; transform: translate(-50%, -50%) rotate(-8deg);
+  border: 2px solid #8e2a1c; border-radius: 50% 44% 54% 47%; }
+.mois + .note-heure { margin: .9rem 0 0; font-style: italic; color: #4b3d2b; }
+.decompte { margin-top: 2rem; text-align: center; }
+html.dans-carnet main.page > section.decompte { break-inside: avoid-column; }
+.chiffres { display: flex; justify-content: center; gap: clamp(1rem, 5vw, 2.4rem); margin-top: .6rem; }
+.chiffres b { display: block; font-family: var(--f-titre); font-weight: 400; font-size: clamp(2rem, 8vw, 3.2rem); color: var(--laiton); line-height: 1; }
+.chiffres span { font-family: var(--f-ui); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cendre); }
+.etat { font-style: italic; color: var(--cendre); }
+/* Dans le carnet : écrit sur la page, à la main */
+html.dans-carnet .rendezvous { background: none; box-shadow: none; padding: 0; }
+html.dans-carnet .rendezvous .quand { font-family: var(--f-main); font-weight: 700; color: var(--encre-bleue); font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+html.dans-carnet .mois caption, html.dans-carnet .mois td { font-family: var(--f-main); font-size: 1.25rem; }
+html.dans-carnet .mois caption { font-size: 1.5rem; }
+html.dans-carnet .mois th { font-family: var(--f-main) !important; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--encre-pale); border-bottom-color: var(--encre); }
+</style>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="index.html">Harmonia</a>
+  <a href="index.html">‹ Le carnet</a>
+</header>
+
+<main class="page">
+  <!-- Décor : un cadre classique sur la dernière page, si elle est restée blanche (ornements.js) -->
+  <div class="bordure-page" data-bordure="entrelacs" data-page="blanche" aria-hidden="true"></div>
+  <span class="kicker">Page 4</span>
+  <h1>Pro<span class="or">c</span>haine séance<span class="renvoi">‡</span></h1>
+  <p class="chapeau">Le prochain rendez-vous du groupe, noté dans le carnet.</p>
+
+  <article class="rendezvous" aria-label="La prochaine séance">
+    <p class="quand" id="quand"></p>
+    <p class="quoi" id="quoi"></p>
+    <table class="mois" id="mois" aria-label="Calendrier du mois"></table>
+    <p class="note-heure" id="noteHeure"></p>
+  </article>
+
+  <!-- Décor : un tour de bloc en pixels sans symbole (leurre) -->
+  <div class="encadre" data-style="pixel" data-motif="creneau" data-graine="4" style="padding: 1.6rem 1.4rem;">
+  <section class="decompte" aria-live="polite">
+    <span class="kicker" id="decompteTitre">Encore</span>
+    <div class="chiffres" id="chiffres">
+      <div><b id="j">--</b><span>jours</span></div>
+      <div><b id="h">--</b><span>heures</span></div>
+      <div><b id="m">--</b><span>minutes</span></div>
+      <div><b id="s">--</b><span>secondes</span></div>
+    </div>
+  </section>
+  </div>
+  <!-- Une note d’Aelys à l’encre cachée (encre.js) -->
+  <div class="marge-aelys" aria-hidden="true" style="height: 7rem;"><span class="encre" style="--x: 34%; --y: 3rem; rotate: 3deg;" data-texte="Pk9SOAFOGQAbQQQIHR1JDYrh6yJB"></span></div>
+</main>
+
+<footer class="pied">
+  <nav id="menuSimple" aria-label="Menu simple"></nav>
+  Harmonia · campagne de Fabian
+</footer>
+<script src="donnees.js"></script>
+<script src="commun.js" defer></script>
+<script>
+(() => {
+  const p = window.HARMONIA.prochaineSeance;
+  const depart = new Date(p.debut), deux = n => String(n).padStart(2, '0');
+  document.getElementById('quand').textContent = [p.libelle, p.heure].filter(Boolean).join(', ');
+  document.getElementById('quoi').textContent = p.quoi || '';
+  document.getElementById('noteHeure').textContent = p.heure ? `On se retrouve à ${p.heure}. Prévoir la fiche et les dés.` : 'L’heure reste à préciser.';
+
+  // La page du mois, tracée à la main, le jour de la séance entouré (semaine du lundi au dimanche)
+  const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const an = depart.getFullYear(), m = depart.getMonth(), jourJ = depart.getDate();
+  const premier = (new Date(an, m, 1).getDay() + 6) % 7, nb = new Date(an, m + 1, 0).getDate();
+  let h = `<caption>${MOIS[m]} ${an}</caption><thead><tr>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody><tr>`;
+  for (let c = 0; c < premier; c++) h += '<td class="hors">·</td>';
+  for (let d = 1; d <= nb; d++) {
+    const col = (premier + d - 1) % 7;
+    h += `<td class="${col === 6 ? 'dimanche' : ''}${d === jourJ ? ' jourJ' : ''}">${d}</td>`;
+    if (col === 6 && d < nb) h += '</tr><tr>';
+  }
+  for (let c = (premier + nb) % 7; c && c < 7; c++) h += '<td class="hors">·</td>';
+  document.getElementById('mois').innerHTML = h + '</tr></tbody>';
+
+  (function tic() {
+    const reste = depart - Date.now();
+    if (reste <= 0) {
+      document.getElementById('decompteTitre').textContent = reste > -6 * 3600e3 ? 'C’est aujourd’hui' : 'La séance a eu lieu';
+      document.getElementById('chiffres').innerHTML = `<p class="etat">${reste > -6 * 3600e3 ? 'Séance en cours. Bonne partie !' : 'La prochaine date sera bientôt notée.'}</p>`;
+      return;
+    }
+    const s = Math.floor(reste / 1000);
+    document.getElementById('j').textContent = Math.floor(s / 86400);
+    document.getElementById('h').textContent = deux(Math.floor(s / 3600) % 24);
+    document.getElementById('m').textContent = deux(Math.floor(s / 60) % 60);
+    document.getElementById('s').textContent = deux(s % 60);
+    setTimeout(tic, 1000 - (Date.now() % 1000));
+  })();
+})();
+</script>
+</body>
+</html>
